@@ -32,8 +32,8 @@ android {
         applicationId = "com.sunuhwi.poe2dbkr"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.0.1"
 
         // 광고 스위치. 테스트 기간에는 꺼 두고, 정식 출시 때 true로 바꾸면 다시 켜진다.
         buildConfigField("boolean", "ENABLE_ADS", "false")
@@ -70,10 +70,11 @@ android {
             buildConfigField("String", "AD_INTERSTITIAL_UNIT", "\"ca-app-pub-3940256099942544/1033173712\"")
         }
         release {
-            isMinifyEnabled = false
+            // 배포판은 R8로 이름을 줄이고 쓰지 않는 코드·리소스를 걷어낸다.
+            isMinifyEnabled = true
             // PoE2DB_KR_PoB_Interstitial
             buildConfigField("String", "AD_INTERSTITIAL_UNIT", "\"ca-app-pub-5800168651924862/4166765580\"")
-            isShrinkResources = false
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
