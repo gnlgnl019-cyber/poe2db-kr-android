@@ -4281,10 +4281,11 @@ class BattleWorld(
         ratio: Double = 0.65,
     ): Int {
         var hits = 0
+        val penMul = 1.0 + stats.penetratePct.coerceIn(0.0, 60.0) / 200.0
         for (e in enemies) {
             if (!e.alive) continue
             if (hypot(e.x - x, e.y - y) > radius) continue
-            val taken = applyShield(e, if (hits == 0) damage else damage * ratio)
+            val taken = applyShield(e, if (hits == 0) damage * penMul else damage * penMul * ratio)
             e.hp -= taken
             e.hitFlash = 1f
             damageDealt += taken
@@ -5000,8 +5001,10 @@ class BattleWorld(
         // 기름에 젖은 적은 노출되어 총 원소 저항이 20% 낮아진 것으로 본다.
         val oilMul = if (e.oilT > 0f && stats.fx.element != DamageElement.PHYSICAL) 1.12 else 1.0
         if (stats.unique.curseOnHit) e.curseT = max(e.curseT, 6f)
+        // 원소 관통 보조 — 저항을 뚫는 만큼 피해가 늘어난 것으로 본다
+        val penMul = 1.0 + stats.penetratePct.coerceIn(0.0, 60.0) / 200.0
         val hpBefore = e.hp
-        val dealt = applyShield(e, damage * shockedMul * curseMul * oilMul)
+        val dealt = applyShield(e, damage * shockedMul * curseMul * oilMul * penMul)
         e.hp -= dealt
         // 생명력을 넘긴 몫은 초과 피해로 남긴다 — 재의 전령이 이 값을 태운다.
         e.overkill = (dealt - hpBefore).coerceAtLeast(0.0)

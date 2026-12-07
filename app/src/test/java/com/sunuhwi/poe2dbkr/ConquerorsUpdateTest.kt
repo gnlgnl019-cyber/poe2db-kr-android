@@ -132,6 +132,26 @@ class ConquerorsUpdateTest {
         }
     }
 
+    @Test
+    fun supportGemsReachTheBattleNumbers() {
+        val plain = TestBuilds.build(
+            className = "Shadow",
+            groups = listOf(listOf("Viper Strike", "Martial Tempo")),
+        )
+        val withSupports = TestBuilds.build(
+            className = "Shadow",
+            groups = listOf(listOf("Viper Strike", "Martial Tempo", "Elemental Penetration", "Amplification")),
+        )
+        val plainStats = BattleSetup.statsFor(plain)
+        val supportStats = BattleSetup.statsFor(withSupports)
+        println(
+            "[TEST] 보조 없음 관통=${plainStats?.penetratePct} 감전=${plainStats?.ailmentMagnitudePct} / " +
+                "보조 있음 관통=${supportStats?.penetratePct} 감전=${supportStats?.ailmentMagnitudePct}",
+        )
+        assertTrue("원소 관통 보조를 읽지 못했다", (supportStats?.penetratePct ?: 0.0) > 0.0)
+        assertTrue("증폭 보조를 읽지 못했다", (supportStats?.ailmentMagnitudePct ?: 0.0) > (plainStats?.ailmentMagnitudePct ?: 0.0))
+    }
+
     // ------------------------------------------------------------ 모션 자세
 
     private fun poseAt(motion: SkillMotion, phase: Float, form: AttackForm = AttackForm.MELEE): SkeletonJoints {
