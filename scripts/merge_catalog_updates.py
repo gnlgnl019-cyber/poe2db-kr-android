@@ -72,8 +72,8 @@ def update_dictionary(entries: list[dict]) -> tuple[int, int]:
     data = json.loads(I18N.read_text(encoding="utf-8"))
     gems = data.setdefault("gems", [])
     names = data.setdefault("names", [])
-    gem_keys = {row[0].lower() for row in gems if row}
-    name_keys = {row[0].lower() for row in names if row}
+    gem_index = {row[0].lower(): row for row in gems if row}
+    name_index = {row[0].lower(): row for row in names if row}
     added_gems = 0
     added_names = 0
     for entry in entries:
@@ -82,14 +82,23 @@ def update_dictionary(entries: list[dict]) -> tuple[int, int]:
         if not en or not ko or en.lower() == ko.lower():
             continue
         if entry["cat"] in ("skill_gem", "support_gem"):
-            if en.lower() not in gem_keys:
-                gems.append([en, ko])
-                gem_keys.add(en.lower())
+            row = gem_index.get(en.lower())
+            if row is None:
+                row = [en, ko]
+                gems.append(row)
+                gem_index[en.lower()] = row
                 added_gems += 1
-        if en.lower() not in name_keys:
-            names.append([en, ko])
-            name_keys.add(en.lower())
+            else:
+                # 카탈로그 이름과 사전이 어긋나면 카탈로그 쪽을 따른다
+                row[1] = ko
+        row = name_index.get(en.lower())
+        if row is None:
+            row = [en, ko]
+            names.append(row)
+            name_index[en.lower()] = row
             added_names += 1
+        else:
+            row[1] = ko
     gems.sort(key=lambda row: row[0].lower())
     names.sort(key=lambda row: row[0].lower())
     # 0.5.5에서 한글 이름이 바뀐 보조 젬
@@ -130,13 +139,19 @@ def main() -> None:
         items.append(dict(GROWTH_SUPPORT))
 
     # 3) 1.0 자료 + 0.5.5 유니크
+    """같은 주소를 쓰는 다른 종류의 항목이 있다.
+
+    예를 들어 '위협'(Intimidate)은 키워드와 스킬 젬에, '파편 덫'은 덫 무기와 스킬 젬에
+    같은 주소로 올라와 있다. 그래서 주소만 보고 덮어쓰면 다른 탭의 항목이 사라진다.
+    종류와 주소를 함께 보고 맞춘다.
+    """
     extra = json.loads(EXTRA.read_text(encoding="utf-8"))["entries"]
     added = 0
     updated = 0
-    by_url = {item["url"]: item for item in items}
+    by_url = {(item["cat"], item["url"]): item for item in items}
     by_key = {(item["cat"], item["nameEn"].lower()): item for item in items if item["nameEn"]}
     for entry in extra + [FALLEN_FORMATION]:
-        same = by_url.get(entry["url"])
+        same = by_url.get((entry["cat"], entry["url"]))
         if same is None:
             same = by_key.get((entry["cat"], (entry["nameEn"] or "").lower()))
         if same is None:
