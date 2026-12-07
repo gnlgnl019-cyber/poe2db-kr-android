@@ -412,6 +412,33 @@ object UniqueEffects {
             key.contains("lavianga") || key.contains("라비앙가") -> {
                 add("마나 플라스크 효과 상시 적용")
             }
+            // 1.0(Conquerors of Wraeclast) 고유 아이템
+            key.contains("kaoms roots") || key.contains("카옴의 뿌리") -> {
+                add("둔화 무시 · 산맥의 각성 19레벨 부여")
+            }
+            key.contains("oros sacrifice") || key.contains("오로의 희생") -> {
+                sim.igniteChancePct += 100.0
+                add("생명력이 가득한 적을 항상 점화")
+            }
+            key.contains("watcher in the dark") || key.contains("어둠 속의 감시자") -> {
+                sim.minionDamagePct += 112.0
+                add("소환수 피해 112% 증가 · 소환수 사망 시 폭발")
+            }
+            key.contains("siegebreaker") || key.contains("공성 파괴자") -> {
+                sim.minionDamagePct += 10.0
+                add("소환수 생명력 25% 증가 · 벙커버스터 14레벨 부여")
+            }
+            key.contains("abyssus") || key.contains("아비수스") -> {
+                sim.conditionalDamagePct += 12.0
+                add("격노 하나당 근접 공격에 물리 피해 추가 · 받는 피해 증가")
+            }
+            key.contains("fallen formation") || key.contains("무너진 대형") -> {
+                sim.damageTakenLessPct += 4.0
+                add("접근한 아군이 방어도·회피 22% 획득")
+            }
+            key.contains("the leviathan") || key.contains("레비아탄") -> {
+                add("4초마다 레비아탄 비늘 획득 · 번개 저항 없음")
+            }
         }
     }
 

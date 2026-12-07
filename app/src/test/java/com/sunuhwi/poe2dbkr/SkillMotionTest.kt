@@ -79,7 +79,9 @@ class SkillMotionTest {
         // 이름이 겹치는 스킬끼리 헷갈리면 안 된다.
         assertEquals(SkillMotion.TWISTER, SkillMotions.detect("돌개바람"))
         assertEquals(SkillMotion.TORNADO_SHOT, SkillMotions.detect("회오리 사격"))
-        assertEquals(SkillMotion.DEFAULT, SkillMotions.detect("Boneshatter"))
+        // 표에 있는 이름은 그 스킬의 동작으로 간다. 표에 없는 이름만 기본 공격으로 떨어진다.
+        assertEquals(SkillMotion.SLAM, SkillMotions.detect("Boneshatter"))
+        assertEquals(SkillMotion.DEFAULT, SkillMotions.detect("알 수 없는 스킬"))
         // 이름으로 정해지는 모션은 근접/원거리 구분도 같이 쓴다.
         assertTrue(SkillMotions.detect("선회 공격").isMelee)
         assertFalse(SkillMotions.detect("번개 화살").isMelee)

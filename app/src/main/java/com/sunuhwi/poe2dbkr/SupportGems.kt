@@ -1,7 +1,7 @@
 package com.sunuhwi.poe2dbkr
 
 /**
- * 보조 젬 이름 목록 (poe2db 보조 젬 페이지의 영문 이름 556종).
+ * 보조 젬 이름 목록 (poe2db 보조 젬 페이지와 1.0에 올라온 보조 젬의 영문 이름).
  *
  * PoB 파일에는 보조 젬의 skillId·gemId가 비어 있는 경우가 있다(PoE2 PoB 공유 코드·poe.ninja 가져오기 등).
  * 그때 skillId만 보면 보조 젬을 액티브 스킬로 착각해, 스킬 칩·콤보·스킬별 DPS에 보조 젬이 섞인다.
@@ -15,6 +15,32 @@ object SupportGems {
         name.trim().lowercase().filter { it.isLetterOrDigit() }
 
     private val NAMES: Set<String> = hashSetOf(
+        "Abundant Remnants I",
+        "Amplification",
+        "Ancestral Crescendo",
+        "Conceal",
+        "Elemental Penetration",
+        "Eroding Sands",
+        "Fan The Flames",
+        "Find Weakness",
+        "From the Icy Brink",
+        "Galvanising Blades",
+        "Glorious Carnage",
+        "Gouge",
+        "Impaling Blade II",
+        "Infernal Empowerment",
+        "Living Lightning",
+        "Malignant Growth",
+        "Open Wound",
+        "Open Wound II",
+        "Overchannel",
+        "Rending Blade",
+        "Sandstorm",
+        "Shattering Parry",
+        "Surprise Attack",
+        "Vampirism",
+        "Volatile Shades",
+        "Wind Blades",
         "Abiding Hex",
         "Accelerated Growth",
         "Accelerated Growth II",

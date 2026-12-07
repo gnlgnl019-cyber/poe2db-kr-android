@@ -366,6 +366,358 @@ object SkillPoses {
         Frame(1f, lean = 0.04f, shF = 0.3f, elF = 0.3f, shB = 0.25f, elB = 0.3f),
     )
 
+    // ---------------------------------------------------------------- 0.5.5 · 1.0 무기·주문 동작
+
+    /** 내려찍기: 두 손 무기를 머리 위로 치켜들었다가 땅으로 내리꽂는다 */
+    private val SLAM = frames(
+        Frame(0f, lean = -0.20f, head = -0.22f, shF = -2.45f, elF = 0.40f, shB = -2.25f, elB = 0.45f,
+            thF = 0.18f, thB = -0.20f, wep = -2.30f, two = true),
+        Frame(0.26f, rise = 2.5f, lean = -0.30f, head = -0.30f, shF = -2.75f, elF = 0.30f, shB = -2.55f, elB = 0.35f,
+            thF = 0.14f, thB = -0.18f, wep = -2.60f, two = true),
+        Frame(0.54f, crouch = 12f, lean = 0.82f, head = 0.14f, shF = 0.60f, elF = 0.22f, shB = 0.50f, elB = 0.26f,
+            thF = 0.60f, knF = 0.92f, thB = -0.44f, knB = 0.78f, wep = 0.70f, two = true),
+        Frame(0.74f, crouch = 8f, lean = 0.58f, shF = 0.75f, elF = 0.34f, shB = 0.62f, elB = 0.36f,
+            thF = 0.50f, knF = 0.70f, thB = -0.38f, knB = 0.62f, wep = 0.92f, two = true),
+        Frame(1f, crouch = 2.5f, lean = 0.14f, shF = 0.40f, elF = 0.30f, shB = -0.12f, elB = 0.26f, wep = 0.88f),
+    )
+
+    /** 도약 강타: 몸을 웅크렸다 뛰어올라 두 발을 뻗고, 착지하며 내려찍는다 */
+    private val LEAP_SLAM = frames(
+        Frame(0f, crouch = 8f, lean = 0.40f, shF = 0.30f, elF = 0.60f, shB = -0.30f, elB = 0.55f,
+            thF = 0.55f, knF = 0.85f, thB = -0.40f, knB = 0.70f, wep = -1.30f),
+        Frame(0.30f, rise = 15f, lean = -0.16f, head = -0.14f, shF = -2.30f, elF = 0.25f, shB = -2.10f, elB = 0.30f,
+            thF = 0.62f, knF = 0.30f, thB = -0.50f, knB = 0.26f, wep = -2.20f, two = true),
+        Frame(0.58f, rise = 6f, crouch = 4f, lean = 0.62f, head = 0.10f, shF = 0.25f, elF = 0.20f, shB = 0.20f, elB = 0.24f,
+            thF = 0.48f, knF = 0.35f, thB = -0.42f, knB = 0.32f, wep = 0.30f, two = true),
+        Frame(0.78f, crouch = 14f, lean = 0.86f, shF = 0.85f, elF = 0.30f, shB = 0.72f, elB = 0.34f,
+            thF = 0.66f, knF = 1.00f, thB = -0.48f, knB = 0.84f, wep = 1.10f, two = true),
+        Frame(1f, crouch = 3f, lean = 0.16f, shF = 0.42f, elF = 0.30f, shB = -0.10f, elB = 0.26f, wep = 0.9f),
+    )
+
+    /** 대지 균열: 검끝을 땅에 박아 넣고 앞으로 밀어 틈을 만든다 */
+    private val FISSURE = frames(
+        Frame(0f, crouch = 3f, lean = -0.10f, shF = -1.60f, elF = 0.55f, shB = -0.60f, elB = 0.60f, wep = -1.40f),
+        Frame(0.30f, crouch = 12f, lean = 0.78f, shF = 1.10f, elF = 0.95f, shB = 0.60f, elB = 0.85f,
+            thF = 0.62f, knF = 0.95f, thB = -0.44f, knB = 0.80f, wep = 1.55f, two = true),
+        Frame(0.60f, crouch = 9f, lean = 0.62f, shF = 1.45f, elF = 0.30f, shB = 1.10f, elB = 0.40f,
+            thF = 0.54f, knF = 0.72f, thB = -0.40f, knB = 0.62f, wep = 0.55f, two = true),
+        Frame(1f, crouch = 2f, lean = 0.12f, shF = 0.38f, elF = 0.30f, shB = -0.14f, elB = 0.26f, wep = 0.85f),
+    )
+
+    /** 휩쓸기: 무기를 옆구리에 감았다가 가로로 크게 그어 벤다 */
+    private val CLEAVE = frames(
+        Frame(0f, crouch = 2f, lean = 0.06f, shF = -1.35f, elF = 0.95f, shB = -0.55f, elB = 0.70f,
+            thF = 0.24f, thB = -0.26f, wep = -1.85f, hip = -3f),
+        Frame(0.34f, crouch = 4f, lean = 0.30f, shF = 1.85f, elF = 0.06f, shB = 0.55f, elB = 0.30f,
+            thF = 0.40f, knF = 0.30f, thB = -0.34f, knB = 0.28f, wep = 0.25f, hip = 5f),
+        Frame(0.62f, crouch = 3f, lean = 0.20f, shF = 1.10f, elF = 0.25f, shB = -0.20f, elB = 0.35f,
+            thF = 0.30f, knF = 0.24f, thB = -0.28f, knB = 0.22f, wep = 0.95f, hip = 2f),
+        Frame(1f, crouch = 1f, lean = 0.06f, shF = 0.36f, elF = 0.28f, shB = -0.14f, elB = 0.25f, wep = 0.86f),
+    )
+
+    /** 연속 찌르기: 몸을 낮게 깔고 단검을 짧게 세 번 내지른다 */
+    private val STAB = frames(
+        Frame(0f, crouch = 3f, lean = 0.26f, shF = 0.70f, elF = 0.90f, shB = -0.45f, elB = 0.80f,
+            thF = 0.34f, knF = 0.34f, thB = -0.30f, knB = 0.30f, wep = -0.30f),
+        Frame(0.20f, crouch = 5f, lean = 0.52f, hip = 6f, shF = 1.72f, elF = 0.04f, shB = -0.85f, elB = 0.60f,
+            thF = 0.62f, knF = 0.28f, thB = -0.46f, knB = 0.34f, wep = 0.10f),
+        Frame(0.42f, crouch = 4f, lean = 0.34f, hip = 3f, shF = 1.15f, elF = 0.40f, shB = -0.60f, elB = 0.70f, wep = 0.30f),
+        Frame(0.60f, crouch = 5.5f, lean = 0.56f, hip = 7f, shF = 1.78f, elF = 0.02f, shB = -0.90f, elB = 0.58f,
+            thF = 0.66f, knF = 0.26f, thB = -0.48f, knB = 0.32f, wep = 0.06f),
+        Frame(0.80f, crouch = 3f, lean = 0.30f, shF = 1.05f, elF = 0.45f, shB = -0.50f, elB = 0.72f, wep = 0.35f),
+        Frame(1f, crouch = 1.5f, lean = 0.12f, shF = 0.50f, elF = 0.40f, shB = -0.22f, elB = 0.30f, wep = 0.70f),
+    )
+
+    /** 창 찌르기: 창을 겨드랑이에 끼고 앞으로 내질러 밀어붙인다 */
+    private val SPEAR_THRUST = frames(
+        Frame(0f, crouch = 3f, lean = -0.04f, shF = 0.95f, elF = 0.85f, shB = 0.55f, elB = 0.60f,
+            thF = 0.26f, knF = 0.20f, thB = -0.32f, knB = 0.26f, wep = -0.55f, two = true),
+        Frame(0.30f, crouch = 7f, lean = 0.64f, hip = 8f, shF = 1.92f, elF = 0.02f, shB = 1.55f, elB = 0.05f,
+            thF = 0.82f, knF = 0.18f, thB = -0.62f, knB = 0.30f, wep = 0.02f, two = true),
+        Frame(0.58f, crouch = 5f, lean = 0.44f, hip = 5f, shF = 1.60f, elF = 0.16f, shB = 1.20f, elB = 0.20f,
+            thF = 0.62f, knF = 0.26f, thB = -0.50f, knB = 0.28f, wep = 0.14f, two = true),
+        Frame(1f, crouch = 2f, lean = 0.10f, shF = 0.55f, elF = 0.45f, shB = 0.20f, elB = 0.30f, wep = 0.70f),
+    )
+
+    /** 창 던지기: 창을 어깨 뒤로 빼 돌렸다가 온몸으로 던진다 */
+    private val SPEAR_THROW = frames(
+        Frame(0f, crouch = 2f, lean = -0.22f, head = -0.10f, shF = 0.80f, elF = 0.70f, shB = -2.20f, elB = 0.75f,
+            thF = 0.22f, thB = -0.28f, wep = -2.10f),
+        Frame(0.32f, crouch = 5f, lean = 0.50f, hip = 6f, shF = 1.70f, elF = 0.08f, shB = 1.35f, elB = 0.15f,
+            thF = 0.66f, knF = 0.26f, thB = -0.52f, knB = 0.30f, wep = 0.10f),
+        Frame(0.60f, crouch = 3f, lean = 0.26f, shF = 1.30f, elF = 0.25f, shB = 0.40f, elB = 0.45f, wep = 0.45f),
+        Frame(1f, crouch = 1f, lean = 0.08f, shF = 0.55f, elF = 0.40f, shB = -0.18f, elB = 0.28f, wep = 0.80f),
+    )
+
+    /** 방패 돌진: 방패를 세우고 어깨로 밀어붙이며 달려든다 */
+    private val SHIELD_CHARGE = frames(
+        Frame(0f, crouch = 6f, lean = 0.34f, head = 0.06f, shF = 1.35f, elF = 0.55f, shB = 1.10f, elB = 0.60f,
+            thF = 0.55f, knF = 0.55f, thB = -0.42f, knB = 0.45f, wep = 0.30f),
+        Frame(0.36f, crouch = 8f, lean = 0.60f, head = 0.12f, shF = 1.62f, elF = 0.25f, shB = 1.35f, elB = 0.30f,
+            thF = 0.78f, knF = 0.34f, thB = -0.58f, knB = 0.30f, wep = 0.10f),
+        Frame(0.66f, crouch = 5f, lean = 0.40f, shF = 1.30f, elF = 0.45f, shB = 0.80f, elB = 0.50f,
+            thF = 0.52f, knF = 0.42f, thB = -0.40f, knB = 0.36f, wep = 0.45f),
+        Frame(1f, crouch = 2f, lean = 0.12f, shF = 0.50f, elF = 0.35f, shB = -0.12f, elB = 0.26f, wep = 0.80f),
+    )
+
+    /** 육척봉 회전: 봉을 머리 위로 넘겨 사방으로 돌린다 */
+    private val STAFF_SPIN = frames(
+        Frame(0f, crouch = 3f, lean = 0.16f, shF = -1.90f, elF = 0.35f, shB = -1.55f, elB = 0.40f,
+            thF = 0.26f, thB = -0.28f, wep = -1.90f, two = true),
+        Frame(0.28f, crouch = 5f, lean = 0.34f, shF = 1.75f, elF = 0.10f, shB = 1.45f, elB = 0.14f,
+            thF = 0.42f, knF = 0.30f, thB = -0.36f, knB = 0.28f, wep = 0.35f, two = true, hip = 4f),
+        Frame(0.52f, crouch = 4f, lean = 0.22f, shF = 1.20f, elF = 0.20f, shB = -1.70f, elB = 0.25f,
+            thF = 0.34f, thB = -0.32f, wep = 1.55f, two = true, hip = -3f),
+        Frame(0.76f, crouch = 3f, lean = 0.16f, shF = 0.50f, elF = 0.30f, shB = 1.30f, elB = 0.28f,
+            thF = 0.26f, thB = -0.26f, wep = 1.05f, two = true),
+        Frame(1f, crouch = 1f, lean = 0.06f, shF = 0.36f, elF = 0.28f, shB = -0.14f, elB = 0.25f, wep = 0.86f),
+    )
+
+    /** 도리깨 휘두르기: 사슬을 풀어 머리 위로 크게 돌린 뒤 내리친다 */
+    private val FLAIL_SWING = frames(
+        Frame(0f, crouch = 2f, lean = -0.14f, shF = -2.65f, elF = 0.55f, shB = -1.20f, elB = 0.50f,
+            thF = 0.20f, thB = -0.26f, wep = -2.45f),
+        Frame(0.30f, rise = 3f, lean = -0.26f, head = -0.16f, shF = -2.95f, elF = 0.40f, shB = -1.80f, elB = 0.35f,
+            thF = 0.18f, thB = -0.22f, wep = -2.80f),
+        Frame(0.56f, crouch = 9f, lean = 0.70f, shF = 0.90f, elF = 0.20f, shB = -0.30f, elB = 0.45f,
+            thF = 0.58f, knF = 0.78f, thB = -0.44f, knB = 0.66f, wep = 1.25f),
+        Frame(0.78f, crouch = 5f, lean = 0.38f, shF = 0.60f, elF = 0.40f, shB = -0.10f, elB = 0.40f, wep = 1.00f),
+        Frame(1f, crouch = 2f, lean = 0.10f, shF = 0.40f, elF = 0.30f, shB = -0.14f, elB = 0.26f, wep = 0.88f),
+    )
+
+    /** 연타: 몸을 틀며 좌・우 주먹을 번갈아 내지른다 */
+    private val PUNCH = frames(
+        Frame(0f, crouch = 3f, lean = 0.18f, shF = 0.60f, elF = 0.70f, shB = -0.30f, elB = 0.85f,
+            thF = 0.30f, knF = 0.30f, thB = -0.28f, knB = 0.28f),
+        Frame(0.18f, crouch = 4f, lean = 0.44f, hip = 6f, shF = 1.62f, elF = 0.02f, shB = -0.90f, elB = 0.60f,
+            thF = 0.58f, knF = 0.26f, thB = -0.44f, knB = 0.30f),
+        Frame(0.38f, crouch = 3f, lean = 0.26f, shF = 0.55f, elF = 0.65f, shB = 0.90f, elB = 0.25f, hip = -2f),
+        Frame(0.58f, crouch = 4.5f, lean = 0.48f, hip = 7f, shF = 0.70f, elF = 0.50f, shB = 1.55f, elB = 0.05f,
+            thF = 0.60f, knF = 0.24f, thB = -0.46f, knB = 0.28f),
+        Frame(0.78f, crouch = 3f, lean = 0.24f, shF = 0.75f, elF = 0.55f, shB = -0.40f, elB = 0.80f),
+        Frame(1f, crouch = 1.5f, lean = 0.08f, shF = 0.45f, elF = 0.35f, shB = -0.20f, elB = 0.30f),
+    )
+
+    /** 함성: 고개를 젖혀 가슴을 열고 외친다 */
+    private val WAR_CRY = frames(
+        Frame(0f, crouch = 4f, lean = 0.36f, head = 0.16f, shF = 0.45f, elF = 0.60f, shB = 0.40f, elB = 0.62f,
+            thF = 0.36f, knF = 0.36f, thB = -0.30f, knB = 0.30f),
+        Frame(0.30f, rise = 2.5f, lean = -0.34f, head = -0.44f, shF = -1.25f, elF = 0.30f, shB = -1.10f, elB = 0.35f,
+            thF = 0.24f, knF = 0.16f, thB = -0.26f, knB = 0.18f),
+        Frame(0.60f, lean = -0.26f, head = -0.34f, shF = -0.90f, elF = 0.45f, shB = -0.78f, elB = 0.48f),
+        Frame(1f, lean = 0.04f, shF = 0.35f, elF = 0.30f, shB = 0.20f, elB = 0.28f),
+    )
+
+    /** 깃발: 무릎을 굽혀 깃대를 땅에 꽂고 손을 얹는다 */
+    private val BANNER = frames(
+        Frame(0f, crouch = 3f, lean = 0.14f, shF = 0.70f, elF = 0.80f, shB = -0.20f, elB = 0.55f, wep = -0.90f),
+        Frame(0.34f, crouch = 13f, lean = 0.74f, hip = 3f, shF = 1.20f, elF = 0.95f, shB = 0.30f, elB = 0.90f,
+            thF = 0.66f, knF = 1.00f, thB = -0.48f, knB = 0.86f, wep = 1.35f),
+        Frame(0.60f, crouch = 9f, lean = 0.50f, shF = 0.95f, elF = 0.70f, shB = 0.20f, elB = 0.70f,
+            thF = 0.50f, knF = 0.72f, thB = -0.38f, knB = 0.62f, wep = 1.10f),
+        Frame(1f, crouch = 3f, lean = 0.16f, shF = 0.45f, elF = 0.40f, shB = -0.16f, elB = 0.28f, wep = 0.85f),
+    )
+
+    /** 화살비: 활을 높이 들어 하늘로 쏘아 올린다 */
+    private val ARROW_RAIN = frames(
+        Frame(0f, lean = -0.20f, head = -0.26f, shF = 1.12f, elF = 0.05f, shB = 0.95f, elB = -1.70f,
+            thF = 0.22f, thB = -0.24f, wep = -0.55f),
+        Frame(0.30f, lean = -0.34f, head = -0.40f, shF = 1.02f, elF = 0.02f, shB = 1.20f, elB = -2.10f,
+            thF = 0.26f, thB = -0.26f, wep = -0.80f),
+        Frame(0.54f, lean = -0.06f, shF = 0.85f, elF = 0.18f, shB = -0.35f, elB = 0.30f, wep = -0.30f),
+        Frame(1f, lean = -0.04f, shF = 1.00f, elF = 0.12f, shB = 0.60f, elB = -0.90f, wep = -0.10f),
+    )
+
+    /** 맹독 사격: 몸을 낮추고 시위를 짧게 당겨 아래로 쏘아 꽂는다 */
+    private val POISON_SHOT = frames(
+        Frame(0f, crouch = 5f, lean = 0.18f, shF = 1.30f, elF = 0.12f, shB = 0.85f, elB = -1.30f,
+            thF = 0.40f, knF = 0.42f, thB = -0.34f, knB = 0.36f, wep = 0f),
+        Frame(0.34f, crouch = 7f, lean = 0.10f, shF = 1.36f, elF = 0.06f, shB = 1.10f, elB = -1.95f,
+            thF = 0.46f, knF = 0.50f, thB = -0.38f, knB = 0.42f, wep = 0f),
+        Frame(0.56f, crouch = 4f, lean = 0.26f, shF = 1.18f, elF = 0.22f, shB = -0.60f, elB = 0.40f, wep = 0f),
+        Frame(1f, crouch = 2f, lean = 0.10f, shF = 1.28f, elF = 0.14f, shB = 0.55f, elB = -0.80f, wep = 0f),
+    )
+
+    /** 쇠뇌 연사: 쇠뇌를 어깨에 붙이고 반동을 받아낸다 */
+    private val CROSSBOW_VOLLEY = frames(
+        Frame(0f, crouch = 3f, lean = 0.10f, shF = 1.34f, elF = 0.24f, shB = 1.05f, elB = 0.60f,
+            thF = 0.30f, knF = 0.22f, thB = -0.30f, knB = 0.24f, wep = 0.02f),
+        Frame(0.22f, lean = -0.16f, crouch = 4f, shF = 1.22f, elF = 0.32f, shB = 0.92f, elB = 0.66f, wep = 0f),
+        Frame(0.44f, lean = 0.12f, shF = 1.36f, elF = 0.20f, shB = 1.08f, elB = 0.58f, wep = 0.03f),
+        Frame(0.66f, lean = -0.12f, crouch = 3.5f, shF = 1.24f, elF = 0.30f, shB = 0.94f, elB = 0.64f, wep = 0f),
+        Frame(1f, lean = 0.04f, shF = 1.30f, elF = 0.24f, shB = 1.00f, elB = 0.60f, wep = 0.02f),
+    )
+
+    /** 연쇄 번개: 손을 앞으로 뻗어 번개줄기를 이어 붙인다 */
+    private val CHAIN_BOLT = frames(
+        Frame(0f, lean = -0.12f, head = -0.10f, shF = -0.45f, elF = 1.10f, shB = -0.25f, elB = 0.60f, wep = -1.20f),
+        Frame(0.28f, lean = 0.24f, shF = 1.55f, elF = 0.06f, shB = -0.55f, elB = 0.80f,
+            thF = 0.32f, thB = -0.30f, wep = -0.05f),
+        Frame(0.52f, lean = 0.20f, shF = 1.35f, elF = 0.22f, shB = -0.45f, elB = 0.70f, wep = -0.25f),
+        Frame(0.76f, lean = 0.26f, shF = 1.58f, elF = 0.04f, shB = -0.58f, elB = 0.82f, wep = 0.02f),
+        Frame(1f, lean = 0.06f, shF = 0.45f, elF = 0.35f, shB = -0.18f, elB = 0.26f, wep = 0.75f),
+    )
+
+    /** 서리 화살: 두 손으로 얼음 결정을 모아 앞으로 밀어낸다 */
+    private val FROST_BOLT = frames(
+        Frame(0f, lean = -0.08f, shF = 0.30f, elF = 1.00f, shB = -0.20f, elB = 0.60f, wep = -0.40f),
+        Frame(0.30f, lean = 0.16f, shF = 1.15f, elF = 0.55f, shB = -0.35f, elB = 0.68f, wep = -0.15f),
+        Frame(0.52f, lean = 0.34f, crouch = 2f, shF = 1.60f, elF = 0.02f, shB = -0.60f, elB = 0.72f,
+            thF = 0.28f, thB = -0.30f, wep = 0.10f),
+        Frame(0.76f, lean = 0.14f, shF = 1.00f, elF = 0.30f, shB = -0.30f, elB = 0.50f, wep = 0.40f),
+        Frame(1f, lean = 0.04f, shF = 0.38f, elF = 0.30f, shB = -0.16f, elB = 0.26f, wep = 0.82f),
+    )
+
+    /** 화염 벽: 손을 땅에 그어 불길을 일으킨 뒤 밀어 올린다 */
+    private val FLAME_WALL = frames(
+        Frame(0f, crouch = 2f, lean = 0.08f, shF = 0.20f, elF = 0.90f, shB = -0.30f, elB = 0.60f, wep = -0.30f),
+        Frame(0.34f, crouch = 8f, lean = 0.62f, hip = 4f, shF = 1.30f, elF = 0.85f, shB = 0.70f, elB = 0.80f,
+            thF = 0.58f, knF = 0.86f, thB = -0.42f, knB = 0.72f, wep = 1.25f),
+        Frame(0.64f, crouch = 4f, lean = 0.20f, shF = 1.55f, elF = 0.20f, shB = 0.35f, elB = 0.40f, wep = -0.30f),
+        Frame(1f, crouch = 1f, lean = 0.06f, shF = 0.40f, elF = 0.30f, shB = -0.14f, elB = 0.26f, wep = 0.70f),
+    )
+
+    /** 집중 광선: 두 손을 앞으로 모아 뻗은 채 계속 뿜는다 */
+    private val CHANNEL_BEAM = frames(
+        Frame(0f, crouch = 3f, lean = 0.24f, shF = 1.20f, elF = 0.55f, shB = 1.00f, elB = 0.60f,
+            thF = 0.36f, knF = 0.30f, thB = -0.34f, knB = 0.28f, wep = 0.10f, two = true),
+        Frame(0.34f, crouch = 4.5f, lean = 0.36f, shF = 1.55f, elF = 0.30f, shB = 1.35f, elB = 0.36f,
+            thF = 0.44f, knF = 0.40f, thB = -0.38f, knB = 0.34f, wep = 0f, two = true),
+        Frame(0.68f, crouch = 3.5f, lean = 0.28f, shF = 1.40f, elF = 0.40f, shB = 1.20f, elB = 0.45f, wep = 0.06f, two = true),
+        Frame(1f, crouch = 3f, lean = 0.24f, shF = 1.20f, elF = 0.55f, shB = 1.00f, elB = 0.60f, wep = 0.10f, two = true),
+    )
+
+    /** 신성 폭발: 두 팔을 벌려 빛을 부른 뒤 아래로 눌러 터뜨린다 */
+    private val HOLY_BURST = frames(
+        Frame(0f, lean = -0.18f, head = -0.30f, shF = -1.35f, elF = 0.25f, shB = -1.20f, elB = 0.28f, wep = -1.10f),
+        Frame(0.32f, rise = 3f, lean = -0.30f, head = -0.42f, shF = -1.75f, elF = 0.15f, shB = -1.60f, elB = 0.20f,
+            thF = 0.18f, thB = -0.20f, wep = -1.50f),
+        Frame(0.60f, crouch = 8f, lean = 0.60f, head = 0.06f, shF = 1.25f, elF = 0.55f, shB = 1.10f, elB = 0.58f,
+            thF = 0.54f, knF = 0.74f, thB = -0.40f, knB = 0.60f, wep = 1.30f),
+        Frame(1f, crouch = 2f, lean = 0.10f, shF = 0.42f, elF = 0.30f, shB = -0.12f, elB = 0.26f, wep = 0.86f),
+    )
+
+    /** 사술 폭발: 두 손을 모아 보랏빛 덩어리를 빚어 밀어낸다 */
+    private val HEX_BURST = frames(
+        Frame(0f, crouch = 3f, lean = 0.20f, head = 0.14f, shF = 0.45f, elF = 1.05f, shB = 0.35f, elB = 1.00f,
+            thF = 0.30f, knF = 0.34f, thB = -0.28f, knB = 0.30f),
+        Frame(0.32f, crouch = 5f, lean = 0.34f, head = 0.20f, shF = 0.90f, elF = 0.80f, shB = 0.80f, elB = 0.75f),
+        Frame(0.58f, crouch = 3f, lean = 0.40f, shF = 1.55f, elF = 0.10f, shB = 1.35f, elB = 0.16f,
+            thF = 0.36f, thB = -0.32f, wep = 0.10f),
+        Frame(1f, crouch = 1f, lean = 0.08f, shF = 0.42f, elF = 0.32f, shB = -0.14f, elB = 0.26f),
+    )
+
+    /** 소환: 두 손을 땅으로 내려 소환진에 힘을 넣는다 */
+    private val SUMMON = frames(
+        Frame(0f, crouch = 2f, lean = 0.10f, shF = 0.40f, elF = 0.60f, shB = -0.30f, elB = 0.50f),
+        Frame(0.36f, crouch = 11f, lean = 0.70f, shF = 1.05f, elF = 1.05f, shB = 0.85f, elB = 1.00f,
+            thF = 0.62f, knF = 0.92f, thB = -0.46f, knB = 0.78f),
+        Frame(0.66f, crouch = 8f, lean = 0.52f, shF = 0.80f, elF = 0.85f, shB = 0.60f, elB = 0.82f,
+            thF = 0.48f, knF = 0.66f, thB = -0.36f, knB = 0.56f),
+        Frame(1f, crouch = 2f, lean = 0.10f, shF = 0.40f, elF = 0.32f, shB = -0.14f, elB = 0.26f),
+    )
+
+    /** 명령: 한 팔을 앞으로 뻗어 목표를 찍는다 */
+    private val COMMAND = frames(
+        Frame(0f, lean = 0.06f, shF = 0.55f, elF = 0.45f, shB = -0.20f, elB = 0.30f),
+        Frame(0.30f, lean = 0.10f, head = -0.14f, shF = 1.68f, elF = 0.02f, shB = -0.55f, elB = 0.40f,
+            thF = 0.26f, thB = -0.24f),
+        Frame(0.62f, lean = 0.06f, shF = 1.50f, elF = 0.10f, shB = -0.40f, elB = 0.35f),
+        Frame(1f, lean = 0.04f, shF = 0.40f, elF = 0.32f, shB = -0.16f, elB = 0.26f),
+    )
+
+    /** 오라: 가슴을 열고 팔을 살짝 벌린 채 힘을 순환시킨다 */
+    private val AURA_PULSE = frames(
+        Frame(0f, crouch = 1f, lean = -0.04f, head = -0.08f, shF = 0.55f, elF = 0.45f, shB = -0.55f, elB = 0.45f),
+        Frame(0.34f, rise = 1.5f, lean = -0.12f, head = -0.16f, shF = 0.90f, elF = 0.25f, shB = -0.90f, elB = 0.25f,
+            thF = 0.18f, thB = -0.18f),
+        Frame(0.68f, lean = -0.02f, shF = 0.70f, elF = 0.36f, shB = -0.70f, elB = 0.36f),
+        Frame(1f, lean = -0.04f, shF = 0.55f, elF = 0.45f, shB = -0.55f, elB = 0.45f),
+    )
+
+    /** 덫: 몸을 낮추고 손을 아래로 뻗어 덫을 놓는다 */
+    private val TRAP = frames(
+        Frame(0f, crouch = 4f, lean = 0.06f, shF = 0.45f, elF = 0.65f, shB = -1.60f, elB = 0.45f,
+            thF = 0.30f, knF = 0.32f, thB = -0.28f, knB = 0.30f, wep = -1.35f),
+        Frame(0.28f, crouch = 2f, lean = 0.44f, hip = 4f, shF = 1.15f, elF = 0.15f, shB = 1.10f, elB = 0.18f,
+            thF = 0.40f, knF = 0.26f, thB = -0.34f, knB = 0.24f, wep = 0.25f),
+        Frame(0.58f, crouch = 6f, lean = 0.30f, shF = 0.85f, elF = 0.60f, shB = 0.60f, elB = 0.55f, wep = 0.60f),
+        Frame(1f, crouch = 2f, lean = 0.10f, shF = 0.40f, elF = 0.32f, shB = -0.14f, elB = 0.26f, wep = 0.80f),
+    )
+
+    /** 칼날 소용돌이: 팔을 벌린 채 몸 주위로 칼날을 돌린다 */
+    private val BLADE_VORTEX = frames(
+        Frame(0f, crouch = 3f, lean = 0.16f, shF = 1.30f, elF = 0.30f, shB = -1.30f, elB = 0.30f,
+            thF = 0.30f, knF = 0.26f, thB = -0.30f, knB = 0.26f, wep = 1.20f),
+        Frame(0.34f, crouch = 4f, lean = 0.22f, shF = 1.55f, elF = 0.12f, shB = 1.45f, elB = 0.14f,
+            thF = 0.40f, knF = 0.32f, thB = -0.36f, knB = 0.30f, wep = 1.60f, hip = 3f),
+        Frame(0.68f, crouch = 3.5f, lean = 0.18f, shF = 1.40f, elF = 0.20f, shB = -1.20f, elB = 0.24f,
+            thF = 0.34f, knF = 0.28f, thB = -0.32f, knB = 0.28f, wep = 1.35f, hip = -3f),
+        Frame(1f, crouch = 2f, lean = 0.12f, shF = 0.70f, elF = 0.35f, shB = -0.40f, elB = 0.30f, wep = 1.10f),
+    )
+
+    /** 영체 단검: 뒤로 젖혔다가 팔을 크게 돌려 단검을 부채꼴로 던진다 */
+    private val ETHEREAL_KNIVES = frames(
+        Frame(0f, crouch = 3f, lean = -0.16f, shF = -0.80f, elF = 0.95f, shB = -0.60f, elB = 0.85f,
+            thF = 0.30f, knF = 0.34f, thB = -0.34f, knB = 0.32f, wep = -1.10f),
+        Frame(0.32f, crouch = 5f, lean = 0.46f, shF = 1.80f, elF = 0.05f, shB = 1.30f, elB = 0.20f,
+            thF = 0.52f, knF = 0.24f, thB = -0.44f, knB = 0.26f, wep = 0.05f),
+        Frame(0.60f, crouch = 3f, lean = 0.24f, shF = 1.25f, elF = 0.25f, shB = 0.50f, elB = 0.35f, wep = 0.40f),
+        Frame(1f, crouch = 1f, lean = 0.06f, shF = 0.45f, elF = 0.32f, shB = -0.16f, elB = 0.26f, wep = 0.80f),
+    )
+
+    /** 회오리바람: 두 팔을 뻗은 채 몸을 돌려 앞으로 나아간다 */
+    private val CYCLONE = frames(
+        Frame(0f, crouch = 5f, lean = 0.34f, shF = 1.45f, elF = 0.15f, shB = -1.40f, elB = 0.20f,
+            thF = 0.48f, knF = 0.44f, thB = -0.40f, knB = 0.38f, wep = 1.40f),
+        Frame(0.30f, crouch = 7f, lean = 0.46f, shF = 1.65f, elF = 0.08f, shB = 1.55f, elB = 0.10f,
+            thF = 0.62f, knF = 0.52f, thB = -0.50f, knB = 0.44f, wep = 1.60f, hip = 3f),
+        Frame(0.62f, crouch = 6f, lean = 0.40f, shF = 1.55f, elF = 0.12f, shB = -1.30f, elB = 0.16f,
+            thF = 0.54f, knF = 0.48f, thB = -0.44f, knB = 0.40f, wep = 1.50f, hip = -2f),
+        Frame(1f, crouch = 4f, lean = 0.26f, shF = 0.80f, elF = 0.35f, shB = -0.50f, elB = 0.30f, wep = 1.15f),
+    )
+
+    /** 그림자 질주: 몸을 낮게 숙여 칼을 뒤로 빼고 파고들며 벤다 */
+    private val SHADOW_DASH = frames(
+        Frame(0f, crouch = 7f, lean = 0.50f, head = 0.16f, shF = -0.45f, elF = 1.30f, shB = -0.95f, elB = 0.95f,
+            thF = 0.52f, knF = 0.62f, thB = -0.44f, knB = 0.56f, wep = -1.95f),
+        Frame(0.28f, crouch = 5f, lean = 0.30f, head = 0.06f, shF = 1.75f, elF = 0.02f, shB = -0.65f, elB = 0.50f,
+            thF = 0.72f, knF = 0.20f, thB = -0.58f, knB = 0.28f, wep = 0.10f),
+        Frame(0.54f, crouch = 4f, lean = 0.18f, shF = 1.20f, elF = 0.22f, shB = -0.40f, elB = 0.40f, wep = 0.80f),
+        Frame(1f, crouch = 2f, lean = 0.08f, shF = 0.42f, elF = 0.30f, shB = -0.18f, elB = 0.26f, wep = 0.88f),
+    )
+
+    /** 어둠: 두 팔로 몸을 감싸 어둠에 잠긴다 */
+    private val DARKNESS = frames(
+        Frame(0f, crouch = 2f, lean = 0.10f, head = 0.10f, shF = 0.90f, elF = 1.25f, shB = 0.70f, elB = 1.20f,
+            thF = 0.24f, knF = 0.28f, thB = -0.24f, knB = 0.26f),
+        Frame(0.36f, crouch = 7f, lean = 0.46f, head = 0.26f, shF = 1.30f, elF = 1.55f, shB = 1.10f, elB = 1.50f,
+            thF = 0.44f, knF = 0.60f, thB = -0.38f, knB = 0.52f),
+        Frame(0.68f, crouch = 5f, lean = 0.34f, head = 0.18f, shF = 1.10f, elF = 1.30f, shB = 0.90f, elB = 1.26f,
+            thF = 0.34f, knF = 0.44f, thB = -0.30f, knB = 0.38f),
+        Frame(1f, crouch = 2f, lean = 0.10f, shF = 0.45f, elF = 0.40f, shB = -0.15f, elB = 0.30f),
+    )
+
+    /** 성약: 두 팔을 벌려 하늘로 의식진을 그린다 */
+    private val COVENANT = frames(
+        Frame(0f, crouch = 3f, lean = 0.16f, head = 0.08f, shF = 0.70f, elF = 0.60f, shB = 0.60f, elB = 0.62f,
+            thF = 0.30f, knF = 0.34f, thB = -0.30f, knB = 0.32f),
+        Frame(0.34f, rise = 2.5f, lean = -0.26f, head = -0.34f, shF = -1.45f, elF = 0.20f, shB = -1.30f, elB = 0.24f,
+            thF = 0.22f, knF = 0.18f, thB = -0.24f, knB = 0.20f),
+        Frame(0.66f, lean = -0.18f, head = -0.24f, shF = -1.10f, elF = 0.40f, shB = -0.98f, elB = 0.42f),
+        Frame(1f, crouch = 2f, lean = 0.04f, shF = 0.40f, elF = 0.32f, shB = -0.14f, elB = 0.26f),
+    )
+
+    /** 바람 칼날: 무기를 대각선으로 크게 그어 바람을 날린다 */
+    private val WIND_BLADE = frames(
+        Frame(0f, crouch = 3f, lean = 0.10f, shF = -1.55f, elF = 0.70f, shB = -0.50f, elB = 0.60f,
+            thF = 0.26f, thB = -0.28f, wep = -2.05f, hip = -5f),
+        Frame(0.32f, crouch = 5f, lean = 0.42f, shF = 1.85f, elF = 0.04f, shB = 0.70f, elB = 0.25f,
+            thF = 0.46f, knF = 0.32f, thB = -0.38f, knB = 0.30f, wep = 0.60f, hip = 7f),
+        Frame(0.60f, crouch = 3f, lean = 0.24f, shF = 1.30f, elF = 0.20f, shB = -0.10f, elB = 0.35f, wep = 1.05f),
+        Frame(1f, crouch = 1f, lean = 0.06f, shF = 0.38f, elF = 0.30f, shB = -0.16f, elB = 0.26f, wep = 0.86f),
+    )
+
     private fun trackFor(motion: SkillMotion, form: AttackForm): List<Frame> {
         val named = when (motion) {
             SkillMotion.WHIRLING_SLASH -> WHIRLING_SLASH
@@ -389,6 +741,39 @@ object SkillPoses {
             SkillMotion.BEAST_MAUL -> BEAST_MAUL
             SkillMotion.BEAST_HOWL -> BEAST_HOWL
             SkillMotion.WYVERN_BREATH -> WYVERN_BREATH
+            SkillMotion.SLAM -> SLAM
+            SkillMotion.LEAP_SLAM -> LEAP_SLAM
+            SkillMotion.FISSURE -> FISSURE
+            SkillMotion.CLEAVE -> CLEAVE
+            SkillMotion.STAB -> STAB
+            SkillMotion.SPEAR_THRUST -> SPEAR_THRUST
+            SkillMotion.SPEAR_THROW -> SPEAR_THROW
+            SkillMotion.SHIELD_CHARGE -> SHIELD_CHARGE
+            SkillMotion.STAFF_SPIN -> STAFF_SPIN
+            SkillMotion.FLAIL_SWING -> FLAIL_SWING
+            SkillMotion.PUNCH -> PUNCH
+            SkillMotion.WAR_CRY -> WAR_CRY
+            SkillMotion.BANNER -> BANNER
+            SkillMotion.ARROW_RAIN -> ARROW_RAIN
+            SkillMotion.POISON_SHOT -> POISON_SHOT
+            SkillMotion.CROSSBOW_VOLLEY -> CROSSBOW_VOLLEY
+            SkillMotion.CHAIN_BOLT -> CHAIN_BOLT
+            SkillMotion.FROST_BOLT -> FROST_BOLT
+            SkillMotion.FLAME_WALL -> FLAME_WALL
+            SkillMotion.CHANNEL_BEAM -> CHANNEL_BEAM
+            SkillMotion.HOLY_BURST -> HOLY_BURST
+            SkillMotion.HEX_BURST -> HEX_BURST
+            SkillMotion.SUMMON -> SUMMON
+            SkillMotion.COMMAND -> COMMAND
+            SkillMotion.AURA_PULSE -> AURA_PULSE
+            SkillMotion.TRAP -> TRAP
+            SkillMotion.BLADE_VORTEX -> BLADE_VORTEX
+            SkillMotion.ETHEREAL_KNIVES -> ETHEREAL_KNIVES
+            SkillMotion.CYCLONE -> CYCLONE
+            SkillMotion.SHADOW_DASH -> SHADOW_DASH
+            SkillMotion.DARKNESS -> DARKNESS
+            SkillMotion.COVENANT -> COVENANT
+            SkillMotion.WIND_BLADE -> WIND_BLADE
             else -> emptyList()
         }
         return if (named.isNotEmpty()) named else defaultTrack(form)
@@ -487,7 +872,9 @@ object SkillPoses {
 
     /** 소용돌이 계열은 몸통 자체가 돈다 — 그리기·검증이 같이 쓴다 */
     fun bodySpin(motion: SkillMotion, attack: Float, spin: Float = 0f): Float {
-        if (motion != SkillMotion.WHIRLING_SLASH && motion != SkillMotion.WHIRLING_ASSAULT) return 0f
+        if (motion != SkillMotion.WHIRLING_SLASH && motion != SkillMotion.WHIRLING_ASSAULT &&
+            motion != SkillMotion.CYCLONE
+        ) return 0f
         val a = attack.coerceIn(0f, 1f)
         val turn = (1f - a) * 6.2832f
         return spin + turn

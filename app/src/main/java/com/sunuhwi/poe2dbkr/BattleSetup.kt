@@ -293,6 +293,15 @@ object BattleSetup {
             else -> mainGem?.name ?: group?.label?.ifBlank { null } ?: build.className.ifBlank { "기본 공격" }
         }
         val fx = if (dark) SkillEffectType.CHAOS else SkillEffects.detect(skillName, group?.label.orEmpty())
+        // 이 빌드가 실제로 쓰는 보조 젬 — 전투 연출에 걸리는 것만 골라 둔다.
+        val supportKeys = build.skills.filter { it.enabled }
+            .flatMap { g -> g.gems.filter { it.enabled }.map { TriggerKind.normalizeName(it.name).replace(" ", "") } }
+        val plantBloom = supportKeys.any {
+            it.contains("acceleratedgrowth") || it.contains("malignantgrowth") ||
+                it.contains("재빠른성장") || it.contains("가속된성장")
+        }
+        val shockBoost = supportKeys.any { it.contains("amplification") }
+        val penetratePct = if (supportKeys.any { it.contains("elementalpenetration") }) 30.0 else 0.0
         val weaponItem = Pob.weaponItem(build, overrides)
         // 부적(Talisman) 장착·형태 변환 스킬로 야수 변신을 먼저 판정한다 (무기 형태가 여기에 달려 있다).
         val shapeNames = build.skills.filter { it.enabled }.flatMap { g ->
@@ -465,7 +474,7 @@ object BattleSetup {
             shockChancePct = ascend?.sim?.shockChancePct ?: 0.0,
             freezeChancePct = ascend?.sim?.freezeChancePct ?: 0.0,
             igniteChancePct = ascend?.sim?.igniteChancePct ?: 0.0,
-            ailmentMagnitudePct = ascend?.sim?.ailmentMagnitudePct ?: 0.0,
+            ailmentMagnitudePct = (ascend?.sim?.ailmentMagnitudePct ?: 0.0) + if (shockBoost) 30.0 else 0.0,
             damageTakenLessPct = ascend?.sim?.damageTakenLessPct ?: 0.0,
             physTakenAsFirePct = ascend?.sim?.physTakenAsFire ?: 0.0,
             physTakenAsColdPct = ascend?.sim?.physTakenAsCold ?: 0.0,
@@ -497,6 +506,9 @@ object BattleSetup {
             playerCarriesDps = if (dark) ownDps > 0.0 else Minions.typeOf(skillName) == null,
             skillDpsList = calc.skillDps,
             totalDps = calc.totalDps,
+            plantBloom = plantBloom,
+            shockBoost = shockBoost,
+            penetratePct = penetratePct,
         )
         return SpiritBuffs.apply(out, buffs)
     }

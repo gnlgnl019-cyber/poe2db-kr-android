@@ -33,28 +33,31 @@ object SkillEffects {
 
     private val MINION = listOf(
         "summon", "minion", "skeleton", "skeletal", "zombie", "spectre", "spirit",
-        "golem", "reaver", "archer", "sniper", "storm mage", "소환", "해골", "망령",
+        "golem", "reaver", "archer", "sniper", "storm mage", "소환", "해골", "망령", "악마 신관",
+        "demon magus", "squire", "infernal hound", "companion",
     )
     private val CHAOS = listOf(
         "chaos", "essence drain", "contagion", "wither", "despair", "corrupt", "void",
-        "poison", "toxic", "plague", "dark", "카오스", "중독", "부패",
+        "poison", "toxic", "plague", "dark", "카오스", "중독", "부패", "독", "맹독", "어둠", "사술",
+        "성약", "그림자", "covenant", "nightmare", "engulf", "shroud",
     )
     private val ICE = listOf(
         "ice", "frost", "cold", "freeze", "frozen", "glacial", "hail", "snow",
-        "winter", "rime", "blizzard", "comet", "냉기", "얼음", "서리", "빙결", "한파",
+        "winter", "rime", "blizzard", "comet", "냉기", "얼음", "서리", "빙결", "한파", "동결", "빙하",
     )
     private val LIGHTNING = listOf(
         "lightning", "spark", "arc", "thunder", "storm", "tempest", "shock", "volt",
-        "ball lightning", "galvanic", "conduct", "번개", "전격", "뇌전", "폭풍",
+        "ball lightning", "galvanic", "conduct", "번개", "전격", "뇌전", "폭풍", "감전", "electro", "charged",
     )
     private val FIRE = listOf(
         "fire", "flame", "ignite", "burn", "meteor", "infernal", "magma", "scorch",
-        "ember", "blaze", "incinerate", "molten", "화염", "불꽃", "화상", "점화", "용암",
+        "ember", "blaze", "incinerate", "molten", "화염", "불꽃", "화상", "점화", "용암", "화산", "화로", "forge",
     )
     private val MELEE = listOf(
         "slam", "strike", "hammer", "mace", "axe", "cyclone", "earthquake", "boneshatter",
         "sunder", "cleave", "sweep", "smash", "lacerate", "shattering", "shield",
-        "quarterstaff", "강타", "망치", "회오리", "참격", "베기",
+        "quarterstaff", "강타", "망치", "회오리", "참격", "베기", "찌르기", "타격", "덫", "trap", "slash",
+        "thrust", "stab", "blade", "spear", "창", "방패", "도리깨",
     )
 
     fun detect(vararg names: String): SkillEffectType {
@@ -216,6 +219,15 @@ data class BattlePlayerStats(
 
     /** 장착한 고유 아이템의 특수 효과 (전투에서 직접 굴린다) */
     val unique: UniqueEffects.Sim = UniqueEffects.Sim(),
+
+    /** 재빠른 성장 보조가 붙어 식물이 꽃을 터뜨리는지 */
+    val plantBloom: Boolean = false,
+
+    /** 감전 증폭 보조처럼 감전을 더 세게 거는지 */
+    val shockBoost: Boolean = false,
+
+    /** 원소 관통 보조 수치 (%) */
+    val penetratePct: Double = 0.0,
 
     /**
      * 플레이어가 직접 때릴 때 쓰는 DPS.
@@ -386,6 +398,13 @@ class PlayerState(stats: BattlePlayerStats) {
     var whirlAngle = 0f
     var whirlVx = 0f
     var whirlVy = 0f
+
+    /** 어둠에 잠긴 시간 — 0보다 크면 은신 중이다 (연막·어둠의 망토) */
+    var stealthT = 0f
+    /** 칼날 소용돌이에 모인 칼날 수 (최대 5장) */
+    var bladeStacks = 0
+    /** 성약·깃발이 남은 시간 — 피해가 조금 늘어난다 */
+    var riteT = 0f
 }
 
 class Enemy(
@@ -1430,6 +1449,25 @@ class BattleWorld(
 
     private val pendingStrikes = ArrayList<PendingStrike>()
 
+    /**
+     * 잠시 뒤에 터지는 피해 한 칸.
+     *
+     * 덫·깃발·성약·균열처럼 "먼저 놓고 나중에 터지는" 스킬이 쓴다. 터질 때
+     * 그 자리에 이펙트를 띄우고 반경 안의 적에게 피해를 준다.
+     */
+    private class DelayedBlast(
+        val x: Float,
+        val y: Float,
+        val radius: Float,
+        val damage: Double,
+        val element: DamageElement,
+        val label: String,
+        var delay: Float,
+        val color: Int,
+    )
+
+    private val delayedBlasts = ArrayList<DelayedBlast>()
+
     /** 연발로 예약된 발동 (0.04~0.07초 간격으로 하나씩 떨어진다) */
     private class PendingCast(
         var delay: Float,
@@ -1741,6 +1779,8 @@ class BattleWorld(
         updateCharges(dt)
         checkOilIgnition()
         updateStrikes(dt)
+        updateDelayedBlasts(dt)
+        updateMotionState(dt)
         updateSpirit(dt)
         refillSpawns()
         if (player.life <= 0.0) {
@@ -2407,9 +2447,778 @@ class BattleWorld(
             SkillMotion.BEAST_MAUL -> beastMaul(target, damage, crit, angle)
             SkillMotion.BEAST_HOWL -> beastHowl(target, damage)
             SkillMotion.WYVERN_BREATH -> wyvernBreath(target, damage, crit, angle)
+            SkillMotion.SLAM -> heavySlam(target, damage, crit, angle, SkillMotion.SLAM.label, leap = false)
+            SkillMotion.LEAP_SLAM -> heavySlam(target, damage, crit, angle, SkillMotion.LEAP_SLAM.label, leap = true)
+            SkillMotion.FISSURE -> groundFissure(target, damage, crit, angle)
+            SkillMotion.CLEAVE -> wideCleave(target, damage, crit, angle)
+            SkillMotion.STAB -> rapidStab(target, damage, crit, angle)
+            SkillMotion.SPEAR_THRUST -> spearThrust(target, damage, crit, angle)
+            SkillMotion.SPEAR_THROW -> spearThrow(target, damage, crit, angle)
+            SkillMotion.SHIELD_CHARGE -> shieldCharge(target, damage, crit, angle)
+            SkillMotion.STAFF_SPIN -> staffSpin(target, damage, crit)
+            SkillMotion.FLAIL_SWING -> flailSwing(target, damage, crit, angle)
+            SkillMotion.PUNCH -> rapidPunch(target, damage, crit, angle)
+            SkillMotion.WAR_CRY -> warCry(target, damage, crit, angle)
+            SkillMotion.BANNER -> plantBanner(target, damage, angle)
+            SkillMotion.ARROW_RAIN -> arrowRain(target, damage, crit)
+            SkillMotion.POISON_SHOT -> poisonShot(target, damage, crit, angle)
+            SkillMotion.CROSSBOW_VOLLEY -> crossbowVolley(target, damage, crit, angle)
+            SkillMotion.CHAIN_BOLT -> chainBolt(target, damage, crit, angle)
+            SkillMotion.FROST_BOLT -> frostBolt(target, damage, crit, angle)
+            SkillMotion.FLAME_WALL -> flameWall(target, damage, angle)
+            SkillMotion.CHANNEL_BEAM -> channelBeam(target, damage, crit, angle)
+            SkillMotion.HOLY_BURST -> holyBurst(target, damage, crit)
+            SkillMotion.HEX_BURST -> hexBurst(target, damage, crit)
+            SkillMotion.SUMMON -> summonCompanion(target, damage, crit)
+            SkillMotion.COMMAND -> giveCommand(target, damage, crit, angle)
+            SkillMotion.AURA_PULSE -> auraPulse(target, damage, crit)
+            SkillMotion.TRAP -> throwTrap(target, damage, crit)
+            SkillMotion.BLADE_VORTEX -> bladeVortex(target, damage, crit)
+            SkillMotion.ETHEREAL_KNIVES -> etherealKnives(target, damage, crit, angle)
+            SkillMotion.CYCLONE -> cycloneSpin(target, damage, crit)
+            SkillMotion.SHADOW_DASH -> shadowDash(target, damage, crit, angle)
+            SkillMotion.DARKNESS -> darknessVeil(target, damage, crit)
+            SkillMotion.COVENANT -> openCovenant(target, damage)
+            SkillMotion.WIND_BLADE -> windBlade(target, damage, crit, angle)
             else -> return false
         }
         return true
+    }
+
+    // ------------------------------------------------------------ 0.5.5 · 1.0 스킬 동작
+
+    /** 플레이어 앞쪽의 impact 지점 */
+    private fun impactSpot(target: Enemy, reach: Float): FloatArray {
+        val a = atan2(target.y - player.y, target.x - player.x)
+        val dist = min(hypot(target.x - player.x, target.y - player.y), reach)
+        return floatArrayOf(player.x + cos(a) * dist, player.y + sin(a) * dist)
+    }
+
+    /** 잠시 뒤에 터질 피해를 예약하고, 터지기 전까지 바닥에 표식을 남긴다 */
+    private fun blastLater(
+        x: Float,
+        y: Float,
+        radius: Float,
+        damage: Double,
+        label: String,
+        delay: Float,
+        color: Int = stats.fx.element.color,
+        mark: Boolean = true,
+    ) {
+        if (delayedBlasts.size >= 48) delayedBlasts.removeAt(0)
+        delayedBlasts.add(
+            DelayedBlast(x, y, radius, damage, stats.fx.element, label, delay, color)
+        )
+        if (mark) {
+            addFx(FxKind.SIGIL, x, y, radius = radius * 0.62f, life = delay, color = color, width = 1.1f)
+        }
+    }
+
+    /** 예약해 둔 피해가 때가 되면 터진다 */
+    private fun updateDelayedBlasts(dt: Float) {
+        var i = 0
+        while (i < delayedBlasts.size) {
+            val b = delayedBlasts[i]
+            b.delay -= dt
+            if (b.delay > 0f) {
+                i++
+                continue
+            }
+            addFx(FxKind.SHOCKWAVE, b.x, b.y, radius = b.radius, life = 0.45f, color = b.color, width = 1.3f)
+            addFx(FxKind.RING, b.x, b.y, radius = b.radius * 0.66f, life = 0.35f, color = b.color)
+            addFx(FxKind.IMPACT, b.x, b.y - 6f, radius = b.radius * 0.8f, life = 0.4f, color = b.color)
+            addBurst(b.x, b.y, 12, b.color, 230f, 0.55f, gravity = 60f)
+            underSkill(b.label) {
+                areaHit(b.x, b.y, b.radius, b.damage, b.element, b.label, false)
+            }
+            shake = max(shake, 3.4f)
+            delayedBlasts.removeAt(i)
+        }
+    }
+
+    /** 은신·칼날·의식 시간이 흘러간다 */
+    private fun updateMotionState(dt: Float) {
+        if (player.stealthT > 0f) player.stealthT = max(0f, player.stealthT - dt)
+        if (player.riteT > 0f) player.riteT = max(0f, player.riteT - dt)
+        if (player.bladeStacks > 0 && player.attackAnim <= 0f) {
+            // 칼날은 공격을 멈추면 하나씩 흩어진다
+            bladeShed += dt
+            if (bladeShed >= 1.2f) {
+                bladeShed = 0f
+                player.bladeStacks--
+            }
+        } else {
+            bladeShed = 0f
+        }
+    }
+
+    private var bladeShed = 0f
+
+    /**
+     * 내려찍기·도약 강타.
+     * 두 손 무기를 머리 위로 들어 땅을 내리치고, 착지점에서 충격파와 돌조각이 퍼진다.
+     */
+    private fun heavySlam(
+        target: Enemy,
+        damage: Double,
+        crit: Boolean,
+        angle: Float,
+        label: String,
+        leap: Boolean,
+    ) {
+        val fromX = player.x
+        val fromY = player.y
+        if (leap) {
+            player.x = (target.x - cos(angle) * 44f).coerceIn(44f, W - 44f)
+            player.y = (target.y - sin(angle) * 44f).coerceIn(84f, H - 34f)
+            for (i in 1..3) {
+                val f = i.toFloat() / 4f
+                addFx(
+                    FxKind.AFTERIMAGE,
+                    fromX + (player.x - fromX) * f,
+                    fromY + (player.y - fromY) * f,
+                    angle = angle, life = 0.24f, color = 0xFFD8C8A8.toInt(), width = f,
+                )
+            }
+            addFx(
+                FxKind.STREAK, fromX, fromY - 40f, x2 = player.x, y2 = player.y - 40f,
+                life = 0.2f, color = 0xFFFFE2A8.toInt(), width = 1.6f,
+            )
+        }
+        val spot = impactSpot(target, if (leap) 26f else 58f)
+        val radius = aoe(if (leap) 104f else 88f)
+        addFx(
+            FxKind.GROUND_CRACK, spot[0], spot[1], radius = radius, life = 0.6f,
+            color = 0xFFC9B79B.toInt(), seed = rand.nextInt(), width = 1.2f,
+        )
+        addFx(FxKind.SHOCKWAVE, spot[0], spot[1], radius = radius, life = 0.5f, color = 0xFFE9E3D6.toInt(), width = 1.5f)
+        addFx(FxKind.DUST, spot[0], spot[1], radius = radius * 0.92f, life = 0.6f, color = 0xFFB8A98C.toInt())
+        addBurst(spot[0], spot[1], 16, 0xFFD8C8A8.toInt(), 220f, 0.62f, gravity = 140f)
+        underSkill(label) {
+            areaHit(spot[0], spot[1], radius, damage, stats.fx.element, label, crit)
+        }
+        player.attackAnim = 1f
+        player.facing = angle
+        shake = max(shake, if (leap) 6.2f else 5.4f)
+    }
+
+    /** 대지 균열 — 발밑에서 앞까지 갈라지고 끝에서 칼날이 솟는다 */
+    private fun groundFissure(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        val length = min(hypot(target.x - player.x, target.y - player.y), 210f).coerceAtLeast(60f)
+        player.facing = angle
+        player.attackAnim = 1f
+        val steps = 4
+        for (i in 1..steps) {
+            val f = i.toFloat() / steps
+            val x = player.x + cos(angle) * length * f
+            val y = player.y + sin(angle) * length * f
+            addFx(
+                FxKind.GROUND_CRACK, x, y, radius = 34f + i * 4f, life = 0.55f + f * 0.2f,
+                color = 0xFFC9B79B.toInt(), seed = rand.nextInt() + i, width = 1f,
+            )
+            addFx(FxKind.DUST, x, y, radius = 30f, life = 0.5f, color = 0xFFB8A98C.toInt())
+            if (i == steps) {
+                addFx(FxKind.SPEAR, x, y, angle = angle - 1.57f, radius = 78f, life = 0.65f, color = stats.fx.element.color, width = 1.4f)
+                addFx(FxKind.IMPACT, x, y - 8f, radius = 62f, life = 0.45f, color = stats.fx.element.color)
+            }
+        }
+        val endX = player.x + cos(angle) * length
+        val endY = player.y + sin(angle) * length
+        addBurst(endX, endY, 14, 0xFFD8C8A8.toInt(), 210f, 0.6f, gravity = 120f)
+        underSkill(SkillMotion.FISSURE.label) {
+            areaHit(endX, endY, aoe(74f), damage, stats.fx.element, SkillMotion.FISSURE.label, crit)
+        }
+        shake = max(shake, 4.4f)
+    }
+
+    /** 휩쓸기 — 가로로 두 번 크게 벤다 */
+    private fun wideCleave(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val reach = aoe(96f)
+        addFx(FxKind.SLASH, player.x, player.y - 20f, angle = angle - 0.5f, radius = reach, life = 0.2f, color = 0xFFEAF4FF.toInt(), width = 1.5f)
+        addFx(FxKind.SLASH, player.x, player.y - 16f, angle = angle + 0.45f, radius = reach * 0.9f, life = 0.24f, color = 0xFFD6E6FF.toInt(), width = 1.2f)
+        addFx(FxKind.STREAK, player.x, player.y - 18f, x2 = player.x + cos(angle) * reach, y2 = player.y + sin(angle) * reach - 18f, life = 0.18f, color = 0xFFEAF4FF.toInt(), width = 1.1f)
+        val spot = impactSpot(target, 54f)
+        underSkill(SkillMotion.CLEAVE.label) {
+            areaHit(spot[0], spot[1], aoe(66f), damage, stats.fx.element, SkillMotion.CLEAVE.label, crit)
+        }
+        addBurst(spot[0], spot[1], 8, 0xFFEDE7DA.toInt(), 170f, 0.4f)
+        if (crit) shake = max(shake, 3.6f)
+    }
+
+    /** 연속 찌르기 — 짧게 세 번 찌른다 */
+    private fun rapidStab(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val victims = listOf(target) + nearbyEnemies(target, aoe(64f), 2)
+        val per = damage / 2.4
+        victims.take(3).forEachIndexed { index, e ->
+            addFx(FxKind.THRUST, e.x, e.y - 22f, angle = angle, radius = 52f, life = 0.16f, color = 0xFFF2EAD9.toInt(), width = 1.2f)
+            addBurst(e.x, e.y - 20f, 5, 0xFFFFE2B8.toInt(), 150f, 0.3f)
+            underSkill(SkillMotion.STAB.label) {
+                hitEnemy(e, if (index == 0) per * 1.4 else per, crit && index == 0, angle, 0.9f)
+            }
+        }
+    }
+
+    /** 창 찌르기 — 반 보 앞으로 파고들어 한 점을 꿰뚫는다 */
+    private fun spearThrust(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.x = (player.x + cos(angle) * 26f).coerceIn(44f, W - 44f)
+        player.y = (player.y + sin(angle) * 26f).coerceIn(84f, H - 34f)
+        player.facing = angle
+        player.attackAnim = 1f
+        val reach = aoe(118f)
+        addFx(FxKind.SPEAR, player.x, player.y - 20f, angle = angle, radius = reach, life = 0.26f, color = 0xFFEAF4FF.toInt(), width = 1.5f)
+        addFx(FxKind.THRUST, player.x, player.y - 20f, angle = angle, radius = reach * 0.8f, life = 0.2f, color = 0xFFF6F1E6.toInt(), width = 1.2f)
+        addBurst(player.x + cos(angle) * 40f, player.y - 20f + sin(angle) * 40f, 7, 0xFFF2EAD9.toInt(), 170f, 0.35f)
+        var first = true
+        for (e in enemies) {
+            if (!e.alive) continue
+            val dx = e.x - player.x
+            val dy = e.y - player.y
+            val dist = hypot(dx, dy)
+            if (dist > reach) continue
+            val off = abs(normalize(atan2(dy, dx) - angle))
+            if (off > 0.42f) continue
+            underSkill(SkillMotion.SPEAR_THRUST.label) {
+                hitEnemy(e, if (first) damage else damage * 0.55, crit && first, angle, 0.95f)
+            }
+            first = false
+        }
+        if (first) {
+            underSkill(SkillMotion.SPEAR_THRUST.label) { hitEnemy(target, damage, crit, angle, 0.95f) }
+        }
+        if (crit) shake = max(shake, 3.4f)
+    }
+
+    /** 창 던지기 — 창을 포물선으로 던져 꽂히는 자리를 터뜨린다 */
+    private fun spearThrow(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        spawnProjectile(ProjKind.ARROW, target, damage * 0.7, crit, stats.fx.element, 620f, angle)
+        addFx(FxKind.SPEAR, player.x, player.y - 26f, angle = angle, radius = 58f, life = 0.2f, color = 0xFFEAF4FF.toInt(), width = 1.2f)
+        val spot = floatArrayOf(target.x, target.y)
+        blastLater(spot[0], spot[1], aoe(64f), damage * 0.6, SkillMotion.SPEAR_THROW.label, 0.38f, stats.fx.element.color, mark = false)
+    }
+
+    /** 방패 돌진 — 방패를 앞세우고 적 앞까지 밀고 들어간다 */
+    private fun shieldCharge(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        val fromX = player.x
+        val fromY = player.y
+        val dist = min(hypot(target.x - player.x, target.y - player.y), 150f)
+        player.x = (player.x + cos(angle) * (dist - 26f).coerceAtLeast(0f)).coerceIn(44f, W - 44f)
+        player.y = (player.y + sin(angle) * (dist - 26f).coerceAtLeast(0f)).coerceIn(84f, H - 34f)
+        player.facing = angle
+        player.attackAnim = 1f
+        addFx(FxKind.STREAK, fromX, fromY - 24f, x2 = player.x, y2 = player.y - 24f, life = 0.2f, color = 0xFFD8E4FF.toInt(), width = 1.8f)
+        addFx(FxKind.SHOCKWAVE, player.x, player.y, radius = aoe(84f), life = 0.4f, color = 0xFFE9E3D6.toInt(), width = 1.4f)
+        addFx(FxKind.DUST, player.x, player.y, radius = aoe(74f), life = 0.5f, color = 0xFFB8A98C.toInt())
+        addBurst(player.x, player.y - 18f, 12, 0xFFD8E4FF.toInt(), 200f, 0.45f)
+        for (e in enemies) {
+            if (!e.alive) continue
+            val d = hypot(e.x - player.x, e.y - player.y)
+            if (d > aoe(84f)) continue
+            val a = atan2(e.y - player.y, e.x - player.x)
+            e.x = (e.x + cos(a) * 46f).coerceIn(30f, W - 30f)
+            e.y = (e.y + sin(a) * 32f).coerceIn(84f, H - 26f)
+            underSkill(SkillMotion.SHIELD_CHARGE.label) { hitEnemy(e, damage, crit, a, 0.9f) }
+        }
+        shake = max(shake, 4.2f)
+    }
+
+    /** 육척봉 회전 — 봉을 넘겨 사방을 두 번 때린다 */
+    private fun staffSpin(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        player.whirlTimer = 0.26f
+        val reach = aoe(88f)
+        repeat(2) { index ->
+            val a = rand.nextFloat() * 6.28f
+            addFx(FxKind.SLASH, player.x, player.y - 18f, angle = a, radius = reach, life = 0.18f, color = 0xFFEAF4FF.toInt(), width = 1.3f)
+            addFx(FxKind.SLASH, player.x, player.y - 18f, angle = a + 3.14f, radius = reach * 0.86f, life = 0.2f, color = 0xFFD6E6FF.toInt(), width = 1.1f)
+            if (index == 1) addFx(FxKind.CYCLONE, player.x, player.y - 10f, radius = reach * 0.8f, life = 0.3f, color = 0xFFEAF4FF.toInt(), width = 1.2f)
+        }
+        var first = true
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - player.x, e.y - player.y) > reach) continue
+            underSkill(SkillMotion.STAFF_SPIN.label) {
+                hitEnemy(e, if (first) damage else damage * 0.62, crit && first, atan2(e.y - player.y, e.x - player.x), 0.92f)
+            }
+            first = false
+        }
+        addBurst(player.x, player.y - 16f, 10, 0xFFEAF4FF.toInt(), 190f, 0.4f)
+    }
+
+    /** 도리깨 휘두르기 — 사슬을 풀어 크게 돌린 뒤 착지점을 때린다 */
+    private fun flailSwing(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val spot = impactSpot(target, 74f)
+        val radius = aoe(96f)
+        addFx(FxKind.CYCLONE, spot[0], spot[1] - 10f, radius = radius, life = 0.42f, color = 0xFFE9E3D6.toInt(), width = 1.6f)
+        addFx(FxKind.GROUND_CRACK, spot[0], spot[1], radius = radius * 0.8f, life = 0.5f, color = 0xFFC9B79B.toInt(), seed = rand.nextInt())
+        addBurst(spot[0], spot[1], 14, 0xFFD8C8A8.toInt(), 200f, 0.55f, gravity = 110f)
+        underSkill(SkillMotion.FLAIL_SWING.label) {
+            areaHit(spot[0], spot[1], radius, damage, stats.fx.element, SkillMotion.FLAIL_SWING.label, crit)
+        }
+        shake = max(shake, 4.8f)
+    }
+
+    /** 연타 — 좌우 주먹을 번갈아 세 번 넣는다 */
+    private fun rapidPunch(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val per = damage / 2.6
+        repeat(3) { index ->
+            val a = angle + (if (index % 2 == 0) -0.16f else 0.16f)
+            addFx(FxKind.IMPACT, target.x, target.y - 26f, radius = 34f, life = 0.16f, color = 0xFFFFE9C0.toInt(), width = 1.1f)
+            addFx(FxKind.STREAK, player.x, player.y - 24f, x2 = target.x, y2 = target.y - 26f, life = 0.1f, color = 0xFFFFF0D0.toInt(), width = 0.9f)
+            underSkill(SkillMotion.PUNCH.label) {
+                hitEnemy(target, if (index == 2) per * 1.3 else per, crit && index == 2, a, 0.85f)
+            }
+        }
+        addBurst(target.x, target.y - 24f, 8, 0xFFFFE9C0.toInt(), 170f, 0.35f)
+    }
+
+    /** 함성 — 고개를 젖혀 외치고 충격 고리로 주변을 밀어낸다 */
+    private fun warCry(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.attackAnim = 1f
+        player.facing = angle
+        val radius = aoe(112f)
+        addFx(FxKind.AURA, player.x, player.y - 20f, radius = radius, life = 0.6f, color = 0xFFFFE2A8.toInt())
+        addFx(FxKind.RING, player.x, player.y, radius = radius, life = 0.5f, color = 0xFFFFD36A.toInt(), width = 1.5f)
+        addFx(FxKind.SHOCKWAVE, player.x, player.y, radius = radius * 0.9f, life = 0.45f, color = 0xFFFFE9C0.toInt(), width = 1.2f)
+        addBurst(player.x, player.y - 26f, 16, 0xFFFFE2A8.toInt(), 230f, 0.55f)
+        for (e in enemies) {
+            if (!e.alive) continue
+            val d = hypot(e.x - player.x, e.y - player.y)
+            if (d > radius) continue
+            val a = atan2(e.y - player.y, e.x - player.x)
+            e.x = (e.x + cos(a) * 34f).coerceIn(30f, W - 30f)
+            e.y = (e.y + sin(a) * 24f).coerceIn(84f, H - 26f)
+            e.slowT = max(e.slowT, 1.2f)
+            e.slowMul = min(e.slowMul, 0.8f)
+            underSkill(SkillMotion.WAR_CRY.label) { hitEnemy(e, damage * 0.55, crit, a, 0.8f) }
+        }
+        shake = max(shake, 3.4f)
+    }
+
+    /** 깃발 — 땅에 꽂고 일정 시간 동안 주기적으로 충격을 준다 */
+    private fun plantBanner(target: Enemy, damage: Double, angle: Float) {
+        player.attackAnim = 1f
+        val spot = impactSpot(target, 62f)
+        val radius = aoe(104f)
+        addFx(FxKind.TOTEM, spot[0], spot[1], radius = 28f, life = 6.2f, color = stats.fx.element.color, width = 1.1f)
+        addFx(FxKind.AURA, spot[0], spot[1] - 30f, radius = radius, life = 6.2f, color = stats.fx.element.color)
+        addFx(FxKind.SIGIL, spot[0], spot[1], radius = radius * 0.8f, life = 1.2f, color = stats.fx.element.color)
+        addBurst(spot[0], spot[1] - 12f, 12, stats.fx.element.color, 160f, 0.5f, gravity = -40f)
+        addPopup(spot[0], spot[1] - 70f, SkillMotion.BANNER.label, false, 0.8f, 0xFFCFEFFF.toInt(), 0.8f)
+        player.riteT = max(player.riteT, 6f)
+        repeat(3) { index ->
+            blastLater(
+                spot[0], spot[1], radius, damage * 0.4,
+                SkillMotion.BANNER.label, 1.3f + index * 1.5f, stats.fx.element.color, mark = false,
+            )
+        }
+    }
+
+    /** 화살비 — 목표 지점에 화살이 쏟아진다 */
+    private fun arrowRain(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        val count = 4 + stats.extraProjectiles.coerceAtMost(3)
+        val per = damage / count
+        repeat(count) { index ->
+            val x = (target.x + (rand.nextFloat() - 0.5f) * 130f).coerceIn(30f, W - 30f)
+            val y = (target.y + (rand.nextFloat() - 0.5f) * 110f).coerceIn(80f, H - 26f)
+            addFx(FxKind.STREAK, x + 20f, y - 190f, x2 = x, y2 = y, life = 0.22f, color = stats.fx.element.color, width = 1.2f)
+            blastLater(x, y, aoe(52f), per, SkillMotion.ARROW_RAIN.label, 0.18f + index * 0.06f, stats.fx.element.color, mark = false)
+        }
+        addBurst(target.x, target.y, 8, stats.fx.element.color, 180f, 0.4f)
+    }
+
+    /** 맹독 사격 — 독을 묻힌 화살이 꽂혀 독구름을 남긴다 */
+    private fun poisonShot(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        spawnProjectile(ProjKind.ARROW, target, damage * 0.6, crit, DamageElement.CHAOS, 560f, angle)
+        val x = target.x
+        val y = target.y
+        addFx(FxKind.CLOUD, x, y - 6f, radius = aoe(70f), life = 2.4f, color = 0xFF6FB36A.toInt())
+        addBurst(x, y - 10f, 12, 0xFF8FD98A.toInt(), 130f, 0.8f, gravity = 40f)
+        underSkill(SkillMotion.POISON_SHOT.label) {
+            areaHit(x, y, aoe(70f), damage * 0.4, DamageElement.CHAOS, SkillMotion.POISON_SHOT.label, crit)
+        }
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - x, e.y - y) > aoe(70f)) continue
+            slowEnemy(e, 1.8f, 0.75f)
+        }
+        // 재빠른 성장 보조: 과성장한 식물이 잠시 뒤 꽃을 터뜨린다
+        if (stats.plantBloom) {
+            addFx(FxKind.CRYSTAL, x, y - 4f, radius = aoe(46f), life = 1.2f, color = 0xFF9BE07A.toInt(), seed = rand.nextInt())
+            blastLater(x, y, aoe(78f), damage * 0.8, "재빠른 성장", 1.2f, 0xFF9BE07A.toInt(), mark = false)
+        }
+    }
+
+    /** 쇠뇌 연사 — 볼트를 짧게 끊어 여러 발 쏜다 */
+    private fun crossbowVolley(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val shots = 3 + stats.extraProjectiles.coerceAtMost(4)
+        val per = damage / shots
+        repeat(shots) { index ->
+            val a = angle + (index - (shots - 1) / 2f) * 0.075f
+            spawnProjectile(ProjKind.BOLT, target, per, crit && index == 0, stats.fx.element, 780f, a)
+            addFx(FxKind.SPARK_FLASH, player.x + cos(a) * 24f, player.y - 24f + sin(a) * 24f, radius = 16f, life = 0.1f, color = 0xFFFFE2A8.toInt())
+        }
+        addFx(FxKind.SMOKE, player.x + cos(angle) * 26f, player.y - 24f, radius = 18f, life = 0.4f, color = 0xFF9A9A9A.toInt())
+    }
+
+    /** 연쇄 번개 — 적에서 적으로 번개가 이어져 튄다 */
+    private fun chainBolt(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val victims = (listOf(target) + nearbyEnemies(target, 170f, 3)).distinct().take(4)
+        var prevX = player.x
+        var prevY = player.y - 24f
+        val per = damage / (1.0 + (victims.size - 1) * 0.45)
+        victims.forEachIndexed { index, e ->
+            addFx(
+                FxKind.BOLT, prevX, prevY, x2 = e.x, y2 = e.y - 24f,
+                life = 0.2f, color = 0xFFFFF3A8.toInt(), seed = rand.nextInt(), width = 1.4f,
+            )
+            addFx(FxKind.SPARK_FLASH, e.x, e.y - 24f, radius = 22f, life = 0.18f, color = 0xFFFFF6C8.toInt())
+            addBurst(e.x, e.y - 22f, 7, 0xFFFFE272.toInt(), 190f, 0.35f)
+            underSkill(SkillMotion.CHAIN_BOLT.label) {
+                hitEnemy(e, if (index == 0) per else per * 0.8, crit && index == 0, atan2(e.y - prevY, e.x - prevX), 0.9f)
+            }
+            prevX = e.x
+            prevY = e.y - 24f
+        }
+        if (crit) shake = max(shake, 3.6f)
+    }
+
+    /** 서리 화살 — 얼음 창이 꽂히면 결정이 터진다 */
+    private fun frostBolt(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        spawnProjectile(ProjKind.FROST_ORB, target, damage * 0.7, crit, DamageElement.COLD, 620f, angle)
+        addFx(FxKind.ICE_CONE, player.x, player.y - 22f, angle = angle, radius = 70f, life = 0.2f, color = 0xFFDFF9FF.toInt())
+        blastLater(target.x, target.y, aoe(62f), damage * 0.5, SkillMotion.FROST_BOLT.label, 0.3f, DamageElement.COLD.color, mark = false)
+        addFx(FxKind.CRYSTAL, target.x, target.y, radius = aoe(56f), life = 0.5f, color = 0xFFDFF9FF.toInt(), seed = rand.nextInt())
+    }
+
+    /** 화염 벽 — 앞을 가로지르는 불길을 세운다 */
+    private fun flameWall(target: Enemy, damage: Double, angle: Float) {
+        player.attackAnim = 1f
+        val spot = impactSpot(target, 68f)
+        val radius = aoe(58f)
+        for (i in -2..2) {
+            val x = (spot[0] + cos(angle + 1.57f) * i * 32f).coerceIn(30f, W - 30f)
+            val y = (spot[1] + sin(angle + 1.57f) * i * 22f).coerceIn(80f, H - 26f)
+            addFx(FxKind.FLAME_BURST, x, y - 6f, radius = radius, life = 0.7f, color = DamageElement.FIRE.color, width = 1.3f - 0.1f * abs(i))
+        }
+        addFx(FxKind.RING, spot[0], spot[1], radius = radius * 2.4f, life = 0.5f, color = DamageElement.FIRE.color)
+        addBurst(spot[0], spot[1], 18, 0xFFFF7B3C.toInt(), 200f, 0.7f, gravity = -50f)
+        underSkill(SkillMotion.FLAME_WALL.label) {
+            areaHit(spot[0], spot[1], radius * 2.2f, damage, DamageElement.FIRE, SkillMotion.FLAME_WALL.label, false)
+        }
+        blastLater(spot[0], spot[1], radius * 2.2f, damage * 0.6, SkillMotion.FLAME_WALL.label, 0.9f, DamageElement.FIRE.color, mark = false)
+    }
+
+    /** 집중 광선 — 앞으로 가느다란 광선을 계속 뿜는다 */
+    private fun channelBeam(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        player.channel += 0.2f
+        val length = aoe(250f)
+        val endX = (player.x + cos(angle) * length).coerceIn(20f, W - 20f)
+        val endY = (player.y + sin(angle) * length).coerceIn(60f, H - 20f)
+        addFx(FxKind.BOLT, player.x, player.y - 24f, x2 = endX, y2 = endY, life = 0.16f, color = stats.fx.element.color, seed = rand.nextInt(), width = 2.4f)
+        addFx(FxKind.SPARK_FLASH, endX, endY, radius = 30f, life = 0.2f, color = stats.fx.element.color)
+        addBurst(endX, endY, 6, stats.fx.element.color, 130f, 0.3f)
+        var hits = 0
+        for (e in enemies) {
+            if (!e.alive) continue
+            val dx = e.x - player.x
+            val dy = e.y - player.y
+            val dist = hypot(dx, dy)
+            if (dist > length) continue
+            val off = abs(normalize(atan2(dy, dx) - angle))
+            if (off > 0.16f) continue
+            underSkill(SkillMotion.CHANNEL_BEAM.label) { hitEnemy(e, damage * 0.5, crit, angle, 0.9f) }
+            hits++
+            if (hits >= 4) break
+        }
+        if (hits == 0) {
+            underSkill(SkillMotion.CHANNEL_BEAM.label) { hitEnemy(target, damage * 0.5, crit, angle, 0.9f) }
+        }
+    }
+
+    /** 신성 폭발 — 빛기둥이 내리꽂힌다 */
+    private fun holyBurst(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        val x = target.x
+        val y = target.y
+        addFx(FxKind.PILLAR, x, y, radius = aoe(46f), life = 0.6f, color = 0xFFFFF1C4.toInt(), width = 1.6f)
+        addFx(FxKind.RING, x, y, radius = aoe(88f), life = 0.5f, color = 0xFFFFE9A8.toInt(), width = 1.4f)
+        addFx(FxKind.SHOCKWAVE, x, y, radius = aoe(84f), life = 0.45f, color = 0xFFFFF6D8.toInt())
+        addBurst(x, y - 20f, 18, 0xFFFFF1C4.toInt(), 210f, 0.6f, gravity = -60f)
+        underSkill(SkillMotion.HOLY_BURST.label) {
+            areaHit(x, y, aoe(84f), damage, stats.fx.element, SkillMotion.HOLY_BURST.label, crit)
+        }
+        addFx(FxKind.AURA, player.x, player.y - 20f, radius = 50f, life = 0.5f, color = 0xFFFFF1C4.toInt())
+    }
+
+    /** 사술 폭발 — 보랏빛 사술 덩어리가 터진다 */
+    private fun hexBurst(target: Enemy, damage: Double, crit: Boolean) {
+        player.facing = atan2(target.y - player.y, target.x - player.x)
+        player.attackAnim = 1f
+        addFx(FxKind.ORB, target.x, target.y - 26f, radius = 22f, life = 0.3f, color = 0xFFC182FF.toInt())
+        addFx(FxKind.FLAME_BURST, target.x, target.y - 12f, radius = aoe(78f), life = 0.6f, color = 0xFF9C5BE0.toInt(), width = 1.4f)
+        addFx(FxKind.SIGIL, target.x, target.y, radius = aoe(62f), life = 0.5f, color = 0xFFC182FF.toInt())
+        addBurst(target.x, target.y - 14f, 16, 0xFFC182FF.toInt(), 200f, 0.6f, gravity = 30f)
+        underSkill(SkillMotion.HEX_BURST.label) {
+            areaHit(target.x, target.y, aoe(78f), damage, DamageElement.CHAOS, SkillMotion.HEX_BURST.label, crit)
+        }
+        shake = max(shake, 3.2f)
+    }
+
+    /** 소환 — 소환진을 펼쳐 소환수를 한 마리 세운다 */
+    private fun summonCompanion(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        val type = Minions.typeOf(stats.skillName)
+            ?: Minions.typeOf(stats.motion.label)
+            ?: Minions.TYPES.firstOrNull { it.role != MinionRole.TOAD }
+            ?: return
+        val alive = minions.count { it.alive && it.type.key == type.key }
+        if (alive < type.maxCount) {
+            val a = rand.nextFloat() * 6.28f
+            val x = (player.x + cos(a) * 54f).coerceIn(40f, W - 30f)
+            val y = (player.y + sin(a) * 34f + 16f).coerceIn(80f, H - 40f)
+            val life = (stats.life + stats.es) * type.lifeShare * 0.8
+            val interval = if (type.role == MinionRole.CASTER || type.ranged) 0.9 else 0.65
+            minions.add(
+                Minion(
+                    type = type,
+                    x = x,
+                    y = y,
+                    maxHp = life.coerceAtLeast(30.0),
+                    hitDamage = (baseHitDamage() * 1.6).coerceAtLeast(1.0),
+                    attackInterval = interval,
+                    startDelay = (0.3 + rand.nextFloat() * 0.4).toFloat(),
+                    walkStart = rand.nextFloat() * 6.28f,
+                )
+            )
+            addFx(FxKind.SIGIL, x, y, radius = 44f, life = 0.6f, color = stats.fx.element.color)
+            addFx(FxKind.PILLAR, x, y, radius = 22f, life = 0.5f, color = stats.fx.element.color, width = 0.8f)
+            addBurst(x, y - 10f, 12, stats.fx.element.color, 150f, 0.5f, gravity = -60f)
+            addPopup(x, y - 54f, type.nameKo, false, 0.9f, 0xFFCFEFFF.toInt(), 0.82f)
+        }
+        // 소환 본체도 주변을 정리한다
+        underSkill(SkillMotion.SUMMON.label) {
+            areaHit(player.x, player.y, aoe(76f), damage * 0.5, stats.fx.element, SkillMotion.SUMMON.label, crit)
+        }
+        addFx(FxKind.AURA, player.x, player.y - 14f, radius = aoe(76f), life = 0.5f, color = stats.fx.element.color)
+    }
+
+    /** 명령 — 손을 뻗어 목표를 찍으면 반려수가 달려든다 */
+    private fun giveCommand(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        addFx(FxKind.STREAK, player.x, player.y - 30f, x2 = target.x, y2 = target.y - 26f, life = 0.2f, color = 0xFFE8D9B8.toInt(), width = 1.4f)
+        addFx(FxKind.SIGIL, target.x, target.y, radius = 40f, life = 0.4f, color = 0xFFE8D9B8.toInt())
+        addBurst(target.x, target.y - 20f, 10, 0xFFE8D9B8.toInt(), 180f, 0.4f)
+        underSkill(SkillMotion.COMMAND.label) {
+            hitEnemy(target, damage, crit, angle, 1.0f)
+            nearbyEnemies(target, aoe(54f), 2).forEach { e -> hitEnemy(e, damage * 0.5, false, angle, 0.9f) }
+        }
+        addPopup(target.x, target.y - 62f, SkillMotion.COMMAND.label, false, 0.7f, 0xFFE8D9B8.toInt(), 0.78f)
+    }
+
+    /** 오라 — 몸에서 오라 고리가 맥동하며 주변을 훑는다 */
+    private fun auraPulse(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 0.6f
+        val radius = aoe(96f)
+        addFx(FxKind.AURA, player.x, player.y - 18f, radius = radius, life = 0.6f, color = stats.fx.element.color)
+        addFx(FxKind.RING, player.x, player.y, radius = radius, life = 0.55f, color = stats.fx.element.color, width = 1.2f)
+        addBurst(player.x, player.y - 18f, 8, stats.fx.element.color, 140f, 0.5f, gravity = -30f)
+        var first = true
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - player.x, e.y - player.y) > radius) continue
+            val a = atan2(e.y - player.y, e.x - player.x)
+            underSkill(SkillMotion.AURA_PULSE.label) {
+                hitEnemy(e, if (first) damage * 0.7 else damage * 0.4, crit && first, a, 0.85f)
+            }
+            first = false
+        }
+    }
+
+    /** 덫 — 덫을 놓고 잠시 뒤 밟히면 터진다 */
+    private fun throwTrap(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        val x = (target.x + (rand.nextFloat() - 0.5f) * 26f).coerceIn(40f, W - 40f)
+        val y = (target.y + (rand.nextFloat() - 0.5f) * 20f).coerceIn(90f, H - 30f)
+        addFx(FxKind.SIGIL, x, y, radius = aoe(58f), life = 0.75f, color = stats.fx.element.color, width = 1.2f)
+        addFx(FxKind.SPARK_FLASH, x, y - 6f, radius = 14f, life = 0.2f, color = stats.fx.element.color)
+        blastLater(x, y, aoe(72f), damage, SkillMotion.TRAP.label, 0.75f, stats.fx.element.color, mark = false)
+        addBurst(player.x + cos(player.facing) * 22f, player.y - 26f, 5, stats.fx.element.color, 120f, 0.3f)
+        player.facing = atan2(target.y - player.y, target.x - player.x)
+    }
+
+    /** 칼날 소용돌이 — 모인 칼날이 몸 주위를 돌며 벤다 */
+    private fun bladeVortex(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        player.bladeStacks = (player.bladeStacks + 1).coerceAtMost(5)
+        val stacks = player.bladeStacks
+        val radius = aoe(58f + stacks * 12f)
+        repeat(stacks.coerceAtMost(4)) { index ->
+            val a = (elapsed * 3.4).toFloat() + index * 1.57f
+            val x = player.x + cos(a) * radius * 0.7f
+            val y = player.y - 16f + sin(a) * radius * 0.5f
+            addFx(FxKind.SLASH, x, y, angle = a + 1.57f, radius = 46f, life = 0.2f, color = 0xFFEAF4FF.toInt(), width = 1.1f)
+        }
+        addFx(FxKind.CYCLONE, player.x, player.y - 12f, radius = radius, life = 0.34f, color = 0xFFDCE8FF.toInt(), width = 1.2f)
+        var first = true
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - player.x, e.y - player.y) > radius) continue
+            underSkill(SkillMotion.BLADE_VORTEX.label) {
+                hitEnemy(e, if (first) damage else damage * 0.55, crit && first, atan2(e.y - player.y, e.x - player.x), 0.9f)
+            }
+            first = false
+        }
+        if (stacks >= 5) addPopup(player.x, player.y - 68f, "칼날 5", false, 0.5f, 0xFFDCE8FF.toInt(), 0.7f)
+    }
+
+    /** 영체 단검 — 부채꼴로 단검을 던진다 */
+    private fun etherealKnives(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val count = 5 + stats.extraProjectiles.coerceAtMost(4)
+        val per = damage / 2.6
+        repeat(count) { index ->
+            val spread = (index - (count - 1) / 2f) * 0.13f
+            spawnProjectile(ProjKind.ARROW, target, per, crit && index == 0, DamageElement.PHYSICAL, 700f, angle + spread)
+        }
+        addFx(FxKind.SLASH, player.x, player.y - 20f, angle = angle, radius = 60f, life = 0.18f, color = 0xFFC9C2FF.toInt(), width = 1.1f)
+        addBurst(player.x + cos(angle) * 28f, player.y - 20f + sin(angle) * 28f, 8, 0xFFC9C2FF.toInt(), 160f, 0.35f)
+    }
+
+    /** 회오리바람 — 집중 유지로 돌며 앞으로 나아가며 벤다 */
+    private fun cycloneSpin(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        player.whirlTimer = 0.5f
+        val angle = atan2(target.y - player.y, target.x - player.x)
+        player.facing = angle
+        // 적 쪽으로 조금씩 밀고 들어가며 돈다
+        val d = hypot(target.x - player.x, target.y - player.y)
+        if (d > 46f) {
+            player.x = (player.x + cos(angle) * 9f).coerceIn(44f, W - 44f)
+            player.y = (player.y + sin(angle) * 9f).coerceIn(84f, H - 34f)
+        }
+        val radius = aoe(86f)
+        addFx(FxKind.CYCLONE, player.x, player.y - 14f, radius = radius, life = 0.3f, color = 0xFFEAF4FF.toInt(), width = 1.4f)
+        addFx(FxKind.WING_GUST, player.x, player.y, radius = radius * 0.8f, life = 0.3f, color = 0xFFD6E6FF.toInt())
+        addBurst(player.x, player.y - 10f, 9, 0xFFEAF4FF.toInt(), 170f, 0.4f, gravity = -20f)
+        var first = true
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - player.x, e.y - player.y) > radius) continue
+            underSkill(SkillMotion.CYCLONE.label) {
+                hitEnemy(e, if (first) damage else damage * 0.6, crit && first, angle, 0.9f)
+            }
+            first = false
+        }
+        if (crit) shake = max(shake, 3.2f)
+    }
+
+    /** 그림자 질주 — 적 뒤로 파고들어 벤다 */
+    private fun shadowDash(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        val fromX = player.x
+        val fromY = player.y
+        val a = atan2(target.y - player.y, target.x - player.x)
+        val ring = 30f + rand.nextFloat() * 10f
+        player.x = (target.x - cos(a) * ring).coerceIn(44f, W - 44f)
+        player.y = (target.y - sin(a) * ring).coerceIn(84f, H - 34f)
+        player.facing = a
+        player.blinkGlow = 0.3f
+        player.stealthT = max(player.stealthT, 0.8f)
+        player.attackAnim = 1f
+        for (i in 1..3) {
+            val f = i.toFloat() / 4f
+            addFx(
+                FxKind.AFTERIMAGE, fromX + (player.x - fromX) * f, fromY + (player.y - fromY) * f,
+                angle = a, life = 0.22f, color = 0xFF8E7BD8.toInt(), width = f,
+            )
+        }
+        addFx(FxKind.STREAK, fromX, fromY - 24f, x2 = player.x, y2 = player.y - 24f, life = 0.14f, color = 0xFFB9A6FF.toInt(), width = 1.4f)
+        addFx(FxKind.SLASH, player.x, player.y - 20f, angle = a, radius = aoe(78f), life = 0.18f, color = 0xFFE8DCFF.toInt(), width = 1.3f)
+        underSkill(SkillMotion.SHADOW_DASH.label) {
+            hitEnemy(target, damage, crit, a, 1.0f)
+            nearbyEnemies(target, aoe(52f), 2).forEach { e -> hitEnemy(e, damage * 0.45, false, a, 0.9f) }
+        }
+        if (crit) shake = max(shake, 4.2f)
+    }
+
+    /** 어둠 — 몸을 어둠으로 감싸 은신한다 */
+    private fun darknessVeil(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 0.7f
+        player.stealthT = max(player.stealthT, 2.6f)
+        val radius = aoe(96f)
+        addFx(FxKind.SMOKE, player.x, player.y - 18f, radius = radius * 0.7f, life = 1.1f, color = 0xFF4A3A6E.toInt())
+        addFx(FxKind.AURA, player.x, player.y - 18f, radius = radius, life = 0.7f, color = 0xFF7B5BD6.toInt())
+        addFx(FxKind.SIGIL, player.x, player.y, radius = radius * 0.6f, life = 0.6f, color = 0xFFB9A6FF.toInt())
+        addBurst(player.x, player.y - 16f, 14, 0xFF7B5BD6.toInt(), 150f, 0.7f, gravity = -40f)
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - player.x, e.y - player.y) > radius) continue
+            e.curseT = max(e.curseT, 2.5f)
+            underSkill(SkillMotion.DARKNESS.label) { hitEnemy(e, damage * 0.45, crit, atan2(e.y - player.y, e.x - player.x), 0.85f) }
+        }
+    }
+
+    /** 성약 — 의식진을 펼쳐 일정 시간 동안 주기적으로 피해를 준다 */
+    private fun openCovenant(target: Enemy, damage: Double) {
+        player.attackAnim = 0.8f
+        val radius = aoe(110f)
+        addFx(FxKind.SIGIL, player.x, player.y, radius = radius, life = 1.4f, color = 0xFF9C5BE0.toInt(), width = 1.4f)
+        addFx(FxKind.AURA, player.x, player.y - 20f, radius = radius, life = 8f, color = 0xFF7B5BD6.toInt())
+        addBurst(player.x, player.y - 14f, 16, 0xFF9C5BE0.toInt(), 190f, 0.8f, gravity = -30f)
+        player.riteT = max(player.riteT, 8f)
+        repeat(3) { index ->
+            blastLater(
+                player.x, player.y, radius, damage * 0.45, SkillMotion.COVENANT.label,
+                1.6f + index * 1.8f, 0xFF9C5BE0.toInt(), mark = false,
+            )
+        }
+    }
+
+    /** 바람 칼날 — 바람을 칼날 삼아 초승달을 날린다 */
+    private fun windBlade(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val reach = aoe(150f)
+        addFx(FxKind.WING_GUST, player.x, player.y - 20f, radius = reach * 0.8f, life = 0.24f, color = 0xFFDCEFE8.toInt())
+        addFx(FxKind.SLASH, player.x + cos(angle) * 60f, player.y - 20f + sin(angle) * 60f, angle = angle, radius = reach * 0.7f, life = 0.24f, color = 0xFFEAF7F2.toInt(), width = 1.4f)
+        addFx(FxKind.STREAK, player.x, player.y - 20f, x2 = player.x + cos(angle) * reach, y2 = player.y + sin(angle) * reach - 20f, life = 0.2f, color = 0xFFDCEFE8.toInt(), width = 1.3f)
+        var first = true
+        for (e in enemies) {
+            if (!e.alive) continue
+            val dist = hypot(e.x - player.x, e.y - player.y)
+            if (dist > reach) continue
+            if (abs(normalize(atan2(e.y - player.y, e.x - player.x) - angle)) > 0.5f) continue
+            underSkill(SkillMotion.WIND_BLADE.label) {
+                hitEnemy(e, if (first) damage else damage * 0.6, crit && first, angle, 0.9f)
+            }
+            first = false
+        }
+        if (first) {
+            underSkill(SkillMotion.WIND_BLADE.label) { hitEnemy(target, damage, crit, angle, 0.9f) }
+        }
+        addBurst(player.x + cos(angle) * 70f, player.y - 20f + sin(angle) * 70f, 9, 0xFFDCEFE8.toInt(), 160f, 0.35f)
     }
 
     /** 선회 공격 — 빙글빙글 돌며 적 쪽으로 전진하고, 그 사이 주변을 계속 벤다. */

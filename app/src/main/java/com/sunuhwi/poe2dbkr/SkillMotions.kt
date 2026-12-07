@@ -82,12 +82,116 @@ enum class SkillMotion(val label: String) {
 
     /** 와이번 숨결: 날개를 펴고 목을 내밀어 화염·번개를 토한다 */
     WYVERN_BREATH("와이번 숨결"),
+
+    // ---------------------------------------------------------------- 0.5.5 · 1.0 무기 모션
+
+    /** 내려찍기: 두 손 무기를 머리 위로 들어 땅을 내리쳐 충격파와 돌조각을 띄운다 */
+    SLAM("내려찍기"),
+
+    /** 도약 강타: 뛰어올라 내려앉으며 착지점에 구덩이를 만든다 */
+    LEAP_SLAM("도약 강타"),
+
+    /** 대지 균열: 검으로 땅을 갈라 앞으로 이어지는 틈과 솟는 칼날을 만든다 */
+    FISSURE("대지 균열"),
+
+    /** 휩쓸기: 도끼·검을 넓게 가로로 그어 앞쪽 부채꼴을 벤다 */
+    CLEAVE("휩쓸기"),
+
+    /** 연속 찌르기: 단검·클로로 파고들어 짧게 여러 번 찌른다 */
+    STAB("연속 찌르기"),
+
+    /** 창 찌르기: 창을 앞으로 내질러 한 점을 꿰뚫는다 */
+    SPEAR_THRUST("창 찌르기"),
+
+    /** 창 던지기: 창을 포물선으로 던져 꽂히는 자리를 터뜨린다 */
+    SPEAR_THROW("창 던지기"),
+
+    /** 방패 돌진: 방패를 앞세워 달려들어 밀어낸다 */
+    SHIELD_CHARGE("방패 돌진"),
+
+    /** 육척봉 회전: 봉을 머리 위로 돌려 사방을 때린다 */
+    STAFF_SPIN("육척봉 회전"),
+
+    /** 도리깨 휘두르기: 사슬 도리깨를 크게 돌려 내리친다 */
+    FLAIL_SWING("도리깨 휘두르기"),
+
+    /** 연타: 맨손으로 몸을 틀며 연속으로 때린다 */
+    PUNCH("연타"),
+
+    /** 함성: 고개를 젖혀 외치고 충격 고리로 주변을 밀어낸다 */
+    WAR_CRY("함성"),
+
+    /** 깃발: 땅에 깃발을 꽂고 일정 시간 동안 오라를 드리운다 */
+    BANNER("깃발"),
+
+    /** 화살비: 하늘로 쏜 화살이 목표 지점에 쏟아진다 */
+    ARROW_RAIN("화살비"),
+
+    /** 맹독 사격: 독을 묻힌 화살이 꽂혀 독구름과 덩굴을 남긴다 */
+    POISON_SHOT("맹독 사격"),
+
+    /** 쇠뇌 연사: 볼트를 짧게 끊어 여러 발 쏜다 */
+    CROSSBOW_VOLLEY("쇠뇌 연사"),
+
+    /** 연쇄 번개: 적에서 적으로 번개가 이어져 튄다 */
+    CHAIN_BOLT("연쇄 번개"),
+
+    /** 서리 화살: 얼음 창을 쏘아 꽂히면 결정이 터진다 */
+    FROST_BOLT("서리 화살"),
+
+    /** 화염 벽: 앞을 가로지르는 불길을 세운다 */
+    FLAME_WALL("화염 벽"),
+
+    /** 집중 광선: 집중 유지로 전방에 가느다란 광선을 계속 뿜는다 */
+    CHANNEL_BEAM("집중 광선"),
+
+    /** 신성 폭발: 빛기둥이 내리꽂혀 주변을 밝히며 터진다 */
+    HOLY_BURST("신성 폭발"),
+
+    /** 사술 폭발: 보랏빛 사술 덩어리가 터져 카오스 피해를 준다 */
+    HEX_BURST("사술 폭발"),
+
+    /** 소환: 소환진을 펼쳐 소환수를 세운다 */
+    SUMMON("소환"),
+
+    /** 명령: 손을 뻗어 반려수·소환수에게 목표를 찍어 준다 */
+    COMMAND("명령"),
+
+    /** 오라: 몸에서 오라 고리가 계속 맥동한다 */
+    AURA_PULSE("오라"),
+
+    /** 덫: 덫을 던져 놓고 밟히면 터뜨린다 */
+    TRAP("덫"),
+
+    /** 칼날 소용돌이: 추출한 칼날이 몸 주위를 돌며 벤다 */
+    BLADE_VORTEX("칼날 소용돌이"),
+
+    /** 영체 단검: 뒤로 물러나며 부채꼴로 단검을 던진다 */
+    ETHEREAL_KNIVES("영체 단검"),
+
+    /** 회오리바람: 집중 유지로 제자리에서 돌며 앞으로 나아간다 */
+    CYCLONE("회오리바람"),
+
+    /** 그림자 질주: 그림자에 몸을 숨긴 채 적 뒤로 파고들어 벤다 */
+    SHADOW_DASH("그림자 질주"),
+
+    /** 어둠: 몸을 어둠으로 감싸 은신하고 어둠을 태워 강해진다 */
+    DARKNESS("어둠"),
+
+    /** 성약: 바닥에 의식진을 펼치고 일정 시간 오라를 유지한다 */
+    COVENANT("성약"),
+
+    /** 바람 칼날: 바람을 칼날 삼아 앞으로 초승달을 날린다 */
+    WIND_BLADE("바람 칼날"),
     ;
 
     val isMelee: Boolean
         get() = this == WHIRLING_ASSAULT || this == WHIRLING_SLASH || this == TEMPEST_BELL ||
             this == KILLING_PALM || this == FLICKER || this == BEAST_MAUL ||
-            this == BEAST_HOWL || this == DEFAULT
+            this == BEAST_HOWL || this == DEFAULT || this == SLAM || this == LEAP_SLAM ||
+            this == CLEAVE || this == STAB || this == SPEAR_THRUST || this == SHIELD_CHARGE ||
+            this == STAFF_SPIN || this == FLAIL_SWING || this == PUNCH || this == FISSURE ||
+            this == CYCLONE || this == SHADOW_DASH
 
     /** 준비 단계가 있는 콤보 스킬인지 (봇이 순서를 짜 준다) */
     val isComboPiece: Boolean
@@ -137,16 +241,411 @@ object SkillMotions {
     private fun has(text: String, vararg keys: String) = keys.any { text.contains(it) }
 
     /**
+     * poe2db에 올라온 스킬 젬마다 붙여 둔 모션.
+     *
+     * 이름을 하나하나 적어 두는 이유는, '전염'·'사술 폭발'처럼 이름만 보고는
+     * 어떤 동작인지 알 수 없는 스킬이 많기 때문이다. 표에 없는 새 스킬은
+     * 아래 키워드 규칙으로 가장 비슷한 동작을 고른다.
+     */
+    private val NAMED: Map<String, SkillMotion> = buildMap {
+        fun add(motion: SkillMotion, vararg names: String) {
+            names.forEach { name ->
+                val key = name.lowercase().trim()
+                if (key.isNotEmpty() && !containsKey(key)) put(key, motion)
+            }
+        }
+
+        // WHIRLING_ASSAULT
+        add(
+            SkillMotion.WHIRLING_ASSAULT,
+            "선회 공격", "Whirling Assault",
+        )
+        // WHIRLING_SLASH
+        add(
+            SkillMotion.WHIRLING_SLASH,
+            "소용돌이 베기", "Whirling Slash",
+        )
+        // TWISTER
+        add(
+            SkillMotion.TWISTER,
+            "돌개바람", "Twister",
+        )
+        // TEMPEST_BELL
+        add(
+            SkillMotion.TEMPEST_BELL,
+            "폭풍의 종", "Tempest Bell",
+        )
+        // SPARK
+        add(
+            SkillMotion.SPARK,
+            "전기불꽃", "Spark",
+        )
+        // LIGHTNING_ARROW
+        add(
+            SkillMotion.LIGHTNING_ARROW,
+            "번개 화살", "Lightning Arrow",
+        )
+        // ICE_SHOT
+        add(
+            SkillMotion.ICE_SHOT,
+            "탈출 사격", "얼음 화살", "Ice Shot",
+        )
+        // TORNADO_SHOT
+        add(
+            SkillMotion.TORNADO_SHOT,
+            "회오리 사격", "Tornado Shot",
+        )
+        // FIREBALL
+        add(
+            SkillMotion.FIREBALL,
+            "폭발 화살", "녹아내린 폭발", "화염구", "불씨 일제 사격", "화염 화살", "녹아내린 소나기", "Fireball",
+        )
+        // COMET
+        add(
+            SkillMotion.COMET,
+            "혜성", "Comet",
+        )
+        // FROST_BOMB
+        add(
+            SkillMotion.FROST_BOMB,
+            "서리 폭탄", "Frost Bomb",
+        )
+        // ICE_NOVA
+        add(
+            SkillMotion.ICE_NOVA,
+            "얼음 폭발", "나비라의 파열", "Ice Nova",
+        )
+        // SPIRIT_GUST
+        add(
+            SkillMotion.SPIRIT_GUST,
+            "켈라리의 기만", "Kelari's Deception",
+        )
+        // GRENADE
+        add(
+            SkillMotion.GRENADE,
+            "폭발 유탄", "섬광 유탄", "가스 유탄", "집속 유탄", "전도성 유탄", "Explosive Grenade",
+        )
+        // OIL_BARRAGE
+        add(
+            SkillMotion.OIL_BARRAGE,
+            "기름 포화", "Oil Barrage",
+        )
+        // OIL_GRENADE
+        add(
+            SkillMotion.OIL_GRENADE,
+            "기름 유탄", "Oil Grenade",
+        )
+        // BARRAGE
+        add(
+            SkillMotion.BARRAGE,
+            "연발 사격", "활 사격", "Barrage",
+        )
+        // KILLING_PALM
+        add(
+            SkillMotion.KILLING_PALM,
+            "살상 장법", "Killing Palm",
+        )
+        // FLICKER
+        add(
+            SkillMotion.FLICKER,
+            "점멸 타격", "Flicker Strike",
+        )
+        // CURSE
+        add(
+            SkillMotion.CURSE,
+            "망자의 속삭임",
+            "쇠약화", "취약성", "절망", "저격수의 징표", "전도성 징표", "동결의 징표", "원소 약화", "시간의 사슬",
+            "피사냥개의 징표", "Despair", "Enfeeble", "Vulnerability", "Flammability", "Conductivity", "Elemental Weakness",
+            "Temporal Chains", "Sniper's Mark",
+        )
+        // TOTEM
+        add(
+            SkillMotion.TOTEM,
+            "어둠의 제웅", "충격파 토템", "선대의 전사 토템", "포대 쇠뇌", "공성 쇠뇌", "박격포 대포", "주문 토템",
+            "Spell Totem", "Shockwave Totem", "Ancestral Warrior Totem", "Dark Effigy",
+        )
+        // BEAST_MAUL
+        add(
+            SkillMotion.BEAST_MAUL,
+            "사나운 발톱", "Maul",
+        )
+        // BEAST_HOWL
+        add(
+            SkillMotion.BEAST_HOWL,
+            "사나운 포효", "한기의 울부짖음", "Ferocious Roar", "Arctic Howl",
+        )
+        // WYVERN_BREATH
+        add(
+            SkillMotion.WYVERN_BREATH,
+            "화염 숨결", "몰려오는 마그마", "날개 돌풍", "포식", "분리",
+            "Flame Breath", "Rolling Magma", "Wing Blast", "Devour",
+        )
+        // SLAM
+        add(
+            SkillMotion.SLAM,
+            "단두대",
+            "뼈 박살", "지진", "몰려오는 강타", "지면 분쇄", "산산조각", "쇄도", "초과 충전 강타", "신들의 망치",
+            "별붙이 맹공", "대장간 망치", "완벽한 타격", "타쇄하는 공포", "산의 광분", "광란", "용암 충격",
+            "걸어다니는 대재난", "분개한 강타", "방어구 파괴자", "원소 작렬", "달의 공격", "철퇴 타격", "힘의 부적",
+            "하늘 붕괴", "세계 절단", "기요틴", "용광로",
+            "Boneshatter", "Earthquake", "Rolling Slam", "Sunder", "Hammer of the Gods", "Stampede", "Guillotine",
+            "Worldcutter", "Earthrend", "Intimidate",
+        )
+        // LEAP_SLAM
+        add(
+            SkillMotion.LEAP_SLAM,
+            "도약 강타", "천둥 같은 도약", "뜀틀 충격", "정의로운 강하", "솟구치는 심야", "떨어지는 천둥", "Leap Slam",
+        )
+        // FISSURE
+        add(
+            SkillMotion.FISSURE,
+            "화산 균열", "대지 균열", "화산", "칼날 꽂기", "대지 가르기",
+        )
+        // CLEAVE
+        add(
+            SkillMotion.CLEAVE,
+            "명예의 칼날", "피 묻은 칼날", "전하 참격", "출혈",
+            "도끼 베기", "검 베기", "낫질", "피의 칼날", "모래 채찍", "관통", "신속한 공격", "십자 베기",
+        )
+        // STAB
+        add(
+            SkillMotion.STAB,
+            "독사 강타", "메아리 타격",
+            "단검 찌르기", "클로 찌르기", "갈퀴질", "차율라의 손", "발기기",
+        )
+        // SPEAR_THRUST
+        add(
+            SkillMotion.SPEAR_THRUST,
+            "창 찌르기", "약자 솎아내기", "피의 사냥", "서리의 송곳니", "원시 타격", "착취 타격",
+            "바람 독사의 광분", "얼음 타격",
+        )
+        // SPEAR_THROW
+        add(
+            SkillMotion.SPEAR_THROW,
+            "창 투척", "폭풍의 창", "폭발 창", "솔라리스의 창", "와류 기병창", "번개 창", "빙하 창", "창의 지대",
+        )
+        // SHIELD_CHARGE
+        add(
+            SkillMotion.SHIELD_CHARGE,
+            "방패 돌진", "방패의 벽", "공명하는 방패", "방패 들기",
+        )
+        // STAFF_SPIN
+        add(
+            SkillMotion.STAFF_SPIN,
+            "육척봉 타격", "폭풍의 질풍", "몰려드는 폭풍", "폭풍 파도", "바람 폭발", "충전 지팡이",
+        )
+        // FLAIL_SWING
+        add(
+            SkillMotion.FLAIL_SWING,
+            "도리깨 타격",
+        )
+        // PUNCH
+        add(
+            SkillMotion.PUNCH,
+            "주먹질", "격파 장법", "충격 장법", "치직대는 손바닥",
+        )
+        // WAR_CRY
+        add(
+            SkillMotion.WAR_CRY,
+            "지옥불 함성", "보강하는 함성", "지진 함성", "선대의 함성", "달의 축복", "위협",
+            "Infernal Cry", "Seismic Cry", "Ancestral Cry", "Intimidate",
+        )
+        // BANNER
+        add(
+            SkillMotion.BANNER,
+            "공포의 깃발", "전쟁 깃발", "저항의 깃발", "카루이 깃발", "바알 깃발", "마라케스 깃발", "에조미어 깃발",
+            "Dread Banner", "War Banner", "Defiance Banner", "Karui Standard", "Vaal Standard", "Maraketh Standard",
+            "Ezomyte Standard",
+        )
+        // ARROW_RAIN
+        add(
+            SkillMotion.ARROW_RAIN,
+            "화살비", "나선 사격 공세", "칼날의 비", "얼어붙는 포화", "환영의 화살", "쇠의 비", "Rain of Arrows",
+            "Rain of Steel",
+        )
+        // POISON_SHOT
+        add(
+            SkillMotion.POISON_SHOT,
+            "맹독 일제 사격",
+            "독 폭발 화살", "맹독성 종양", "덩굴 화살", "가스 화살", "맹독성 영역", "독성 운반자", "가시밭",
+            "몸부림치는 덩굴", "얽어매기", "Poisonburst Arrow", "Vine Arrow", "Gas Arrow", "Toxic Growth",
+        )
+        // CROSSBOW_VOLLEY
+        add(
+            SkillMotion.CROSSBOW_VOLLEY,
+            "석궁 사격", "방어구 관통 탄환", "파편 탄환", "영구 결빙 볼트", "고속 탄환", "소이 사격", "충격 파편",
+            "얼음 파편", "신속한 사격", "폭발성 사격", "빙하 볼트", "태풍 파열 볼트", "우박폭풍 탄환", "감전 파열 탄환",
+            "플라스마 폭발", "공성 폭포", "진혼곡", "산성 혼합물", "출혈의 혼합물", "폭발성 혼합물", "전격의 혼합물",
+            "산산조각의 혼합물", "자성 포화", "검은 화약 공세",
+        )
+        // CHAIN_BOLT
+        add(
+            SkillMotion.CHAIN_BOLT,
+            "연쇄 번개", "낙뢰", "번개 도관", "피폐의 폭발", "번개 차원 이동", "구형 번개", "뇌우", "전도성 방어막",
+            "원소 폭풍", "원소 표현", "피뢰침", "폭풍 소환사 화살", "전기 처형의 화살", "감전연쇄 화살", "폭풍 보주",
+            "충격장", "권능 착취", "원소 쇄도", "혈기 쇄도", "쌍둥이 쇄도", "발라코의 책임",
+        )
+        // FROST_BOLT
+        add(
+            SkillMotion.FROST_BOLT,
+            "서리 화살침", "서리 구체", "겨울의 눈", "동결의 파편", "서리 방벽", "얼음태풍", "얼어붙은 궤적",
+            "빙하 폭포", "서리의 파도", "서리불꽃 폭발", "Frostbolt", "Ice Spear",
+        )
+        // FLAME_WALL
+        add(
+            SkillMotion.FLAME_WALL,
+            "화염 벽", "화염 폭풍", "태양의 보주", "살아있는 폭탄", "Flame Wall", "Firestorm",
+        )
+        // CHANNEL_BEAM
+        add(
+            SkillMotion.CHANNEL_BEAM,
+            "영혼 적출",
+            "소각", "화염파", "위축", "영혼 분리", "뼈 폭풍", "저격", "룬의 유예", "명상", "흘려보내기",
+            "켈라리의 심판", "공허의 형상", "Incinerate", "Wither", "Snipe", "Bonestorm",
+        )
+        // HOLY_BURST
+        add(
+            SkillMotion.HOLY_BURST,
+            "칼날 도관",
+            "신성화", "재생의 의례", "별들의 응답", "시간 동결", "취약성의 순간", "돌발", "으스스한 기둥", "공허의 껍데기",
+            "트리스켈리온의 폭포", "비취에 갇힘", "악의 파편",
+        )
+        // HEX_BURST
+        add(
+            SkillMotion.HEX_BURST,
+            "사술 폭발", "어둠의 서약", "시체 폭발", "생체 폭발", "육체의 연회", "부패", "전염", "정수 흡수",
+            "뼈 창살", "뼈 폭발", "원통한 망자", "피할 수 없는 고뇌", "연 끊기", "부인", "카오스 화살",
+            "똬리를 트는 볼트", "방혈", "파괴의 주문", "시체 불덩이", "종말", "의식 희생", "혼돈의 쇄도",
+            "부정한 의식", "Profane Ritual",
+            "Hexblast", "Contagion", "Essence Drain", "Detonate Dead", "Bone Blast",
+        )
+        // SUMMON
+        add(
+            SkillMotion.SUMMON,
+            "해골 저격수", "발굴", "해골 방화범", "좀비 소환", "해골 서리 마법사", "망령 속박", "해골 강탈자",
+            "해골 폭풍 마법사", "해골 돌격병", "해골 성직자", "해골 전사", "심연의 맹약", "수호결속 소환수",
+            "영원한 행진", "선대의 혼백", "지옥불 사냥개 소환", "아즈메리 늑대", "야생 보호자", "하이에나 반려수",
+            "연무의 큰까마귀", "짐승 길들이기", "늑대 무리", "무기 현현", "악마 신관", "혼백 그릇", "고조되는 음모",
+            "아즈메리 무리", "지원 사격", "종자 소환", "고통의 공물", "뼈 공물", "영혼 공물", "격노의 유령", "로아 탈것",
+            "베리시움 현신", "터지는 늪 두꺼비",
+            "Raise Zombie", "Summon Skeleton", "Summon Skeletal Warrior", "Summon Squire", "Summon Infernal Hound",
+            "Demon Magus", "Bind Spectre", "Raging Spirits",
+        )
+        // COMMAND
+        add(
+            SkillMotion.COMMAND,
+            "루잔의 광분", "루잔의 선고", "나비라의 우물", "나비라의 오아시스", "불타는 검 루잔",
+            "더럽혀진 사막 켈라리", "최후의 신기루 나비라", "켈라리의 악담",
+        )
+        // AURA_PULSE
+        add(
+            SkillMotion.AURA_PULSE,
+            "비전 막기", "희생양", "고철 수집가", "불꽃의 서약", "비상 계획", "피의 격노",
+            "고사시키는 존재", "요양", "단련", "노호", "부정함", "적의", "얼음의 심장", "불의 순수함", "얼음의 순수함",
+            "번개의 순수함", "압도적인 존재감", "연금술사의 은혜", "천둥의 전령", "얼음의 전령", "재의 전령", "피의 전령",
+            "역병의 전령", "전투 격분", "광폭", "영원한 격노", "삼위일체", "원소 융합", "원소 착취", "대마법사",
+            "마술의 수호", "시간의 균열", "운명 정렬", "껍질피부", "한기의 방어구", "주운 판금", "철의 수호",
+            "마그마 장벽", "바람의 무희", "신성 모독", "긴요한 시기", "소모", "충전 제어", "혼의 춤", "야만적인 광분",
+            "으스스한 연회", "굶주린 무리", "희생", "방어 기원", "소환수 사망 시 시전", "치명타 시 시전", "원소 기원",
+            "야생의 기원", "수확자의 기원", "주문투척", "지정 사격", "회피 구르기 시 시전", "막기 시 시전",
+            "호신부 사용 시 시전", "천둥신의 진노", "명중 시 화염 주문", "신기루 명사수", "공허의 집중", "공허의 공명",
+            "공허 환상", "폭발성 변형", "원시 하사품", "무기 담금질", "촉발", "마나 잔류물", "칼구르의 잔류물",
+            "야생림의 선물", "생명 잔류물", "핏빛 환락", "균열 속으로", "피 종기", "파편 청소부", "지맥", "지속되는 환상",
+            "마나 고갈", "시간 단절", "아니무스 교환", "베리시움 동력 공급", "얼음촉 화살", "신기루 궁수",
+            "원소 상태 이상 시 시전", "비상 재장전", "마나 폭풍", "굴절의 거울", "과거의 조각", "반발", "아콘 오브 차율라",
+            "고결한 방어막", "족쇄 풀린 화신", "악마 형상", "여왕의 행진", "미래-과거", "광기의 선구자", "심야의 북극성",
+            "힘의 정점", "룬의 담금질", "위풍당당한 여왕의 전령", "아니무스 파편",
+        )
+        // TRAP
+        add(
+            SkillMotion.TRAP,
+            "기폭",
+            "다트 덫", "화염 덫", "집속 덫", "감전 덫", "동결 덫", "충격 덫", "공허 덫", "파편 덫", "맹독 덫",
+            "루잔의 덫", "마름쇠의 발자취", "전도성 룬",
+            "Dart Traps", "Fire Trap", "Cluster Trap", "Electrocution Trap", "Freezing Trap", "Concussive Trap",
+            "Null Trap", "Shrapnel Trap", "Poison Trap", "Caltrops",
+        )
+        // BLADE_VORTEX
+        add(
+            SkillMotion.BLADE_VORTEX,
+            "칼날 소용돌이", "Blade Vortex",
+        )
+        // ETHEREAL_KNIVES
+        add(
+            SkillMotion.ETHEREAL_KNIVES,
+            "영체 단검", "Ethereal Knives",
+        )
+        // CYCLONE
+        add(
+            SkillMotion.CYCLONE,
+            "회오리바람", "해방자의 전차", "Cyclone", "Liberator's Chariot",
+        )
+        // SHADOW_DASH
+        add(
+            SkillMotion.SHADOW_DASH,
+            "그림자 습격", "어둠의 칼날", "난도질 질주", "교전", "회전 칼날", "그림자 적출", "이중성", "점멸", "철수", "급습",
+            "Shadow Assault", "Blade of Night", "Rending Dash", "Engage", "Whirling Blades", "Shadow Extraction",
+            "Duplicity", "Blink",
+        )
+        // DARKNESS
+        add(
+            SkillMotion.DARKNESS,
+            "어둠의 망토", "어둠에 잠김", "은신", "일식", "악몽", "그림자 장막", "연막",
+            "Cloak of Darkness", "Engulf in Darkness", "Conceal", "Eclipse", "Nightmare", "Shroud",
+        )
+        // COVENANT
+        add(
+            SkillMotion.COVENANT,
+            "고르의 성약", "베이다트의 성약", "크타쉬의 성약", "불리한 거래", "영혼 적출",
+            "Covenant of Ghorr", "Covenant of Beidat", "Covenant of K'Tash", "Grim Bargain", "Soul Extraction",
+        )
+        // WIND_BLADE
+        add(
+            SkillMotion.WIND_BLADE,
+            "가르는 바람",
+            "바람 칼날", "모래 폭풍", "모래 갈퀴", "회오리", "칼날의 바람",
+            "Slicing Winds", "Wind Blades", "Sand Scour", "Sandstorm", "Eroding Sands",
+        )
+    }
+
+    /**
      * 스킬 이름(보조 젬·그룹 이름 포함)으로 모션을 고른다.
-     * 구체적인 이름을 먼저 보고, 애매한 것(회오리·종)은 뒤에서 잡는다.
+     * 표에 있는 이름을 먼저 보고, 없으면 키워드로 가장 비슷한 동작을 고른다.
      */
     fun detect(vararg names: String): SkillMotion {
         val text = names.joinToString(" ").lowercase()
         if (text.isBlank()) return SkillMotion.DEFAULT
         // 도이드리의 파멸(암울한 결과)은 두꺼비가 싸우는 스킬이다 — 플레이어는 평타·상으로 돕는다.
         if (has(text, "doedre", "암울한 결과", "dark consequences")) return SkillMotion.DEFAULT
+        // 이름 하나가 표에 그대로 있으면 그것을 쓴다 (가장 정확하다).
+        for (name in names) {
+            NAMED[name.lowercase().trim()]?.let { return it }
+        }
+        // 그룹 이름에 스킬 이름이 섞여 있거나, 영문 이름에 수식어가 붙은 경우.
+        NAMED.entries.firstOrNull { text.contains(it.key) }?.let { return it.value }
         return when {
-            has(text, "whirling assault", "선회 공격") -> SkillMotion.WHIRLING_ASSAULT
+            has(text, "trap", "덫") -> SkillMotion.TRAP
+            has(text, "covenant", "성약") -> SkillMotion.COVENANT
+            has(text, "standard", "banner", "깃발") -> SkillMotion.BANNER
+            has(text, "warcry", "함성") -> SkillMotion.WAR_CRY
+            has(text, "vortex", "소용돌이") -> SkillMotion.BLADE_VORTEX
+            has(text, "knives", "단검") -> SkillMotion.ETHEREAL_KNIVES
+            has(text, "cyclone", "회오리바람") -> SkillMotion.CYCLONE
+            has(text, "slam", "강타") -> SkillMotion.SLAM
+            has(text, "leap", "도약") -> SkillMotion.LEAP_SLAM
+            has(text, "spear", "창") -> SkillMotion.SPEAR_THRUST
+            has(text, "shield", "방패") -> SkillMotion.SHIELD_CHARGE
+            has(text, "minion", "summon", "소환") -> SkillMotion.SUMMON
+            has(text, "aura", "오라") -> SkillMotion.AURA_PULSE
+            has(text, "beam", "광선") -> SkillMotion.CHANNEL_BEAM
+            has(text, "arrow", "bow", "화살") -> SkillMotion.ARROW_RAIN
+            has(text, "bolt", "번개") -> SkillMotion.CHAIN_BOLT
+            has(text, "frost", "ice", "서리", "얼음") -> SkillMotion.FROST_BOLT
+            has(text, "flame", "fire", "화염") -> SkillMotion.FIREBALL
+            has(text, "chaos", "카오스", "사술") -> SkillMotion.HEX_BURST
+            has(
+                text, "whirling assault", "선회 공격",
+            ) -> SkillMotion.WHIRLING_ASSAULT
             has(text, "whirling slash", "소용돌이 베기", "회오리 베기") -> SkillMotion.WHIRLING_SLASH
             has(text, "twister", "돌개바람") -> SkillMotion.TWISTER
             has(text, "tempest bell", "폭풍의 종") -> SkillMotion.TEMPEST_BELL
@@ -188,9 +687,12 @@ object SkillMotions {
     fun roleOf(motion: SkillMotion): ComboRole = when (motion) {
         SkillMotion.CURSE -> ComboRole.CURSE
         SkillMotion.WHIRLING_SLASH, SkillMotion.KILLING_PALM, SkillMotion.OIL_GRENADE,
-        SkillMotion.FROST_BOMB,
+        SkillMotion.FROST_BOMB, SkillMotion.TRAP, SkillMotion.BANNER, SkillMotion.SUMMON,
+        SkillMotion.AURA_PULSE, SkillMotion.COVENANT, SkillMotion.DARKNESS, SkillMotion.COMMAND,
         -> ComboRole.BUILD
-        SkillMotion.TWISTER, SkillMotion.TEMPEST_BELL, SkillMotion.OIL_BARRAGE, SkillMotion.BARRAGE -> ComboRole.BURST
+        SkillMotion.TWISTER, SkillMotion.TEMPEST_BELL, SkillMotion.OIL_BARRAGE, SkillMotion.BARRAGE,
+        SkillMotion.SLAM, SkillMotion.LEAP_SLAM, SkillMotion.BLADE_VORTEX, SkillMotion.HOLY_BURST,
+        -> ComboRole.BURST
         SkillMotion.TOTEM -> ComboRole.BUILD
         else -> ComboRole.MAIN
     }
@@ -205,6 +707,13 @@ object SkillMotions {
         SkillMotion.TWISTER -> 3
         SkillMotion.OIL_BARRAGE -> 3
         SkillMotion.BARRAGE -> 3
+        SkillMotion.STAB -> 3
+        SkillMotion.PUNCH -> 3
+        SkillMotion.STAFF_SPIN -> 3
+        SkillMotion.CROSSBOW_VOLLEY -> 3
+        SkillMotion.CYCLONE -> 3
+        SkillMotion.BLADE_VORTEX -> 2
+        SkillMotion.ARROW_RAIN -> 2
         else -> 1
     }
 }
