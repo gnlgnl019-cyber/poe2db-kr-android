@@ -1,0 +1,2301 @@
+{
+ "source": "https://poe2db.tw/kr/Version_1.0.0 · Conquerors_of_Wraeclast_gems·_uniques·_items",
+ "fetchedAt": "2026-12-08",
+ "entries": [
+  {
+   "name": "악마 신관",
+   "nameEn": "Demon Magus",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "소환수",
+    "반려수",
+    "유지형",
+    "메타"
+   ],
+   "summary": "활성화하면 장착한 주문을 순서대로 시전하고, 죽어도 다시 일어나는 악마 신관을 소환합니다.",
+   "meta": "레벨: (1—20) · 점유: 100 정신력",
+   "stats": [
+    "소환된 주문은 시전할 때마다 마나를 50% 덜 씁니다",
+    "서로 다른 주문 하나당 악마 신관의 피해 15% 증폭",
+    "악마 신관은 하나만 소환됩니다"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/spellcastingminionsupport.webp",
+   "url": "https://poe2db.tw/kr/Demon_Magus"
+  },
+  {
+   "name": "연막",
+   "nameEn": "Shroud",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "효과 범위",
+    "근접",
+    "발동",
+    "지속시간",
+    "이동 전용"
+   ],
+   "summary": "몸을 그림자로 감싸 목표 방향으로 질주하며 은신하고, 있던 자리에 그림자를 남겨 주변을 실명시킵니다.",
+   "meta": "레벨: 20 · 소모: 마나 81 · 재사용 대기시간: 7초",
+   "stats": [
+    "회피할 수 없음",
+    "폭발 반경 2.5미터",
+    "은신 중이 아닐 때 적을 처치하면 재사용 대기시간 초기화"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/4K/AmbushIcon.webp",
+   "url": "https://poe2db.tw/kr/Shroud"
+  },
+  {
+   "name": "지옥불 사냥개 소환",
+   "nameEn": "Summon Infernal Hound",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "소환수",
+    "반려수",
+    "유지형",
+    "화염",
+    "명령"
+   ],
+   "summary": "죽어도 다시 일어나는 지옥불 사냥개를 소환합니다. 사냥개는 주변 적을 점화하며, 명령하면 목표에게 달려들어 폭발합니다.",
+   "meta": "레벨: (1—20) · 악마",
+   "stats": [
+    "폭발 시 화염 피해 1632~2447",
+    "폭발 반경 1.9미터",
+    "사냥개 최대 생명력의 20%만큼 2.5미터 안의 적을 점화"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/witchsummoninfernalfamiliar.webp",
+   "url": "https://poe2db.tw/kr/Summon_Infernal_Hound"
+  },
+  {
+   "name": "고르의 성약",
+   "nameEn": "Covenant of Ghorr",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "소환수",
+    "효과 범위",
+    "지속시간"
+   ],
+   "summary": "활성화된 동안 생명력을 흘려 2초마다 시들어 가는 파리 떼를 만들고, 성약 안의 나와 동료가 지속 피해를 더 주고 처치 시 생명력을 회복합니다.",
+   "meta": "레벨: 13 · 초당 생명력 5% 소모 · 재사용 대기시간: 15초",
+   "stats": [
+    "성약 안에서 지속 피해 15% 증폭",
+    "성약 안에서 처치 시 최대 생명력의 1% 회복",
+    "성약 반경 4미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Covenant_of_Ghorr.webp",
+   "url": "https://poe2db.tw/kr/Covenant_of_Ghorr"
+  },
+  {
+   "name": "베이다트의 성약",
+   "nameEn": "Covenant of Beidat",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "물리",
+    "지속시간"
+   ],
+   "summary": "활성화된 동안 마나를 흘려 주문 피해를 높이고, 시전할 때 언데드 소환수를 모두 바쳐 베이다트의 공물을 받습니다.",
+   "meta": "레벨: 13 · 소모: 마나 25% · 재사용 대기시간: 30초",
+   "stats": [
+    "바친 소환수 하나당 13.6초 동안 베이다트의 공물",
+    "성약 안에서 주문 피해 11% 증폭",
+    "성약 안에서 처치 시 최대 마나의 1% 회복"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Covenant_of_Beidat.webp",
+   "url": "https://poe2db.tw/kr/Covenant_of_Beidat"
+  },
+  {
+   "name": "크타쉬의 성약",
+   "nameEn": "Covenant of K'Tash",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "지속시간"
+   ],
+   "summary": "활성화된 동안 에너지 보호막을 흘려 소환수 피해를 높이고, 성약 안에서 적을 처치하면 소환수가 영혼을 얻습니다.",
+   "meta": "레벨: 13 · 초당 에너지 보호막 5% 소모 · 재사용 대기시간: 15초",
+   "stats": [
+    "성약 안에서 소환수 피해 11% 증폭",
+    "성약 안에서 처치 시 에너지 보호막 회복",
+    "성약 안에서 처치하면 모든 소환수가 영혼 획득"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Covenant_of_KTash.webp",
+   "url": "https://poe2db.tw/kr/Covenant_of_KTash"
+  },
+  {
+   "name": "비전 막기",
+   "nameEn": "Arcane Parry",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "공격",
+    "유지형",
+    "효과 범위",
+    "근접",
+    "발동",
+    "물리",
+    "지속시간"
+   ],
+   "summary": "활성화된 동안 막기에 비전의 힘을 모읍니다. 가득 차면 다음 막기가 비전 파동을 터뜨려 맞은 적에게 막기 디버프를 걸고 무기에 마나 흡수를 부여합니다.",
+   "meta": "레벨: 13 · 점유: 30 정신력",
+   "stats": [
+    "4초 만에 막기에 완전히 깃듦",
+    "완전히 깃들면 막기 범위 4미터 증가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Arcane_Parry.webp",
+   "url": "https://poe2db.tw/kr/Arcane_Parry"
+  },
+  {
+   "name": "어둠의 망토",
+   "nameEn": "Cloak of Darkness",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "유지형"
+   ],
+   "summary": "주변 그림자를 끌어모아 몸을 감쌉니다. 활성화된 동안 소모한 어둠이 방호로 바뀝니다.",
+   "meta": "레벨: 14 · 점유: 60 정신력",
+   "stats": [
+    "어둠을 하나 소모할 때마다 방호 10 획득",
+    "방호 지속시간 4초"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Cloak_of_Darkness.webp",
+   "url": "https://poe2db.tw/kr/Cloak_of_Darkness"
+  },
+  {
+   "name": "희생양",
+   "nameEn": "Scapegoat",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "유지형",
+    "발동",
+    "지속시간"
+   ],
+   "summary": "활성화된 동안 피격당하면 근처에 그림자를 만들어 공격을 대신 받게 합니다.",
+   "meta": "레벨: 18 · 재사용 대기시간: 3초",
+   "stats": [
+    "그림자의 최대 생명력 1433"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Scapegoat.webp",
+   "url": "https://poe2db.tw/kr/Scapegoat"
+  },
+  {
+   "name": "다트 덫",
+   "nameEn": "Dart Traps",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "발동",
+    "투사체",
+    "위해 요소"
+   ],
+   "summary": "위해 요소가 작동할 때 발동해, 사방으로 출혈과 중독을 거는 다트를 날립니다.",
+   "meta": "레벨: 18 · 재사용 대기시간: 0.4초(5회)",
+   "stats": [
+    "명중 시 중독",
+    "명중 시 불구",
+    "투사체 4개를 원형으로 발사"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Dart_Trap.webp",
+   "url": "https://poe2db.tw/kr/Dart_Traps"
+  },
+  {
+   "name": "고철 수집가",
+   "nameEn": "Scrap Collector",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "유지형",
+    "잔류물"
+   ],
+   "summary": "전장의 고철을 모아 폭발물로 씁니다. 활성화된 동안 덫과 유탄이 터질 때 고철 잔류물을 남기고, 모으면 덫·유탄의 재사용 대기시간을 건너뜁니다.",
+   "meta": "레벨: 12 · 점유: 30 정신력",
+   "stats": [
+    "유탄·덫이 터질 때 58% 확률로 고철 잔류물 생성",
+    "고철 4개를 모으면 탄약 1개 획득(최대 3개)",
+    "잔류물은 8초 동안 남음"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Scrap_Collector.webp",
+   "url": "https://poe2db.tw/kr/Scrap_Collector"
+  },
+  {
+   "name": "단두대",
+   "nameEn": "Guillotine",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "강타",
+    "물리",
+    "지속시간"
+   ],
+   "summary": "집행자의 단두대를 불러 잠시 뒤 목표를 내려찍습니다. 큰 출혈 피해를 주고 생명력이 낮은 적은 마무리합니다.",
+   "meta": "레벨: 13 · 재사용 대기시간: 10초 · 공격 피해: 423%",
+   "stats": [
+    "마무리 타격",
+    "명중 시 출혈",
+    "충격 반경 2.2미터 · 단두대 낙하 2.5초"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Guillotine.webp",
+   "url": "https://poe2db.tw/kr/Guillotine"
+  },
+  {
+   "name": "쇠의 비",
+   "nameEn": "Rain of Steel",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "투사체",
+    "발동",
+    "지속형",
+    "지속시간",
+    "조건부"
+   ],
+   "summary": "강타로 적을 크게 기절시켜 영광을 쌓고, 가득 차면 목표 지점에 검을 쏟아 붓습니다. 검은 떨어질 때마다 피해를 주고 땅에 박힙니다.",
+   "meta": "레벨: 13 · 영광 40 필요 · 공격 피해: 282%",
+   "stats": [
+    "투사체 18개가 떨어져 박힌 검을 발동",
+    "폭풍 길이 9미터 · 너비 3미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Rain_of_Steel.webp",
+   "url": "https://poe2db.tw/kr/Rain_of_Steel"
+  },
+  {
+   "name": "명예의 칼날",
+   "nameEn": "Honourbound Blade",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "발동"
+   ],
+   "summary": "전투에서 무훈을 쌓아 명예로운 상태가 되면, 타격이 무훈을 소모해 정의의 파도를 내보냅니다.",
+   "meta": "레벨: 13",
+   "stats": [
+    "무훈이 최대가 되면 명예로운 상태가 됨",
+    "명예로운 상태에서 타격이 무훈 5를 소모해 정의의 파도 발동"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Honourbound_Blade.webp",
+   "url": "https://poe2db.tw/kr/Honourbound_Blade"
+  },
+  {
+   "name": "해방자의 전차",
+   "nameEn": "Liberator's Chariot",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "공격",
+    "효과 범위",
+    "근접",
+    "물리",
+    "지속시간",
+    "집중 유지",
+    "이동 전용",
+    "조건부"
+   ],
+   "summary": "적을 공격해 영광을 쌓고, 가득 차면 해방자의 전차를 몰고 돌진합니다. 지나가는 적을 밀어내고 장애물에 부딪히면 폭발합니다.",
+   "meta": "레벨: 13 · 초당 마나 7.2 소모 · 공격 피해: 474%",
+   "stats": [
+    "영광 100 필요",
+    "밀쳐지는 적에게 기절 누적 800% 증폭",
+    "돌진 중 이동 속도 30% 증가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Liberators_Chariot.webp",
+   "url": "https://poe2db.tw/kr/Liberators_Chariot"
+  },
+  {
+   "name": "종자 소환",
+   "nameEn": "Summon Squire",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "소환수",
+    "반려수",
+    "유지형",
+    "메타"
+   ],
+   "summary": "전투를 돕는 종자를 소환합니다. 종자는 스킬 창에서 장비를 쥐여 줄 수 있고, 소켓에 넣은 스킬을 씁니다.",
+   "meta": "레벨: 13",
+   "stats": [
+    "나보다 1레벨 낮음",
+    "소켓 젬에 맞는 능력치 +25",
+    "최근 8초 안에 쓴 스킬 하나당 피해 20% 증폭"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Summon_Squire.webp",
+   "url": "https://poe2db.tw/kr/Summon_Squire"
+  },
+  {
+   "name": "카루이 깃발",
+   "nameEn": "Karui Standard",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "버프",
+    "유지형",
+    "효과 범위",
+    "근접",
+    "강타",
+    "발동",
+    "지속시간"
+   ],
+   "summary": "꽂아 둔 깃발이 주기적으로 땅에서 흙기둥을 솟구칩니다. 흙기둥 근처에서 함성을 쓰면 흙기둥이 부서져 주변을 강타하고 동료를 강화합니다.",
+   "meta": "레벨: 13",
+   "stats": [
+    "깃발을 꽂을 때 흙기둥 3개 생성",
+    "1.4초마다 흙기둥을 하나씩 세움"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Karui_Standard.webp",
+   "url": "https://poe2db.tw/kr/Karui_Standard"
+  },
+  {
+   "name": "바알 깃발",
+   "nameEn": "Vaal Standard",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "버프",
+    "유지형",
+    "효과 범위",
+    "발동",
+    "물리",
+    "지속시간"
+   ],
+   "summary": "꽂아 둔 깃발이 주기적으로 피의 땅을 만듭니다. 피의 땅은 지속 피해를 주고 적에게 타락한 피를 묻히며, 들어온 동료를 강화합니다.",
+   "meta": "레벨: 13",
+   "stats": [
+    "깃발을 꽂을 때 피의 땅 2개 생성",
+    "8초마다 피의 땅을 하나씩 만듦"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Vaal_Standard.webp",
+   "url": "https://poe2db.tw/kr/Vaal_Standard"
+  },
+  {
+   "name": "마라케스 깃발",
+   "nameEn": "Maraketh Standard",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "버프",
+    "유지형",
+    "효과 범위",
+    "발동",
+    "지속시간"
+   ],
+   "summary": "꽂아 둔 깃발이 주기적으로 회오리를 일으켜 적을 늦추고 실명시킵니다. 회오리에 들어가거나 나오면 회오리가 터져 피해를 주고 밀어냅니다.",
+   "meta": "레벨: 13",
+   "stats": [
+    "깃발을 꽂을 때 회오리 3개 생성",
+    "2.3초마다 회오리를 하나씩 만듦"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Maraketh_Standard.webp",
+   "url": "https://poe2db.tw/kr/Maraketh_Standard"
+  },
+  {
+   "name": "에조미어 깃발",
+   "nameEn": "Ezomyte Standard",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "유지형",
+    "효과 범위",
+    "오라",
+    "메타"
+   ],
+   "summary": "꽂아 둔 깃발의 오라가 소켓에 넣은 저주 스킬을 범위 안의 적에게 겁니다.",
+   "meta": "레벨: 13",
+   "stats": [
+    "깃발 오라가 소켓 저주를 함께 검",
+    "보조된 저주의 위력 21% 감소"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Ezomyte_Standard.webp",
+   "url": "https://poe2db.tw/kr/Ezomyte_Standard"
+  },
+  {
+   "name": "불꽃의 서약",
+   "nameEn": "Pyromantic Pact",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "유지형",
+    "화염"
+   ],
+   "summary": "집중 유지를 쓰지 않는 주문이 최대 마나에 비례해 마나를 더 쓰는 대신, 현재 마나에 비례해 추가 화염 피해를 줍니다. 마나가 높으면 두 효과가 두 배가 됩니다.",
+   "meta": "레벨: 13 · 전직: 인퍼널리스트",
+   "stats": [
+    "현재 마나 100당 피해의 4%를 추가 화염 피해로 획득",
+    "최대 마나의 6.8%를 마나로 더 소모"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Pyromantic_Pact.webp",
+   "url": "https://poe2db.tw/kr/Pyromantic_Pact"
+  },
+  {
+   "name": "어둠에 잠김",
+   "nameEn": "Engulf in Darkness",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "발동",
+    "지속시간",
+    "잔류물"
+   ],
+   "summary": "목표를 어둠에 잠기게 합니다. 잠긴 적이 죽거나 묶이면 터져 공격 피해를 주고, 그 자리에 어둠 5를 주는 잔류물을 남깁니다.",
+   "meta": "레벨: 18 · 공격 피해: 127%",
+   "stats": [
+    "잔류물 12초 유지 · 폭발 반경 1.8미터",
+    "어둠에 잠긴 지속시간 6초"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Engulf_in_Darkness.webp",
+   "url": "https://poe2db.tw/kr/Engulf_in_Darkness"
+  },
+  {
+   "name": "비상 계획",
+   "nameEn": "Contingency Plan",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "유지형"
+   ],
+   "summary": "모든 덫의 재사용 대기시간을 되돌리고, 다음에 던지는 덫 몇 개를 강화합니다. 은신을 풀지 않습니다.",
+   "meta": "레벨: 13 · 소모: 마나 57 · 재사용 대기시간: 50초",
+   "stats": [
+    "재사용 대기시간 회복 36% 증가",
+    "강화된 덫의 피해 22% 증가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Contingency_Plan.webp",
+   "url": "https://poe2db.tw/kr/Contingency_Plan"
+  },
+  {
+   "name": "피의 격노",
+   "nameEn": "Blood Rage",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "조건부"
+   ],
+   "summary": "전투의 격노를 삼켜 현재 격노를 모두 소모하고 격분 충전을 얻습니다. 대신 생명력과 에너지 보호막에 비례한 지속 물리 피해를 받습니다.",
+   "meta": "레벨: 13 · 소모: 생명력 19 · 재사용 대기시간: 8.7초",
+   "stats": [
+    "격노 1당 5% 확률로 격분 충전 획득",
+    "적 처치 시 지속시간 초기화"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Blood_Rage.webp",
+   "url": "https://poe2db.tw/kr/Blood_Rage"
+  },
+  {
+   "name": "용광로",
+   "nameEn": "Molten Forge",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "강타",
+    "발동",
+    "지속형",
+    "지속시간"
+   ],
+   "summary": "하늘에서 모루를 불러 떨어뜨립니다. 모루를 때리면 충격파가 터지고 무기에 불꽃이 새겨져 강타 스킬이 추가 화염 피해를 줍니다.",
+   "meta": "레벨: 1 · 소모: 마나 14 · 재사용 대기시간: 6초",
+   "stats": [
+    "충격 반경 2.4미터 · 모루 낙하 1초",
+    "점화 상태면 충격파의 범위와 화염 피해 증가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Molten_Forge.webp",
+   "url": "https://poe2db.tw/kr/Molten_Forge"
+  },
+  {
+   "name": "영혼 적출",
+   "nameEn": "Soul Extraction",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "지속형",
+    "카오스",
+    "지속시간",
+    "집중 유지"
+   ],
+   "summary": "손을 뻗어 앞의 적 영혼을 찢어 카오스 피해를 줍니다. 적의 부패를 걷어내 그만큼 피해가 크게 늘어납니다.",
+   "meta": "레벨: 9 · 초당 마나 18.8 소모",
+   "stats": [
+    "원뿔 길이 3.8미터 · 초당 카오스 피해 18.1",
+    "부패한 적에게는 초당 334.5의 카오스 피해 추가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Soul_Extraction.webp",
+   "url": "https://poe2db.tw/kr/Soul_Extraction"
+  },
+  {
+   "name": "이중성",
+   "nameEn": "Duplicity",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "발동",
+    "지속시간",
+    "집중 유지",
+    "잔류물"
+   ],
+   "summary": "공격을 유도할 준비를 합니다. 근처 적이 나를 때리면 그 적과 주변을 어둠에 잠기게 하고, 나는 은신한 채 적 뒤로 순간이동해 그림자가 대신 맞습니다.",
+   "meta": "레벨: 9 · 공격 피해: 125%",
+   "stats": [
+    "2미터 안의 적 공격을 막을 수 있음",
+    "그림자 최대 생명력 327",
+    "2.5미터 안의 적을 어둠에 잠기게 함"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Duplicity.webp",
+   "url": "https://poe2db.tw/kr/Duplicity"
+  },
+  {
+   "name": "칼날 소용돌이",
+   "nameEn": "Blade Vortex",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "지속형",
+    "물리",
+    "지속시간",
+    "집중 유지"
+   ],
+   "summary": "집중 유지로 주변에 꿰뚫린 것을 뽑아내 칼날을 만들어 몸 주위를 돌립니다. 칼날은 정해진 횟수만큼 벤 뒤 부서집니다.",
+   "meta": "레벨: 13 · 초당 마나 15.3 소모 · 공격 피해: 25%",
+   "stats": [
+    "공격 시간마다 꿰뚫린 적 하나에서 칼날 생성",
+    "추출 반경 6미터",
+    "쌍수 사용 시 공격 속도 40% 증폭"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Blade_Vortex.webp",
+   "url": "https://poe2db.tw/kr/Blade_Vortex"
+  },
+  {
+   "name": "어둠의 칼날",
+   "nameEn": "Blade of Night",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "발동",
+    "지속시간",
+    "잔류물"
+   ],
+   "summary": "단검으로 크게 베어 맞은 적을 어둠에 잠기게 합니다. 기습하면 목표에게 파고들어 넓게 벱니다.",
+   "meta": "레벨: 13 · 소모: 마나 23 · 공격 피해: 144%",
+   "stats": [
+    "근접 타격 범위 0.5미터 증가",
+    "공격 속도 40% 증폭",
+    "잔류물 12초 유지"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Blade_of_Night.webp",
+   "url": "https://poe2db.tw/kr/Blade_of_Night"
+  },
+  {
+   "name": "영체 단검",
+   "nameEn": "Ethereal Knives",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "투사체",
+    "물리",
+    "카오스"
+   ],
+   "summary": "뒤로 물러나며 부채꼴로 단검을 던집니다. 여러 자루가 한 적을 맞힐 수 있고 꿰뚫습니다. 은신 중에 쓰면 은신이 풀리지 않습니다.",
+   "meta": "레벨: 20 · 소모: 마나 35 · 공격 피해: 94%",
+   "stats": [
+    "투사체 12개 발사",
+    "쌍수 사용 시 투사체 35% 증폭",
+    "꿰뚫기 위력 250% 증폭"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_ShadowEtherealKnives.png?key=kclnOJNmrMAOLvBY6NTfEA&scale=1",
+   "url": "https://poe2db.tw/kr/Ethereal_Knives"
+  },
+  {
+   "name": "그림자 습격",
+   "nameEn": "Shadow Assault",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격"
+   ],
+   "summary": "빠르게 세 번 베고, 마지막 타격이 그림자를 만들어 적들을 꿰뚫고 지나갑니다. 다른 그림자들도 목표로 순간이동해 같은 돌진을 되풀이합니다.",
+   "meta": "레벨: 13 · 소모: 마나 17 · 공격 피해: 78%",
+   "stats": [
+    "그림자 최대 생명력 641",
+    "쌍수 사용 시 양손으로 각각 타격"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Shadow_Assault.webp",
+   "url": "https://poe2db.tw/kr/Shadow_Assault"
+  },
+  {
+   "name": "기폭",
+   "nameEn": "Detonate",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "발동"
+   ],
+   "summary": "놓아 둔 모든 덫을 놓은 순서대로 터뜨립니다. 더 큰 피해와 범위로 터지며, 은신 중에 쓰면 모두 기습으로 처리됩니다.",
+   "meta": "레벨: 9",
+   "stats": [
+    "소켓 없음",
+    "발동한 덫의 범위 26% 증폭"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Detonate.webp",
+   "url": "https://poe2db.tw/kr/Detonate"
+  },
+  {
+   "name": "집속 덫",
+   "nameEn": "Cluster Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "투사체",
+    "발동",
+    "물리",
+    "위해 요소"
+   ],
+   "summary": "터지면 작은 폭탄을 쏟아 내는 덫을 던집니다. 폭탄은 잠시 뒤 또는 기폭 시 터지며 파편으로 적을 꿰뚫습니다.",
+   "meta": "레벨: 13 · 소모: 마나 60 · 재사용 대기시간: 8초",
+   "stats": [
+    "투사체 15개 발사 · 폭발 반경 2.4미터",
+    "꿰뚫기 3회 · 꿰뚫기 위력 250% 증폭"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Cluster_Trap.webp",
+   "url": "https://poe2db.tw/kr/Cluster_Trap"
+  },
+  {
+   "name": "감전 덫",
+   "nameEn": "Electrocution Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "발동",
+    "번개",
+    "위해 요소"
+   ],
+   "summary": "터지면 전기를 방전해 범위 안의 적을 감전시키는 덫을 던집니다. 맞은 적의 꿰뚫기를 전기로 바꿔 추가 번개 피해를 줍니다.",
+   "meta": "레벨: 13 · 소모: 마나 31 · 재사용 대기시간: 4초(3회)",
+   "stats": [
+    "물리 피해 100%를 번개 피해로 전환",
+    "감전 누적 100% 증폭",
+    "폭발 반경 2.4미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Electrocution_Trap.webp",
+   "url": "https://poe2db.tw/kr/Electrocution_Trap"
+  },
+  {
+   "name": "동결 덫",
+   "nameEn": "Freezing Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "투사체",
+    "발동",
+    "냉기",
+    "위해 요소"
+   ],
+   "summary": "터지면 얼음 폭발과 잇따른 작은 폭발을 일으켜 적을 얼리는 덫을 던집니다. 꿰뚫린 적에게서는 얼음 파편이 튀어 나가 터집니다.",
+   "meta": "레벨: 20 · 소모: 마나 47 · 재사용 대기시간: 6초(2회)",
+   "stats": [
+    "물리 피해 100%를 냉기 피해로 전환",
+    "동결 누적 250% 증폭",
+    "작은 폭발 8회 · 폭발 반경 2미터"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_ShadowFreezingTrap.png?key=RzQ_0R-0R2lF5Ahnqdq3Yw&scale=1",
+   "url": "https://poe2db.tw/kr/Freezing_Trap"
+  },
+  {
+   "name": "충격 덫",
+   "nameEn": "Concussive Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "발동",
+    "지속시간",
+    "마무리",
+    "위해 요소",
+    "바람"
+   ],
+   "summary": "터지면 강한 충격파를 내뿜어 적을 크게 기절시키는 덫을 던집니다. 얼어붙은 적은 얼음이 부서져 터지고, 점화된 적은 불씨를 뿌립니다.",
+   "meta": "레벨: 20 · 소모: 마나 60 · 재사용 대기시간: 6초(3회)",
+   "stats": [
+    "기절 누적 500% 증폭 · 적을 밀어냄",
+    "충격파 반경 3.2미터",
+    "범위 안의 가스 구름이 50% 커짐"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_ShadowConcussiveTrap.png?key=bqwC5f3xfwhDWijeaUaMPw&scale=1",
+   "url": "https://poe2db.tw/kr/Concussive_Trap"
+  },
+  {
+   "name": "공허 덫",
+   "nameEn": "Null Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "발동",
+    "카오스",
+    "지속시간",
+    "위해 요소"
+   ],
+   "summary": "터지면 공간에 구멍을 찢어 카오스 피해를 주고 맞은 적을 어둠에 잠기게 하는 덫을 던집니다.",
+   "meta": "레벨: 20 · 소모: 마나 51 · 재사용 대기시간: 5초",
+   "stats": [
+    "물리 피해 100%를 카오스 피해로 전환",
+    "폭발 반경 3.2미터",
+    "잔류물 12초 유지"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_ShadowNullTrap.png?key=peLN49bGOYoUqcYuVAhGKg&scale=1",
+   "url": "https://poe2db.tw/kr/Null_Trap"
+  },
+  {
+   "name": "맹독 일제 사격",
+   "nameEn": "Pestilent Volley",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "투사체",
+    "카오스",
+    "지속시간",
+    "마무리"
+   ],
+   "summary": "뒤로 뛰며 단검을 여러 자루 던집니다. 단검은 적이나 지형에 박혀 잠시 뒤 터지고, 중독된 적에 박히면 그 독을 퍼뜨리는 가스 구름을 만듭니다.",
+   "meta": "레벨: 13 · 소모: 마나 38 · 공격 피해: 44%",
+   "stats": [
+    "기폭 0.6초 · 투사체 6개",
+    "중독된 적에 박히면 폭발 반경 1미터 증가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Pestilent_Volley.webp",
+   "url": "https://poe2db.tw/kr/Pestilent_Volley"
+  },
+  {
+   "name": "화염 덫",
+   "nameEn": "Fire Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "발동",
+    "화염",
+    "기폭 장치",
+    "위해 요소"
+   ],
+   "summary": "터지면 폭발해 주변에 화염 피해를 주고 용암 지대를 만드는 덫을 던집니다. 용암 지대는 지나가는 적도 태웁니다.",
+   "meta": "레벨: 13 · 소모: 마나 38 · 재사용 대기시간: 6초(2회)",
+   "stats": [
+    "물리 피해 100%를 화염 피해로 전환",
+    "점화 위력 100% 증폭",
+    "폭발 반경 2.4미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Fire_Trap.webp",
+   "url": "https://poe2db.tw/kr/Fire_Trap"
+  },
+  {
+   "name": "파편 덫",
+   "nameEn": "Shrapnel Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "발동",
+    "위해 요소"
+   ],
+   "summary": "터지면 쇳조각을 뿌려 주변 적을 꿰뚫는 덫을 던집니다.",
+   "meta": "레벨: 1 · 재사용 대기시간: 3초(4회)",
+   "stats": [
+    "꿰뚫기 3회 · 꿰뚫기 위력 200% 증폭",
+    "폭발 반경 1.8미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Shrapnel_Trap.webp",
+   "url": "https://poe2db.tw/kr/Shrapnel_Trap"
+  },
+  {
+   "name": "맹독 덫",
+   "nameEn": "Poison Trap",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "덫",
+    "발동",
+    "화염",
+    "카오스",
+    "기폭 장치",
+    "위해 요소"
+   ],
+   "summary": "터지면 독가스를 내뿜는 덫을 던집니다. 독구름은 기폭 장치나 불붙은 땅에 닿으면 화염 폭발을 일으킵니다.",
+   "meta": "레벨: 13 · 소모: 마나 24 · 재사용 대기시간: 3초(3회)",
+   "stats": [
+    "명중하지 않고 부패성 독을 묻힘",
+    "구름 반경 1.6미터 · 지속시간 8초",
+    "초당 반경 10%씩 최대 40%까지 커짐"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Poison_Trap.webp",
+   "url": "https://poe2db.tw/kr/Poison_Trap"
+  },
+  {
+   "name": "그림자 적출",
+   "nameEn": "Shadow Extraction",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격"
+   ],
+   "summary": "앞으로 돌며 주변 적을 두 번 벱니다. 어둠에 잠긴 적을 맞히면 그 디버프를 소모해 그림자를 불러 뒤에서 찌릅니다.",
+   "meta": "레벨: 13 · 소모: 마나 46 · 공격 피해: 122%",
+   "stats": [
+    "쌍수 사용 시 주 무기로 한 번 더 타격",
+    "그림자 최대 생명력의 64%"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Shadow_Extraction.webp",
+   "url": "https://poe2db.tw/kr/Shadow_Extraction"
+  },
+  {
+   "name": "일식",
+   "nameEn": "Eclipse",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "버프",
+    "조건부"
+   ],
+   "summary": "어둠을 얻어 영광을 쌓고, 가득 차면 프로스페로의 힘을 빌려 그림자를 부립니다. 지속되는 동안 모든 공격이 은신 공격으로 처리되고 그림자가 사라지지 않습니다.",
+   "meta": "레벨: 13 · 소모: 마나 57 · 영광 100 필요",
+   "stats": [
+    "공격이 은신·최대 어둠 소모로 처리됨",
+    "4초 뒤부터 초당 어둠 6 소모, 매초 40%씩 증가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Eclipse.webp",
+   "url": "https://poe2db.tw/kr/Eclipse"
+  },
+  {
+   "name": "불리한 거래",
+   "nameEn": "Grim Bargain",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "유지형"
+   ],
+   "summary": "프로스페로와 어두운 거래를 맺습니다. 활성화된 동안 치명타로 어둠을 얻고, 어둠이 더 강해집니다.",
+   "meta": "레벨: 8 · 점유: 60 정신력",
+   "stats": [
+    "치명타 명중 시 어둠 5 획득",
+    "어둠을 쓰는 스킬이 어둠을 10% 더 많이 쓰는 것으로 침"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Grim_Bargain.webp",
+   "url": "https://poe2db.tw/kr/Grim_Bargain"
+  },
+  {
+   "name": "피 묻은 칼날",
+   "nameEn": "Bloodied Blade",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "물리",
+    "집중 유지"
+   ],
+   "summary": "앞으로 돌며 두 번 크게 벱니다. 막힌 적을 맞히면 핏덩이가 터져 출혈을 걸고, 격분 충전을 써서 쓰면 맞은 적마다 터집니다.",
+   "meta": "레벨: 20 · 소모: 마나 62 · 공격 피해: 187%",
+   "stats": [
+    "근접 타격 범위 0.8미터 증가",
+    "명중 시 출혈",
+    "폭발 반경 1.5미터"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_DuelistBloodyChannelledDash.png?key=_no1w_mZXMPuCIj9ideAKQ&scale=1",
+   "url": "https://poe2db.tw/kr/Bloodied_Blade"
+  },
+  {
+   "name": "모래 채찍",
+   "nameEn": "Sand Scour",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "지속형",
+    "집중 유지"
+   ],
+   "summary": "뒤로 물러나며 모래를 날려 베고, 실명시킵니다. 기절 준비된 적은 크게 기절시키고, 격분 충전을 써서 모래 원반을 날립니다.",
+   "meta": "레벨: 20 · 소모: 마나 54 · 공격 피해: 218%",
+   "stats": [
+    "명중 시 실명 · 근접 타격 범위 1.9미터 증가",
+    "모래 원반 3개, 0.15초마다 타격",
+    "원반은 1.4초에 걸쳐 범위 150%까지 커짐"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_DuelistSandBlade.png?key=J7-jL8AQ1R6sy-MsvtHmEQ&scale=1",
+   "url": "https://poe2db.tw/kr/Sand_Scour"
+  },
+  {
+   "name": "교전",
+   "nameEn": "Engage",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격"
+   ],
+   "summary": "무기를 앞으로 찔러 밀어내고 기절을 쌓습니다. 막힌 적을 맞히면 디버프를 소모해 주변을 터뜨리고 격분 충전을 얻습니다.",
+   "meta": "레벨: 13 · 소모: 마나 38 · 공격 피해: 144%",
+   "stats": [
+    "근접 타격 범위 0.8미터 증가",
+    "기절 누적 100% · 밀어내기 거리 200% 증폭",
+    "명중 시 막힘을 소모해 격분 충전 1 획득"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Engage.webp",
+   "url": "https://poe2db.tw/kr/Engage"
+  },
+  {
+   "name": "전하 참격",
+   "nameEn": "Charged Slash",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "투사체",
+    "번개"
+   ],
+   "summary": "앞을 베어 감전을 거는 참격을 냅니다. 준비 자세에서 쓰면 돌며 전기 투사체를 흩뿌립니다.",
+   "meta": "레벨: 13 · 소모: 마나 18 · 공격 피해: 144%",
+   "stats": [
+    "물리 피해 75%를 번개 피해로 전환",
+    "감전 확률 325% 증폭",
+    "명중 시 박힌 칼날 충전"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Charged_Slash.webp",
+   "url": "https://poe2db.tw/kr/Charged_Slash"
+  },
+  {
+   "name": "대지 가르기",
+   "nameEn": "Earthrend",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "발동",
+    "지속형",
+    "지속시간"
+   ],
+   "summary": "검으로 땅을 갈라 이어지는 틈을 만들고 끝에서 칼날이 솟게 합니다. 번개 광선에 닿은 칼날은 충전돼 연쇄 번개를 쏩니다.",
+   "meta": "레벨: 13 · 소모: 마나 19 · 공격 피해: 66%",
+   "stats": [
+    "솟는 반경 1미터 · 칼날 8초 유지(최대 10개)",
+    "물리 피해 100%를 번개 피해로 전환"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Earthrend.webp",
+   "url": "https://poe2db.tw/kr/Earthrend"
+  },
+  {
+   "name": "출혈",
+   "nameEn": "Haemorrhage",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "물리",
+    "마무리"
+   ],
+   "summary": "세 번 길게 베어 상처를 엽니다. 출혈 중인 적을 맞히면 출혈이 터져 더 빠르게 피해를 줍니다.",
+   "meta": "레벨: 20 · 소모: 마나 30 · 공격 피해: 103%",
+   "stats": [
+    "출혈 중인 적에게 물리 타격 피해의 200%만큼 출혈 파열",
+    "근접 타격 범위 2.5미터 증가"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_DuelistBloodlossSlash.png?key=nwcuOWGsfxdDkpLyyG1ZSw&scale=1",
+   "url": "https://poe2db.tw/kr/Haemorrhage"
+  },
+  {
+   "name": "위협",
+   "nameEn": "Intimidate",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "함성",
+    "효과 범위",
+    "근접",
+    "발동",
+    "폭발"
+   ],
+   "summary": "함성으로 주변 적을 위협하고, 다음 근접 공격이 명중 시 충격파를 터뜨리게 합니다. 인내 충전으로 재사용 대기시간을 건너뜁니다.",
+   "meta": "레벨: 13 · 소모: 마나 56 · 재사용 대기시간: 8초",
+   "stats": [
+    "8초 동안 적 위협 · 함성 반경 4미터",
+    "강화된 공격이 최대 5명에게 충격파 발동",
+    "폭발 반경 1.4미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Intimidate.webp",
+   "url": "https://poe2db.tw/kr/Intimidate"
+  },
+  {
+   "name": "칼날 꽂기",
+   "nameEn": "Blade Plunge",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "발동",
+    "지속형",
+    "물리",
+    "지속시간",
+    "집중 유지"
+   ],
+   "summary": "검을 땅에 꽂아 주변을 베고 여러 갈래의 틈을 냅니다. 집중 유지를 마치면 박힌 칼날이 모두 터집니다.",
+   "meta": "레벨: 13 · 초당 마나 27.9 소모 · 공격 피해: 155%",
+   "stats": [
+    "틈 3개 · 최대 4초 집중 유지",
+    "꽂는 피해 반경 1.1미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Blade_Plunge.webp",
+   "url": "https://poe2db.tw/kr/Blade_Plunge"
+  },
+  {
+   "name": "난도질 질주",
+   "nameEn": "Rending Dash",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "물리",
+    "이동 전용",
+    "마무리"
+   ],
+   "summary": "적이나 지점을 꿰뚫고 지나가며 벱니다. 맞은 적의 바람 칼날이 즉시 터지고, 피를 흘리는 적은 생명력을 더 잃습니다.",
+   "meta": "레벨: 13 · 소모: 마나 44 · 재사용 대기시간: 4.5초",
+   "stats": [
+    "바람 칼날이 즉시 터져 피해 50% 증폭",
+    "돌진 너비 1.2미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Rending_Dash.webp",
+   "url": "https://poe2db.tw/kr/Rending_Dash"
+  },
+  {
+   "name": "관통",
+   "nameEn": "Perforate",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "지속형",
+    "물리"
+   ],
+   "summary": "빠르게 세 번 찌르고, 마지막 타격이 앞으로 파고들며 출혈을 거는 연속 타격을 냅니다.",
+   "meta": "레벨: 20 · 소모: 마나 29 · 공격 피해: 140%",
+   "stats": [
+    "근접 타격 범위 0.5미터 증가",
+    "출혈 위력 400% 증폭",
+    "명중 시 출혈"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_DuelistPerforate.png?key=OE7yI5niZ6ZSYPZtO14Vfw&scale=1",
+   "url": "https://poe2db.tw/kr/Perforate"
+  },
+  {
+   "name": "회오리바람",
+   "nameEn": "Cyclone",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "지속형",
+    "집중 유지",
+    "바람"
+   ],
+   "summary": "집중 유지로 빠르게 돌며 주변을 베고 앞으로 나아갑니다. 원소 지면을 지나면 그 원소를 띱니다.",
+   "meta": "레벨: 20 · 초당 마나 49.3 소모 · 공격 피해: 78%",
+   "stats": [
+    "집중 유지 중 밀려나지 않음",
+    "원소 회오리는 해당 속성 피해 50%를 추가 획득",
+    "혈기·모래 태세에서 시작하면 파도·원반이 날아감"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/GemSkill_DuelistSwordCyclone.png?key=pGIOYiZuKIiIk7LvN_s-kA&scale=1",
+   "url": "https://poe2db.tw/kr/Cyclone"
+  },
+  {
+   "name": "가르는 바람",
+   "nameEn": "Slicing Winds",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "물리",
+    "바람"
+   ],
+   "summary": "앞으로 연달아 베어 단단한 바람을 날립니다. 맞은 적에게 바람 칼날을 남깁니다.",
+   "meta": "레벨: 5 · 소모: 마나 8 · 공격 피해: 100%",
+   "stats": [
+    "명중 시 바람 칼날 부여",
+    "베기 길이 5미터"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Slicing_Winds"
+  },
+  {
+   "name": "메아리 타격",
+   "nameEn": "Echoing Strikes",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "버프",
+    "지속시간"
+   ],
+   "summary": "몸이 빨라지고 사나워집니다. 격분 충전을 소모해 다음 타격을 강화하면, 같은 타격을 다른 자리에서 되풀이하는 잔상이 생깁니다.",
+   "meta": "레벨: 1 · 소모: 마나 18 · 재사용 대기시간: 12.8초",
+   "stats": [
+    "강화 지속시간 10초",
+    "잔상 2개 + 소모한 격분 충전당 1개 추가"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Echoing_Strikes.webp",
+   "url": "https://poe2db.tw/kr/Echoing_Strikes"
+  },
+  {
+   "name": "칼날 도관",
+   "nameEn": "Blade Conduit",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "번개",
+    "지속시간",
+    "폭발"
+   ],
+   "summary": "검을 번개의 도관으로 삼아 주변에 솟는 폭발을 부르고 감전된 땅을 남깁니다.",
+   "meta": "레벨: 13 · 소모: 마나 54 · 재사용 대기시간: 6초",
+   "stats": [
+    "물리 피해 100%를 번개 피해로 전환",
+    "폭발·감전 지대 반경 3미터",
+    "감전 지대 4초 유지"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Blade_Conduit.webp",
+   "url": "https://poe2db.tw/kr/Blade_Conduit"
+  },
+  {
+   "name": "세계 절단",
+   "nameEn": "Worldcutter",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "지속시간",
+    "집중 유지",
+    "단계"
+   ],
+   "summary": "집중 유지로 검에 힘을 담았다가 놓아 세상을 가르듯 벱니다. 단계가 오를수록 범위와 피해가 커집니다.",
+   "meta": "레벨: 13 · 소모: 마나 15 · 공격 피해: 282%",
+   "stats": [
+    "근접 타격 범위 1.3미터 증가",
+    "최대 3단계 · 단계당 피해 200% 증폭"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Worldcutter.webp",
+   "url": "https://poe2db.tw/kr/Worldcutter"
+  },
+  {
+   "name": "독사 강타",
+   "nameEn": "Viper Strike",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "발동",
+    "카오스"
+   ],
+   "summary": "독을 묻힌 찌르기로 적을 중독시킵니다. 멀리 있으면 달려들어 찌르며 맹독 파열을 함께 터뜨립니다.",
+   "meta": "레벨: 13 · 소모: 마나 22 · 공격 피해: 164%",
+   "stats": [
+    "명중 시 중독 · 중독 위력 100% 증폭",
+    "근접 타격 범위 0.3미터 증가",
+    "쌍수 사용 시 양손으로 각각 타격"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Viper_Strike.webp",
+   "url": "https://poe2db.tw/kr/Viper_Strike"
+  },
+  {
+   "name": "회전 칼날",
+   "nameEn": "Whirling Blades",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "투사체",
+    "물리"
+   ],
+   "summary": "나선으로 돌진하며 칼을 사방으로 던집니다. 여러 자루가 같은 적을 맞힐 수 있고 꿰뚫습니다.",
+   "meta": "레벨: 13 · 소모: 마나 40 · 공격 피해: 65%",
+   "stats": [
+    "투사체 20개 발사",
+    "꿰뚫기 위력 250% 증폭 · 명중 시 꿰뚫기",
+    "쌍수 사용 시 투사체 35% 증폭"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Whirling_Blades.webp",
+   "url": "https://poe2db.tw/kr/Whirling_Blades"
+  },
+  {
+   "name": "망자의 속삭임",
+   "nameEn": "Whispers of the Damned",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "카오스",
+    "지속시간",
+    "확산"
+   ],
+   "summary": "들을 수 있는 모든 적의 운명을 묶는 저주를 속삭입니다. 묶인 적 하나가 카오스 피해를 받으면 나머지도 같은 생명력을 잃습니다.",
+   "meta": "레벨: 13 · 소모: 마나 56 · 재사용 대기시간: 6초",
+   "stats": [
+    "함성 반경 6미터 · 8초 동안 운명을 묶음",
+    "이후 공격이 피해의 42%를 추가 카오스 피해로 획득",
+    "은신을 풀지 않음"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Whispers_of_the_Damned.webp",
+   "url": "https://poe2db.tw/kr/Whispers_of_the_Damned"
+  },
+  {
+   "name": "악몽",
+   "nameEn": "Nightmare",
+   "cat": "skill_gem",
+   "catLabel": "스킬 젬",
+   "tags": [
+    "1.0",
+    "효과 범위",
+    "근접",
+    "타격",
+    "지속시간",
+    "조건부"
+   ],
+   "summary": "그림자를 만들어 영광을 쌓고, 가득 차면 말할 수 없는 힘으로 그림자들을 악몽의 존재로 바꿉니다. 악몽은 스스로 움직이며 공격합니다.",
+   "meta": "레벨: 13 · 소모: 마나 68 · 영광 100 필요",
+   "stats": [
+    "그림자 하나당 영광 13 생성",
+    "악몽 그림자 20초 유지"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Nightmare.webp",
+   "url": "https://poe2db.tw/kr/Nightmare"
+  },
+  {
+   "name": "살아 있는 번개",
+   "nameEn": "Living Lightning",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "발동",
+    "번개",
+    "소환수",
+    "지속시간"
+   ],
+   "summary": "명중하는 스킬을 보조합니다. 보조된 스킬로 번개 피해를 주면 주변 적에게 연쇄 번개를 쏘는 살아 있는 번개가 생깁니다.",
+   "meta": "보조 · 유형: 살아 있는 번개",
+   "stats": [
+    "보조 스킬로 번개 피해를 주면 살아 있는 번개 발동",
+    "3회 연쇄 · 소환수 지속시간 30초",
+    "소환수 스킬은 보조할 수 없음"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/art/2dart/skillicons/support/4k/livinglightningsupport.webp",
+   "url": "https://poe2db.tw/kr/Living_Lightning"
+  },
+  {
+   "name": "불난 집 부채질",
+   "nameEn": "Fan The Flames",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "공격",
+    "효과 범위",
+    "발동",
+    "화염"
+   ],
+   "summary": "명중하는 바람 스킬을 보조합니다. 보조된 스킬로 점화된 적을 맞히면 그 뒤로 원뿔 모양 화염 폭발이 터집니다.",
+   "meta": "보조 · 유형: 불난 집 부채질",
+   "stats": [
+    "점화된 적 명중 시 불난 집 부채질 발동",
+    "화염 피해 (7—196)~(11—294)",
+    "폭발 반경 3.5미터"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/art/2dart/skillicons/support/4k/fantheflames.webp",
+   "url": "https://poe2db.tw/kr/Fan_The_Flames"
+  },
+  {
+   "name": "증폭",
+   "nameEn": "Amplification",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "번개"
+   ],
+   "summary": "명중하는 스킬을 보조해 감전을 더 세게 겁니다.",
+   "meta": "보조 · 소모 배율 120%",
+   "stats": [
+    "보조 스킬이 거는 감전 위력 30% 증가"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Amplification"
+  },
+  {
+   "name": "기습",
+   "nameEn": "Surprise Attack",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "명중하는 스킬을 보조해, 생명력이 가득한 적을 명중하면 실명시킵니다.",
+   "meta": "보조 · 소모 배율 110%",
+   "stats": [
+    "보조 스킬이 생명력 가득한 적을 명중 시 실명"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Surprise_Attack"
+  },
+  {
+   "name": "약점 간파",
+   "nameEn": "Find Weakness",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "명중하는 스킬을 보조해, 생명력이 가득한 적에게 치명타 약화를 겁니다.",
+   "meta": "보조 · 소모·점유 배율 120%",
+   "stats": [
+    "생명력 가득한 적 명중 시 치명타 약화 10 부여"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Find_Weakness"
+  },
+  {
+   "name": "선대의 고조",
+   "nameEn": "Ancestral Crescendo",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "공격",
+    "근접",
+    "타격"
+   ],
+   "summary": "연속 공격 끝에 마무리 타격을 내는 타격 스킬을 보조해, 그 마무리 타격을 선대의 힘으로 강화합니다.",
+   "meta": "보조 · 소모 배율 120%",
+   "stats": [
+    "보조 스킬의 마무리 타격이 선대의 강화를 받음"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Ancestral_Crescendo"
+  },
+  {
+   "name": "흡혈",
+   "nameEn": "Vampirism",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "공격",
+    "근접",
+    "타격"
+   ],
+   "summary": "직접 쓰는 타격 스킬을 보조해 몇 초마다 강력한 흡혈 강화를 줍니다.",
+   "meta": "보조",
+   "stats": [
+    "6초마다 보조 스킬이 흡혈 강화를 받음",
+    "소환수 스킬은 보조할 수 없음"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Vampirism"
+  },
+  {
+   "name": "열린 상처",
+   "nameEn": "Open Wound",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "물리"
+   ],
+   "summary": "명중하는 공격을 보조해, 보조 스킬로 출혈 중인 적이 모든 원천에서 물리 피해를 더 받게 합니다.",
+   "meta": "보조 · 소모 배율 120%",
+   "stats": [
+    "보조 스킬로 출혈 중인 적이 받는 물리 피해 15% 증가"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Open_Wound"
+  },
+  {
+   "name": "열린 상처 II",
+   "nameEn": "Open Wound II",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "물리"
+   ],
+   "summary": "명중하는 공격을 보조해 출혈 지속시간을 늘리고, 그 출혈이 이어지는 동안 적이 물리 피해를 더 받게 합니다.",
+   "meta": "보조 · 소모 배율 120%",
+   "stats": [
+    "보조 공격의 출혈 지속시간 15% 증가",
+    "출혈 중인 적이 받는 물리 피해 15% 증가"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Open_Wound_II"
+  },
+  {
+   "name": "바람 칼날",
+   "nameEn": "Wind Blades",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "공격",
+    "근접",
+    "물리"
+   ],
+   "summary": "날이 있는 무기로 하는 근접 공격을 보조해, 명중 시 바람 칼날을 남깁니다.",
+   "meta": "보조 · 소모 배율 120%",
+   "stats": [
+    "보조 스킬 명중 시 바람 칼날 1개 부여"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Wind_Blades"
+  },
+  {
+   "name": "풍부한 잔류물 I",
+   "nameEn": "Abundant Remnants I",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "잔류물"
+   ],
+   "summary": "잔류물을 만드는 스킬을 보조해 잔류물을 더 만듭니다.",
+   "meta": "보조",
+   "stats": [
+    "보조 스킬이 25% 확률로 잔류물을 하나 더 생성"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Abundant_Remnants_I"
+  },
+  {
+   "name": "지옥불 강화",
+   "nameEn": "Infernal Empowerment",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "공격",
+    "효과 범위",
+    "발동",
+    "화염"
+   ],
+   "summary": "다른 스킬을 강화하는 스킬을 보조합니다. 보조된 스킬로 강화된 근접 공격이 적을 처치하면 그 시신이 폭발합니다.",
+   "meta": "보조",
+   "stats": [
+    "강화된 근접 공격이 처치 시 연소 발동",
+    "폭발 반경 1.6미터"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/InfernalEmpowerment.png?key=uUAmR_3Hw9Veocx7hb65jA&scale=1",
+   "url": "https://poe2db.tw/kr/Infernal_Empowerment"
+  },
+  {
+   "name": "한기의 끝에서",
+   "nameEn": "From the Icy Brink",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "소환수",
+    "유지형"
+   ],
+   "summary": "되살아나는 소환수를 부르는 스킬을 보조합니다. 최근 되살아난 소환수가 죽음의 냉기로 강해집니다.",
+   "meta": "보조",
+   "stats": [
+    "최근 되살아난 소환수의 동결 누적 200% 증폭",
+    "그 소환수의 물리 피해를 100% 냉기로 전환"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/FromtheIcyBrink.png?key=5onCh0ORg834xa4MZvebSQ&scale=1",
+   "url": "https://poe2db.tw/kr/From_the_Icy_Brink"
+  },
+  {
+   "name": "집중 과충전",
+   "nameEn": "Overchannel",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "발동",
+    "집중 유지"
+   ],
+   "summary": "집중 유지 스킬을 보조합니다. 충분히 오래 집중하면 피해가 커지고, 곧바로 다른 스킬을 쓰면 그 강화가 옮겨 붙습니다.",
+   "meta": "보조",
+   "stats": [
+    "1.5초 집중하면 과충전 획득",
+    "과충전은 스킬 피해 15% 증폭"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Overchannel"
+  },
+  {
+   "name": "꿰뚫는 칼날 II",
+   "nameEn": "Impaling Blade II",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "직접 쓰는 타격 스킬을 보조해, 앞의 적을 명중하면 거대한 검이 주기적으로 솟아 꿰뚫습니다.",
+   "meta": "보조 · 재사용 대기시간: 5초",
+   "stats": [
+    "명중 시 꿰뚫기 · 칼날 길이 4미터"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Impaling_Blade_II"
+  },
+  {
+   "name": "폭발하는 그림자",
+   "nameEn": "Volatile Shades",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "그림자를 만드는 스킬을 보조해, 그림자가 죽을 때 폭발을 터뜨립니다.",
+   "meta": "보조",
+   "stats": [
+    "폭발 반경 1.6미터",
+    "그림자 피해 증가가 폭발 피해에도 적용"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Volatile_Shades"
+  },
+  {
+   "name": "영광의 학살",
+   "nameEn": "Glorious Carnage",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "영광을 요구하는 스킬을 보조해, 적을 처치하면 영광을 쌓게 합니다.",
+   "meta": "보조",
+   "stats": [
+    "보조 스킬이 적을 처치할 때 영광 1 생성"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Glorious_Carnage"
+  },
+  {
+   "name": "악성 성장",
+   "nameEn": "Malignant Growth",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "주문",
+    "공격",
+    "효과 범위",
+    "발동",
+    "식물"
+   ],
+   "summary": "식물 스킬을 보조해, 과성장한 식물이 잠시 뒤 폭발하는 꽃을 터뜨리게 합니다.",
+   "meta": "보조 · 유형: 재빠른 성장",
+   "stats": [
+    "물리 피해 194~292",
+    "폭발 반경 2.5미터 · 3초 뒤 폭발"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Malignant_Growth"
+  },
+  {
+   "name": "원소 관통",
+   "nameEn": "Elemental Penetration",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "번개",
+    "냉기",
+    "화염"
+   ],
+   "summary": "명중하는 스킬을 보조해, 그 명중이 적의 원소 저항을 관통하게 합니다.",
+   "meta": "보조 · 소모 배율 120%",
+   "stats": [
+    "보조 스킬이 적 원소 저항 30% 관통"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Elemental_Penetration"
+  },
+  {
+   "name": "침식하는 모래",
+   "nameEn": "Eroding Sands",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "물리"
+   ],
+   "summary": "모래 원반을 만드는 스킬을 보조해, 원반이 명중 시 방어도를 부숩니다.",
+   "meta": "보조",
+   "stats": [
+    "보조 스킬이 만든 모래 원반이 방어도 88 파괴"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Eroding_Sands"
+  },
+  {
+   "name": "모래 폭풍",
+   "nameEn": "Sandstorm",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "번개"
+   ],
+   "summary": "모래 원반을 만드는 스킬을 보조해, 원반이 물리 피해 대신 번개 피해를 더 주게 합니다.",
+   "meta": "보조 · 유형: 모래 폭풍",
+   "stats": [
+    "모래 원반이 피해의 40%를 추가 번개 피해로 획득"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Sandstorm"
+  },
+  {
+   "name": "활력의 칼날",
+   "nameEn": "Galvanising Blades",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "박힌 칼날을 만드는 스킬을 보조해, 주변에 박힌 칼날이 많을수록 나와 동료의 피해가 커집니다.",
+   "meta": "보조 · 소모 배율 130%",
+   "stats": [
+    "2미터 안 박힌 칼날 하나당 근접 무기 피해 3% 증폭(최대 5개)"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Galvanising_Blades"
+  },
+  {
+   "name": "후벼파기",
+   "nameEn": "Gouge",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "파편",
+    "공격",
+    "효과 범위",
+    "투사체",
+    "발동",
+    "물리"
+   ],
+   "summary": "직접 쓰는 공격을 보조해, 출혈을 걸 때 적에게서 살점을 뜯어냅니다.",
+   "meta": "보조",
+   "stats": [
+    "보조 스킬이 출혈을 걸면 살점 파편 발동"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Gouge"
+  },
+  {
+   "name": "산산조각 막기",
+   "nameEn": "Shattering Parry",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0",
+    "물리"
+   ],
+   "summary": "막기 디버프를 거는 스킬을 보조해, 그 디버프를 걸 때 방어도를 부숩니다.",
+   "meta": "보조",
+   "stats": [
+    "보조 스킬로 막기 디버프를 걸면 방어도 50 파괴"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Shattering_Parry"
+  },
+  {
+   "name": "찢는 칼날",
+   "nameEn": "Rending Blade",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "직접 쓰는 타격 스킬을 보조해, 앞의 적을 명중하면 거대한 검이 주기적으로 솟아오릅니다.",
+   "meta": "보조 · 재사용 대기시간: 5초 · 공격 피해: 143%",
+   "stats": [
+    "칼날 길이 4.5미터"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Rending_Blade"
+  },
+  {
+   "name": "은닉",
+   "nameEn": "Conceal",
+   "cat": "support_gem",
+   "catLabel": "보조 젬",
+   "tags": [
+    "1.0"
+   ],
+   "summary": "은신하게 해 주는 스킬을 보조해, 은신에 들 때 어둠을 줍니다.",
+   "meta": "보조 · 소모 배율 110%",
+   "stats": [
+    "보조 스킬로 은신에 들면 어둠 10 획득"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Conceal"
+  },
+  {
+   "name": "아비수스",
+   "nameEn": "Abyssus",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "투구"
+   ],
+   "summary": "투구 · 거인 대투구",
+   "meta": "거인 대투구",
+   "stats": [
+    "방어도 250% 증가",
+    "치명타 명중 확률 50% 증가",
+    "모든 능력치 +15",
+    "격노 하나당 근접 공격에 물리 피해 2~3 추가·받는 피해 1% 증가"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Abyssus.png?key=LJxWdwgizvwpJix9XFPjug&scale=1",
+   "url": "https://poe2db.tw/kr/Abyssus"
+  },
+  {
+   "name": "아그나르",
+   "nameEn": "Agnar",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "양손 검"
+   ],
+   "summary": "양손 검 · 흡혈 장검",
+   "meta": "흡혈 장검",
+   "stats": [
+    "이 무기 명중에 플레이어 레벨당 냉기 피해 3~5 추가",
+    "치명타 명중 확률 +5.01% · 치명타 피해 보너스 +10%",
+    "얼어붙은 적의 냉기 저항 50% 관통",
+    "아그나르의 송곳니 19레벨 부여"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Agnar.png?key=rmaVQnoFeI3JNmkfHyVZAQ&scale=1",
+   "url": "https://poe2db.tw/kr/Agnar"
+  },
+  {
+   "name": "아코의 응답",
+   "nameEn": "Ako's Answer",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "육척봉"
+   ],
+   "summary": "육척봉 · 방벽 육척봉",
+   "meta": "방벽 육척봉",
+   "stats": [
+    "물리 피해 149% 증가",
+    "모든 근접 스킬 레벨 +1",
+    "기절 누적 50% 증가",
+    "종을 만드는 스킬의 종 제한 +2 · 종은 원소 상태이상 면역"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/AkosAnswer.png?key=rFy52vz6nq3x5mYdwTwI3Q&scale=1",
+   "url": "https://poe2db.tw/kr/Akos_Answer"
+  },
+  {
+   "name": "재를 부르는 자",
+   "nameEn": "Ashcaller",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "마법봉"
+   ],
+   "summary": "마법봉 · 이글거리는 마법봉",
+   "meta": "이글거리는 마법봉",
+   "stats": [
+    "피해의 50%를 추가 화염 피해로 획득",
+    "화염 피해 118% 증가",
+    "불타는 조형물 12레벨·응가마후의 정령 12레벨 부여"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp",
+   "url": "https://poe2db.tw/kr/Ashcaller"
+  },
+  {
+   "name": "자애",
+   "nameEn": "Benevolence",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "한손 검"
+   ],
+   "summary": "한손 검 · 지휘관 검",
+   "meta": "지휘관 검",
+   "stats": [
+    "카오스 피해 144~295 추가",
+    "치명타 명중 확률 +10.74%",
+    "이 무기로 거는 점화 위력 212% 증가",
+    "카오스 화신"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Benevolence.png?key=lKCdPAvh5-zO6DwDGMRKzw&scale=1",
+   "url": "https://poe2db.tw/kr/Benevolence"
+  },
+  {
+   "name": "엘리시움",
+   "nameEn": "Elysium",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "한손 검"
+   ],
+   "summary": "한손 검 · 낫 검",
+   "meta": "낫 검",
+   "stats": [
+    "물리 피해 29~41 추가 · 정확도 +239",
+    "공격 속도 14% · 효과 범위 23% 증가",
+    "준비 자세 스킬 사용 후 모래가 깃듦",
+    "모래 공성 20레벨 부여"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Elysium.png?key=j7NlC18R9guNOc1HIr_pYw&scale=1",
+   "url": "https://poe2db.tw/kr/Elysium"
+  },
+  {
+   "name": "우는 검은손",
+   "nameEn": "Hand of Weeping Black",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "셉터"
+   ],
+   "summary": "셉터 · 덜그럭거리는 셉터",
+   "meta": "덜그럭거리는 셉터",
+   "stats": [
+    "정신력 없음",
+    "접근한 동료의 공격에 물리 피해 10~14 추가",
+    "좀비 소환은 시신·권능 충전을 쓰지 않음",
+    "되살린 좀비는 항상 강화되고 지속시간이 무한"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/HandofWeepingBlack.png?key=oxSj4w23AEJ1NRVKEnbr_A&scale=1",
+   "url": "https://poe2db.tw/kr/Hand_of_Weeping_Black"
+  },
+  {
+   "name": "손잡이 없는 검",
+   "nameEn": "Hiltless",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "양손 검"
+   ],
+   "summary": "양손 검 · 굽은 칼날",
+   "meta": "굽은 칼날",
+   "stats": [
+    "물리 피해 99% · 공격 속도 12% 증가",
+    "피에 젖어 있음",
+    "혈손실 10당 피해 4~8 추가",
+    "공격할 때마다 최대 생명력의 8%를 물리 피해로 받음"
+   ],
+   "icon": "",
+   "url": "https://poe2db.tw/kr/Hiltless"
+  },
+  {
+   "name": "카옴의 뿌리",
+   "nameEn": "Kaom's Roots",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "장화"
+   ],
+   "summary": "장화 · 기념 정강이받이",
+   "meta": "기념 정강이받이",
+   "stats": [
+    "최대 생명력 +302",
+    "밀려나지 않고 가벼운 기절에 걸리지 않음",
+    "둔화가 이동 속도에 영향을 주지 않음",
+    "산맥의 각성 19레벨 부여"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/KaomsRoots.png?key=gPb8rdF0t0SZLtfMzx5lvw&scale=1",
+   "url": "https://poe2db.tw/kr/Kaoms_Roots"
+  },
+  {
+   "name": "녹아내린 교리",
+   "nameEn": "Molten Tenet",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "허리띠"
+   ],
+   "summary": "허리띠 · 판금 허리띠",
+   "meta": "판금 허리띠",
+   "stats": [
+    "물리 피해의 10%를 추가 화염 피해로 획득",
+    "힘 +14 · 화염 저항 +42%",
+    "방어도의 45%가 화염 피해에도 적용",
+    "막은 화염 피해의 10%를 생명력으로 회수"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/1.0.0/Molten_Tenet.webp",
+   "url": "https://poe2db.tw/kr/Molten_Tenet"
+  },
+  {
+   "name": "오로의 희생",
+   "nameEn": "Oro's Sacrifice",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "양손 검"
+   ],
+   "summary": "양손 검 · 황혼 장검",
+   "meta": "황혼 장검",
+   "stats": [
+    "물리 피해 없음 · 화염 피해 248~384 추가",
+    "공격 속도 21% 증가",
+    "생명력이 가득한 적을 항상 점화",
+    "지옥 걸음 13레벨 부여"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/OrosSacrifice.png?key=X-r5jHXRnbKaV7zRkmFlMQ&scale=1",
+   "url": "https://poe2db.tw/kr/Oros_Sacrifice"
+  },
+  {
+   "name": "역조",
+   "nameEn": "Riptide",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "창"
+   ],
+   "summary": "창 · 바다유리 창",
+   "meta": "바다유리 창",
+   "stats": [
+    "냉기 피해 121~237 추가",
+    "얼어붙은 적에게 피해의 25%를 추가 냉기 피해로 획득",
+    "치명타 명중 확률 +5.88% · 민첩 +26",
+    "막힌 적에게 동결 누적 246% 증가"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Riptide.png?key=lZDVopeu9bEuX4RaSWFfBQ&scale=1",
+   "url": "https://poe2db.tw/kr/Riptide"
+  },
+  {
+   "name": "공성 파괴자",
+   "nameEn": "Siegebreaker",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "허리띠"
+   ],
+   "summary": "허리띠 · 화려한 허리띠",
+   "meta": "화려한 허리띠",
+   "stats": [
+    "최대 생명력 +84 · 힘 +28",
+    "소환수 최대 생명력 25% 증가",
+    "소환수가 1초마다 최대 생명력의 1.2% 재생",
+    "벙커버스터 14레벨 부여"
+   ],
+   "icon": "https://cdn.poe2db.tw/image/art/2ditems/belts/uniques/siegebreaker.webp",
+   "url": "https://poe2db.tw/kr/Siegebreaker"
+  },
+  {
+   "name": "레비아탄",
+   "nameEn": "The Leviathan",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "갑옷"
+   ],
+   "summary": "갑옷 · 족장 흉갑",
+   "meta": "족장 흉갑",
+   "stats": [
+    "방어도 230% 증가 · 정신력 +30",
+    "화염·냉기 저항 +43%",
+    "4초마다 레비아탄 비늘 1개 획득",
+    "번개 저항 없음"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheLeviathan.png?key=IooE_3tPT8xroL-czFf03Q&scale=1",
+   "url": "https://poe2db.tw/kr/The_Leviathan"
+  },
+  {
+   "name": "방랑자",
+   "nameEn": "The Wanderer",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "갑옷"
+   ],
+   "summary": "갑옷 · 가죽 조끼",
+   "meta": "가죽 조끼",
+   "stats": [
+    "상태이상 한계 +125",
+    "경험치 획득 20% 증가, 플레이어 5레벨당 1% 감소",
+    "방어구의 이동 패널티 무시",
+    "아이템 희귀도를 올릴 수 없음"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheWanderer.png?key=XwCEr3CCQSAtFJ8utVJBYg&scale=1",
+   "url": "https://poe2db.tw/kr/The_Wanderer"
+  },
+  {
+   "name": "어둠 속의 감시자",
+   "nameEn": "The Watcher in the Dark",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "지팡이"
+   ],
+   "summary": "지팡이 · 썩은 나무 노",
+   "meta": "썩은 나무 노",
+   "stats": [
+    "정신력 +133 · 모든 소환수 스킬 레벨 +1",
+    "시전 속도 18% 감소",
+    "소환수 피해 112% 증가",
+    "소환수가 죽을 때 최대 생명력의 11%를 2미터 안에 물리 피해로 폭발"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheWatcherintheDark.png?key=WeFKsc1hTPqPH4HxPqkKkA&scale=1",
+   "url": "https://poe2db.tw/kr/The_Watcher_in_the_Dark"
+  },
+  {
+   "name": "바람을 찢는 자",
+   "nameEn": "Windripper",
+   "cat": "unique",
+   "catLabel": "유니크 아이템",
+   "tags": [
+    "1.0",
+    "활"
+   ],
+   "summary": "활 · 대궁",
+   "meta": "대궁",
+   "stats": [
+    "물리 피해 100% 증가",
+    "피해의 30%를 추가 번개·냉기 피해로 획득",
+    "감전된 적의 번개 저항·냉각된 적의 냉기 저항 무한 관통",
+    "완벽한 돌풍 19레벨 부여"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Windripper.png?key=sZB2aiVLNjD4X_guM7o3rA&scale=1",
+   "url": "https://poe2db.tw/kr/Windripper"
+  },
+  {
+   "name": "진홍 가죽",
+   "nameEn": "Scarlet Hide",
+   "cat": "currency",
+   "catLabel": "화폐",
+   "tags": [
+    "1.0",
+    "제작"
+   ],
+   "summary": "희귀 방어구·허리띠의 원하는 옵션 하나를 각인으로 바꿈",
+   "meta": "아이템 레벨 최대 64",
+   "stats": [
+    "아이템 레벨 최대 64",
+    "희귀 방어구·허리띠의 원하는 옵션 하나를 각인으로 바꿈"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/ScarletHide.png?key=cfvoV6n4KgC7zSJhCkfjzQ&scale=1",
+   "url": "https://poe2db.tw/kr/Scarlet_Hide"
+  },
+  {
+   "name": "진홍 철",
+   "nameEn": "Crimson Iron",
+   "cat": "currency",
+   "catLabel": "화폐",
+   "tags": [
+    "1.0",
+    "제작"
+   ],
+   "summary": "희귀 무기·화살통의 원하는 옵션 하나를 각인으로 바꿈",
+   "meta": "아이템 레벨 최대 64",
+   "stats": [
+    "아이템 레벨 최대 64",
+    "희귀 무기·화살통의 원하는 옵션 하나를 각인으로 바꿈"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/CrimsonIron.png?key=XN9j0pw1ATE-sYxPLA9izg&scale=1",
+   "url": "https://poe2db.tw/kr/Crimson_Iron"
+  },
+  {
+   "name": "주홍 금",
+   "nameEn": "Vermilion Gold",
+   "cat": "currency",
+   "catLabel": "화폐",
+   "tags": [
+    "1.0",
+    "제작"
+   ],
+   "summary": "희귀 목걸이·반지의 원하는 옵션 하나를 각인으로 바꿈",
+   "meta": "아이템 레벨 최대 64",
+   "stats": [
+    "아이템 레벨 최대 64",
+    "희귀 목걸이·반지의 원하는 옵션 하나를 각인으로 바꿈"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/VermilionGold.png?key=wV9wgekK0nbfTSd2MY8yyQ&scale=1",
+   "url": "https://poe2db.tw/kr/Vermilion_Gold"
+  },
+  {
+   "name": "코마키의 혈병",
+   "nameEn": "Bloodvial of Komaki",
+   "cat": "currency",
+   "catLabel": "화폐",
+   "tags": [
+    "1.0",
+    "제작"
+   ],
+   "summary": "희귀 무기·화살통의 원하는 접미 옵션 하나를 혈인으로 바꿈",
+   "meta": "옵션 레벨 최소 65",
+   "stats": [
+    "옵션 레벨 최소 65",
+    "희귀 무기·화살통의 원하는 접미 옵션 하나를 혈인으로 바꿈"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofKomaki.png?key=KVehPC653iBkuczXCh624g&scale=1",
+   "url": "https://poe2db.tw/kr/Bloodvial_of_Komaki"
+  },
+  {
+   "name": "엘드라의 혈병",
+   "nameEn": "Bloodvial of Eldra",
+   "cat": "currency",
+   "catLabel": "화폐",
+   "tags": [
+    "1.0",
+    "제작"
+   ],
+   "summary": "희귀 방어구·허리띠의 원하는 접미 옵션 하나를 혈인으로 바꿈",
+   "meta": "옵션 레벨 최소 65",
+   "stats": [
+    "옵션 레벨 최소 65",
+    "희귀 방어구·허리띠의 원하는 접미 옵션 하나를 혈인으로 바꿈"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofEldra.png?key=lQk5LLiQVc7vFDJYyy7Beg&scale=1",
+   "url": "https://poe2db.tw/kr/Bloodvial_of_Eldra"
+  },
+  {
+   "name": "리스바의 혈병",
+   "nameEn": "Bloodvial of Rithva",
+   "cat": "currency",
+   "catLabel": "화폐",
+   "tags": [
+    "1.0",
+    "제작"
+   ],
+   "summary": "희귀 목걸이·반지의 원하는 접미 옵션 하나를 혈인으로 바꿈",
+   "meta": "옵션 레벨 최소 65",
+   "stats": [
+    "옵션 레벨 최소 65",
+    "희귀 목걸이·반지의 원하는 접미 옵션 하나를 혈인으로 바꿈"
+   ],
+   "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/BloodvialofRithva.png?key=-rMKHGBYC0QOqxZw1IWC2A&scale=1",
+   "url": "https://poe2db.tw/kr/Bloodvial_of_Rithva"
+  }
+ ]
+}
