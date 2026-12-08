@@ -183,6 +183,44 @@ enum class SkillMotion(val label: String) {
 
     /** 바람 칼날: 바람을 칼날 삼아 앞으로 초승달을 날린다 */
     WIND_BLADE("바람 칼날"),
+
+    // ---------------------------------------------------------------- 속성·형태 세분화 (0.6 · 1.0)
+
+    /** 자신에게 거는 버프 — 몸에서 룬 고리가 맴돌고 무기에 빛이 돈다 */
+    SELF_BUFF("버프"),
+
+    /** 징표 — 대상 하나의 머리 위에 표식을 찍고 화살이 내려온다 */
+    MARK("징표"),
+
+    /** 대상 지점에서 터지는 폭발 — 속성에 따라 색과 파편이 다르다 */
+    ELEMENT_BURST("폭발"),
+
+    /** 제자리에서 사방으로 퍼지는 폭발 파동 */
+    ELEMENT_NOVA("폭발 파동"),
+
+    /** 하늘에서 내리꽂히는 번개 */
+    LIGHTNING_STRIKE("낙뢰"),
+
+    /** 손에서 곧게 날아가는 번개 투사체 */
+    LIGHTNING_BOLT("번개 투사체"),
+
+    /** 뼈·물리 투사체 */
+    PHYSICAL_BOLT("물리 투사체"),
+
+    /** 카오스 투사체 */
+    CHAOS_BOLT("카오스 투사체"),
+
+    /** 전염 — 대상에게 붙어 퍼지는 카오스 지속 피해 */
+    CHAOS_SPREAD("전염"),
+
+    /** 천천히 떠다니며 맥동하는 보주 */
+    SPELL_ORB("보주"),
+
+    /** 바닥에 새기는 부적 — 범위 안의 적을 계속 괴롭힌다 */
+    GROUND_RUNE("부적"),
+
+    /** 독·가스 구름 — 바닥에 남아 계속 중독시킨다 */
+    POISON_CLOUD("독구름"),
     ;
 
     val isMelee: Boolean
@@ -616,7 +654,13 @@ object SkillMotions {
         val text = names.joinToString(" ").lowercase()
         if (text.isBlank()) return SkillMotion.DEFAULT
         // 도이드리의 파멸(암울한 결과)은 두꺼비가 싸우는 스킬이다 — 플레이어는 평타·상으로 돕는다.
+        // (소켓 그룹 이름에 다른 스킬이 섞여 있어도 이 판정이 먼저다)
         if (has(text, "doedre", "암울한 결과", "dark consequences")) return SkillMotion.DEFAULT
+        // 카탈로그 표에 있는 스킬은 표가 고른 동작을 그대로 쓴다 (설명까지 확인한 값이다).
+        for (name in names) {
+            if (name.isBlank()) continue
+            SkillProfiles.tableLookup(name)?.let { return it.motion }
+        }
         // 이름 하나가 표에 그대로 있으면 그것을 쓴다 (가장 정확하다).
         for (name in names) {
             NAMED[name.lowercase().trim()]?.let { return it }
@@ -689,6 +733,7 @@ object SkillMotions {
         SkillMotion.WHIRLING_SLASH, SkillMotion.KILLING_PALM, SkillMotion.OIL_GRENADE,
         SkillMotion.FROST_BOMB, SkillMotion.TRAP, SkillMotion.BANNER, SkillMotion.SUMMON,
         SkillMotion.AURA_PULSE, SkillMotion.COVENANT, SkillMotion.DARKNESS, SkillMotion.COMMAND,
+        SkillMotion.SELF_BUFF, SkillMotion.MARK, SkillMotion.GROUND_RUNE, SkillMotion.POISON_CLOUD,
         -> ComboRole.BUILD
         SkillMotion.TWISTER, SkillMotion.TEMPEST_BELL, SkillMotion.OIL_BARRAGE, SkillMotion.BARRAGE,
         SkillMotion.SLAM, SkillMotion.LEAP_SLAM, SkillMotion.BLADE_VORTEX, SkillMotion.HOLY_BURST,

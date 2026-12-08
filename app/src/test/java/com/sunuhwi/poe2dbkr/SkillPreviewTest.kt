@@ -35,7 +35,9 @@ class SkillPreviewTest {
         assertEquals(SkillMotion.TORNADO_SHOT, SkillPreview.motionOf(item("회오리 사격", "Tornado Shot")))
         assertEquals(SkillMotion.BARRAGE, SkillPreview.motionOf(item("연발 사격", "Barrage")))
         assertEquals(SkillMotion.SUMMON, SkillPreview.motionOf(item("해골 저격수", "Skeletal Sniper")))
-        assertEquals(SkillMotion.HEX_BURST, SkillPreview.motionOf(item("전염", "Contagion")))
+        // 전염은 사술 폭발이 아니라 대상에게 붙어 퍼지는 카오스 지속 피해다.
+        assertEquals(SkillMotion.CHAOS_SPREAD, SkillPreview.motionOf(item("전염", "Contagion")))
+        assertEquals(SkillMotion.CURSE, SkillPreview.motionOf(item("쇠약화", "Enfeeble")))
     }
 
     @Test

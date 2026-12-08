@@ -14,6 +14,51 @@ import kotlin.math.min
  * 소환수들이 나눠 갖고, 플레이어가 직접 때리는 빌드면 소환수가 덧붙이는 몫만 더한다.
  * (실제 게임의 소환수 피해 계산을 그대로 옮긴 것이 아니라 눈으로 확인할 수 있는 근사치다.)
  */
+/**
+ * 소환수가 적을 공격하는 방식.
+ *
+ * 같은 해골이라도 젬 설명이 다르면 하는 일이 다르다 — 저격수는 활을 쏘고, 방화범은 폭탄을
+ * 던지고, 서리 마법사는 얼음 탄환을 날리고, 성직자는 때리지 않고 아군을 고친다.
+ * 전투 시뮬레이터와 캔버스는 이 값으로 무기·투사체·이펙트를 그린다.
+ */
+enum class MinionAttack(val label: String) {
+    /** 검을 휘두르는 근접 (해골 전사·망령 무기) */
+    SWORD("검격"),
+
+    /** 도끼·낫을 크게 휘두르는 근접 (해골 강탈자) */
+    AXE("도끼격"),
+
+    /** 두 손 둔기로 내리치는 강타 (해골 돌격병·골렘·곰 혼백) */
+    MAUL("강타"),
+
+    /** 발톱·이빨로 할퀴고 무는 근접 (좀비·늑대·하이에나·큰까마귀) */
+    CLAW("발톱"),
+
+    /** 활을 당겨 화살을 쏜다 (해골 저격수·포병대) */
+    BOW("활"),
+
+    /** 포물선으로 폭탄을 던져 화염 폭발을 일으킨다 (해골 방화범·딱정벌레) */
+    BOMB("폭탄"),
+
+    /** 화염 탄환 (해골 방화범 계열 주문·악마 신관) */
+    FIRE_BOLT("화염 탄환"),
+
+    /** 얼음 탄환 (해골 서리 마법사·수호결속 시전자) */
+    COLD_BOLT("냉기 탄환"),
+
+    /** 번개 탄환 (해골 폭풍 마법사) */
+    LIGHTNING_BOLT("번개 탄환"),
+
+    /** 카오스 탄환 (망령) */
+    CHAOS_BOLT("카오스 탄환"),
+
+    /** 때리지 않고 아군을 치유·부활시킨다 (해골 성직자) */
+    HEAL("치유"),
+
+    /** 두꺼비처럼 도약해 터진다 */
+    NONE("없음"),
+}
+
 enum class MinionRole(val label: String) {
     MELEE("근접"),
     RANGED("원거리"),
@@ -44,6 +89,8 @@ data class MinionType(
     val speed: Float,
     /** 그리는 크기 */
     val scale: Float,
+    /** 적을 공격하는 방식 — 무기·투사체 연출이 여기서 갈린다 */
+    val attack: MinionAttack = MinionAttack.SWORD,
     /** 원거리에서 때리는 소환수인지 */
     val ranged: Boolean = false,
     /** 부활하는 언데드인지 (소환수 사망 시 시전의 에너지원) */
@@ -141,6 +188,7 @@ object Minions {
         MinionType(
             key = "skeletal warrior", nameKo = "해골 전사", nameEn = "Skeletal Warrior",
             role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.SWORD,
             count = 2, maxCount = 6, dpsShare = 0.11, lifeShare = 0.38, spirit = 20.0,
             speed = 32f, scale = 0.62f, undead = true,
             note = "처음 두 마리는 정신력 점유 없음",
@@ -148,6 +196,7 @@ object Minions {
         MinionType(
             key = "skeletal sniper", nameKo = "해골 저격수", nameEn = "Skeletal Sniper",
             role = MinionRole.RANGED, element = DamageElement.CHAOS,
+            attack = MinionAttack.BOW,
             count = 1, maxCount = 4, dpsShare = 0.20, lifeShare = 0.30, spirit = 30.0,
             speed = 26f, scale = 0.60f, ranged = true, undead = true,
             note = "가스 화살·중독",
@@ -155,6 +204,7 @@ object Minions {
         MinionType(
             key = "skeletal arsonist", nameKo = "해골 방화범", nameEn = "Skeletal Arsonist",
             role = MinionRole.CASTER, element = DamageElement.FIRE,
+            attack = MinionAttack.BOMB,
             count = 1, maxCount = 4, dpsShare = 0.22, lifeShare = 0.30, spirit = 39.0,
             speed = 26f, scale = 0.62f, ranged = true, undead = true,
             note = "폭탄 투척·소환수 폭발",
@@ -162,6 +212,7 @@ object Minions {
         MinionType(
             key = "skeletal frost mage", nameKo = "해골 서리 마법사", nameEn = "Skeletal Frost Mage",
             role = MinionRole.CASTER, element = DamageElement.COLD,
+            attack = MinionAttack.COLD_BOLT,
             count = 1, maxCount = 4, dpsShare = 0.18, lifeShare = 0.28, spirit = 39.0,
             speed = 24f, scale = 0.60f, ranged = true, undead = true,
             note = "얼음 보호막",
@@ -169,6 +220,7 @@ object Minions {
         MinionType(
             key = "skeletal storm mage", nameKo = "해골 폭풍 마법사", nameEn = "Skeletal Storm Mage",
             role = MinionRole.CASTER, element = DamageElement.LIGHTNING,
+            attack = MinionAttack.LIGHTNING_BOLT,
             count = 1, maxCount = 4, dpsShare = 0.19, lifeShare = 0.28, spirit = 39.0,
             speed = 24f, scale = 0.60f, ranged = true, undead = true,
             note = "감전 지대",
@@ -176,6 +228,7 @@ object Minions {
         MinionType(
             key = "skeletal brute", nameKo = "해골 돌격병", nameEn = "Skeletal Brute",
             role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.MAUL,
             count = 1, maxCount = 3, dpsShare = 0.27, lifeShare = 0.55, spirit = 48.0,
             speed = 28f, scale = 0.82f, undead = true,
             note = "함성·기절",
@@ -183,6 +236,7 @@ object Minions {
         MinionType(
             key = "skeletal reaver", nameKo = "해골 강탈자", nameEn = "Skeletal Reaver",
             role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.AXE,
             count = 1, maxCount = 4, dpsShare = 0.23, lifeShare = 0.36, spirit = 30.0,
             speed = 40f, scale = 0.66f, undead = true,
             note = "격노할수록 빨라짐",
@@ -190,6 +244,7 @@ object Minions {
         MinionType(
             key = "skeletal cleric", nameKo = "해골 성직자", nameEn = "Skeletal Cleric",
             role = MinionRole.SUPPORT, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.HEAL,
             count = 1, maxCount = 2, dpsShare = 0.0, lifeShare = 0.26, spirit = 20.0,
             speed = 24f, scale = 0.58f, undead = true,
             note = "다른 소환수 치유·부활",
@@ -197,6 +252,7 @@ object Minions {
         MinionType(
             key = "raise zombie", nameKo = "좀비", nameEn = "Raise Zombie",
             role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 3, maxCount = 10, dpsShare = 0.08, lifeShare = 0.50, spirit = 0.0,
             speed = 24f, scale = 0.70f, undead = true,
             note = "20초 지속",
@@ -204,6 +260,7 @@ object Minions {
         MinionType(
             key = "raging spirits", nameKo = "격노의 유령", nameEn = "Raging Spirits",
             role = MinionRole.MELEE, element = DamageElement.FIRE,
+            attack = MinionAttack.CLAW,
             count = 4, maxCount = 10, dpsShare = 0.06, lifeShare = 0.12, spirit = 30.0,
             speed = 54f, scale = 0.44f, undead = true, untargetable = true,
             note = "적이 지나쳐 감",
@@ -211,12 +268,14 @@ object Minions {
         MinionType(
             key = "bind spectre", nameKo = "망령", nameEn = "Bind Spectre",
             role = MinionRole.CASTER, element = DamageElement.CHAOS,
+            attack = MinionAttack.CHAOS_BOLT,
             count = 1, maxCount = 4, dpsShare = 0.22, lifeShare = 0.40, spirit = 30.0,
             speed = 24f, scale = 0.66f, ranged = true, undead = true,
         ),
         MinionType(
             key = "tame beast", nameKo = "길들인 야수", nameEn = "Tame Beast",
             role = MinionRole.COMPANION, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 1, maxCount = 1, dpsShare = 0.38, lifeShare = 0.75, spirit = 0.0,
             speed = 46f, scale = 0.86f, companion = true,
             note = "고유 야수 1마리",
@@ -224,18 +283,21 @@ object Minions {
         MinionType(
             key = "wolf pack", nameKo = "늑대 무리", nameEn = "Wolf Pack",
             role = MinionRole.COMPANION, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 3, maxCount = 6, dpsShare = 0.05, lifeShare = 0.30, spirit = 60.0,
             speed = 48f, scale = 0.60f, companion = true,
         ),
         MinionType(
             key = "cackling companions", nameKo = "하이에나 반려수", nameEn = "Cackling Companions",
             role = MinionRole.COMPANION, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 6, maxCount = 9, dpsShare = 0.035, lifeShare = 0.24, spirit = 60.0,
             speed = 50f, scale = 0.54f, companion = true,
         ),
         MinionType(
             key = "mist raven", nameKo = "연무의 큰까마귀", nameEn = "Mist Raven",
             role = MinionRole.COMPANION, element = DamageElement.CHAOS,
+            attack = MinionAttack.CLAW,
             count = 1, maxCount = 2, dpsShare = 0.16, lifeShare = 0.30, spirit = 30.0,
             speed = 58f, scale = 0.62f, companion = true, untargetable = true,
             note = "마무리 타격",
@@ -243,6 +305,7 @@ object Minions {
         MinionType(
             key = "summon infernal hound", nameKo = "지옥불 사냥개", nameEn = "Summon Infernal Hound",
             role = MinionRole.COMPANION, element = DamageElement.FIRE,
+            attack = MinionAttack.CLAW,
             count = 1, maxCount = 2, dpsShare = 0.24, lifeShare = 0.60, spirit = 40.0,
             speed = 46f, scale = 0.74f, companion = true,
             note = "주변 점화",
@@ -250,6 +313,7 @@ object Minions {
         MinionType(
             key = "wild protector", nameKo = "야생 보호자", nameEn = "Wild Protector",
             role = MinionRole.COMPANION, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.MAUL,
             count = 1, maxCount = 1, dpsShare = 0.28, lifeShare = 0.80, spirit = 40.0,
             speed = 40f, scale = 0.94f, companion = true,
             note = "곰 혼백",
@@ -257,6 +321,7 @@ object Minions {
         MinionType(
             key = "azmerian wolf", nameKo = "아즈메리 늑대", nameEn = "Azmerian Wolf",
             role = MinionRole.COMPANION, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 1, maxCount = 1, dpsShare = 0.26, lifeShare = 0.65, spirit = 40.0,
             speed = 50f, scale = 0.78f, companion = true,
             note = "출혈·울부짖음",
@@ -264,6 +329,7 @@ object Minions {
         MinionType(
             key = "rhoa mount", nameKo = "로아", nameEn = "Rhoa Mount",
             role = MinionRole.COMPANION, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 1, maxCount = 1, dpsShare = 0.14, lifeShare = 0.55, spirit = 100.0,
             speed = 52f, scale = 0.88f, companion = true,
             note = "부리 공격",
@@ -271,6 +337,7 @@ object Minions {
         MinionType(
             key = "manifest weapon", nameKo = "무기 현현", nameEn = "Manifest Weapon",
             role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.SWORD,
             count = 1, maxCount = 1, dpsShare = 0.34, lifeShare = 0.45, spirit = 40.0,
             speed = 42f, scale = 0.72f,
             note = "무기 복제품",
@@ -278,6 +345,7 @@ object Minions {
         MinionType(
             key = "spirit vessel", nameKo = "혼백 그릇", nameEn = "Spirit Vessel",
             role = MinionRole.COMPANION, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 1, maxCount = 1, dpsShare = 0.26, lifeShare = 0.70, spirit = 40.0,
             speed = 44f, scale = 0.80f, companion = true,
             note = "곰·늑대인간 스킬 사용",
@@ -285,25 +353,157 @@ object Minions {
         MinionType(
             key = "azmerian swarms", nameKo = "아즈메리 무리", nameEn = "Azmerian Swarms",
             role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
             count = 3, maxCount = 6, dpsShare = 0.04, lifeShare = 0.18, spirit = 30.0,
             speed = 50f, scale = 0.44f,
         ),
         MinionType(
             key = "eternal march", nameKo = "영혼 행군", nameEn = "Eternal March",
             role = MinionRole.MELEE, element = DamageElement.CHAOS,
+            attack = MinionAttack.SWORD,
             count = 2, maxCount = 6, dpsShare = 0.09, lifeShare = 0.30, spirit = 30.0,
             speed = 30f, scale = 0.62f, undead = true,
         ),
         MinionType(
             key = "golem", nameKo = "골렘", nameEn = "Summon Golem",
             role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.MAUL,
             count = 1, maxCount = 3, dpsShare = 0.22, lifeShare = 0.85, spirit = 50.0,
             speed = 22f, scale = 0.95f,
             note = "돌 골렘",
         ),
+        // ---------------------------------------------------------------- 0.6 · 1.0 소환수
+        MinionType(
+            key = "bone construct", nameKo = "뼈 구조물", nameEn = "Bone Construct",
+            role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.CLAW,
+            count = 1, maxCount = 3, dpsShare = 0.10, lifeShare = 0.18, spirit = 0.0,
+            speed = 30f, scale = 0.55f, undead = true,
+            note = "발굴 — 시신에서 재조립되는 단명 소환수",
+        ),
+        MinionType(
+            key = "ravenous swarm", nameKo = "굶주린 곤충 무리", nameEn = "Ravenous Swarm",
+            role = MinionRole.MELEE, element = DamageElement.CHAOS,
+            attack = MinionAttack.CLAW,
+            count = 6, maxCount = 10, dpsShare = 0.03, lifeShare = 0.10, spirit = 30.0,
+            speed = 62f, scale = 0.34f, untargetable = true,
+            note = "몸에서 나와 적을 쫓으며 중독",
+        ),
+        MinionType(
+            key = "verisium manifestation", nameKo = "베리시움 현신", nameEn = "Verisium Manifestation",
+            role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.SWORD,
+            count = 1, maxCount = 3, dpsShare = 0.12, lifeShare = 0.15, spirit = 0.0,
+            speed = 48f, scale = 0.58f, untargetable = true,
+            note = "명령을 무시하고 적을 공격하는 단명 소환수",
+        ),
+        MinionType(
+            key = "wardbound caster", nameKo = "수호결속 시전자", nameEn = "Wardbound Caster",
+            role = MinionRole.CASTER, element = DamageElement.COLD,
+            attack = MinionAttack.COLD_BOLT,
+            count = 1, maxCount = 4, dpsShare = 0.14, lifeShare = 0.25, spirit = 0.0,
+            speed = 26f, scale = 0.62f, ranged = true,
+        ),
+        MinionType(
+            key = "ancestral spirit", nameKo = "선대의 혼백", nameEn = "Ancestral Spirit",
+            role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.AXE,
+            count = 1, maxCount = 2, dpsShare = 0.15, lifeShare = 0.30, spirit = 0.0,
+            speed = 40f, scale = 0.68f, undead = true,
+            note = "토템을 세울 때마다 소환된다",
+        ),
+        MinionType(
+            key = "carrion beetle", nameKo = "시신 딱정벌레", nameEn = "Carrion Beetle",
+            role = MinionRole.MELEE, element = DamageElement.CHAOS,
+            attack = MinionAttack.BOMB,
+            count = 3, maxCount = 8, dpsShare = 0.06, lifeShare = 0.12, spirit = 0.0,
+            speed = 60f, scale = 0.34f,
+            note = "명령을 받으면 대상을 덮친 뒤 폭발",
+        ),
+        MinionType(
+            key = "carrion flies", nameKo = "시들어 가는 파리 떼", nameEn = "Carrion Flies",
+            role = MinionRole.MELEE, element = DamageElement.CHAOS,
+            attack = MinionAttack.CLAW,
+            count = 5, maxCount = 8, dpsShare = 0.025, lifeShare = 0.08, spirit = 0.0,
+            speed = 66f, scale = 0.28f, untargetable = true,
+            note = "고르의 성약 — 지속 피해를 더한다",
+        ),
+        MinionType(
+            key = "ruzhan", nameKo = "루잔", nameEn = "Ruzhan",
+            role = MinionRole.MELEE, element = DamageElement.FIRE,
+            attack = MinionAttack.SWORD,
+            count = 1, maxCount = 1, dpsShare = 0.35, lifeShare = 1.00, spirit = 0.0,
+            speed = 44f, scale = 1.00f,
+            note = "무적의 불의 진 — 명령하면 화염 주문",
+        ),
+        MinionType(
+            key = "kelari", nameKo = "켈라리", nameEn = "Kelari",
+            role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.SWORD,
+            count = 1, maxCount = 1, dpsShare = 0.32, lifeShare = 0.95, spirit = 0.0,
+            speed = 52f, scale = 0.92f,
+            note = "무적의 모래의 진 — 빠른 명중 공격",
+        ),
+        MinionType(
+            key = "navira", nameKo = "나비라", nameEn = "Navira",
+            role = MinionRole.SUPPORT, element = DamageElement.COLD,
+            attack = MinionAttack.HEAL,
+            count = 1, maxCount = 1, dpsShare = 0.0, lifeShare = 0.90, spirit = 0.0,
+            speed = 42f, scale = 0.88f, ranged = true,
+            note = "무적의 물의 진 — 회복의 축복과 얼음 지대",
+        ),
+        MinionType(
+            key = "artillery skeleton", nameKo = "포병대 해골", nameEn = "Artillery Skeleton",
+            role = MinionRole.RANGED, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.BOW,
+            count = 1, maxCount = 3, dpsShare = 0.12, lifeShare = 0.25, spirit = 0.0,
+            speed = 24f, scale = 0.60f, ranged = true, undead = true,
+            note = "지원 사격 — 화살 포화",
+        ),
+        MinionType(
+            key = "demon magus", nameKo = "악마 신관", nameEn = "Demon Magus",
+            role = MinionRole.CASTER, element = DamageElement.FIRE,
+            attack = MinionAttack.FIRE_BOLT,
+            count = 1, maxCount = 2, dpsShare = 0.28, lifeShare = 0.55, spirit = 0.0,
+            speed = 32f, scale = 0.80f, ranged = true, companion = true,
+            note = "장착한 주문을 순서대로 시전하고 죽어도 다시 일어난다",
+        ),
+        MinionType(
+            key = "squire", nameKo = "종자", nameEn = "Squire",
+            role = MinionRole.MELEE, element = DamageElement.PHYSICAL,
+            attack = MinionAttack.SWORD,
+            count = 1, maxCount = 1, dpsShare = 0.18, lifeShare = 0.45, spirit = 0.0,
+            speed = 42f, scale = 0.66f, companion = true,
+            note = "장비를 쥐여 주면 그 무기로 싸운다",
+        ),
+        MinionType(
+            key = "mist raven swarm", nameKo = "연무의 큰까마귀 떼", nameEn = "Mist Raven Swarm",
+            role = MinionRole.MELEE, element = DamageElement.CHAOS,
+            attack = MinionAttack.CLAW,
+            count = 4, maxCount = 6, dpsShare = 0.04, lifeShare = 0.20, spirit = 0.0,
+            speed = 56f, scale = 0.42f, untargetable = true,
+        ),
+        MinionType(
+            key = "witchtoad", nameKo = "마녀두꺼비", nameEn = "Witchtoad",
+            role = MinionRole.TOAD, element = DamageElement.CHAOS,
+            attack = MinionAttack.NONE,
+            count = 1, maxCount = 8, dpsShare = 0.0, lifeShare = 0.02, spirit = 0.0,
+            speed = 66f, scale = 0.42f,
+        ),
     )
 
     private val byKey: Map<String, MinionType> = TYPES.associateBy { it.key }
+
+    /**
+     * 미리보기가 세울 소환수 — 젬이 부르는 소환수를 키·이름으로 찾는다.
+     * 못 찾으면 null (소환수가 아닌 젬이면 미리보기에 소환수를 세우지 않는다).
+     */
+    fun previewType(key: String?, nameEn: String = "", nameKo: String = ""): MinionType? {
+        if (!key.isNullOrBlank()) byKey[key]?.let { return it }
+        if (nameEn.isNotBlank()) typeOf(nameEn)?.let { return it }
+        if (nameKo.isNotBlank()) typeOf(nameKo)?.let { return it }
+        return null
+    }
 
     /** 젬 이름으로 소환수 종류를 찾는다 (영문·한글) */
     fun typeOf(gemName: String): MinionType? {

@@ -23,7 +23,7 @@ enum class SkillEffectType(val label: String, val element: DamageElement) {
     ICE("얼음 화살", DamageElement.COLD),
     LIGHTNING("연쇄 번개", DamageElement.LIGHTNING),
     FIRE("화염구", DamageElement.FIRE),
-    MELEE("근접 강타", DamageElement.PHYSICAL),
+    MELEE("물리", DamageElement.PHYSICAL),
     CHAOS("카오스 구체", DamageElement.CHAOS),
     MINION("소환수", DamageElement.PHYSICAL),
 }
@@ -60,18 +60,40 @@ object SkillEffects {
         "thrust", "stab", "blade", "spear", "창", "방패", "도리깨",
     )
 
+    /**
+     * 스킬 이름과 태그로 이펙트 계열을 고른다.
+     *
+     * 태그(`물리`·`화염`·`냉기`·`번개`·`카오스`)가 함께 들어오면 속성이 먼저다.
+     * 아무것도 걸리지 않는 스킬은 **물리**로 둔다. 예전에는 기본값이 번개여서 이름에
+     * 속성이 없는 스킬(뼈 창살·시체 폭발·각종 버프)이 전부 번개로 보였다.
+     */
     fun detect(vararg names: String): SkillEffectType {
         val text = names.joinToString(" ").lowercase()
-        if (text.isBlank()) return SkillEffectType.LIGHTNING
+        if (text.isBlank()) return SkillEffectType.MELEE
         fun has(list: List<String>) = list.any { text.contains(it) }
+        // 태그 단어가 들어 있으면 태그를 먼저 믿는다 (이름보다 정확하다).
+        val tagElement = when {
+            has(listOf("카오스")) -> SkillEffectType.CHAOS
+            has(listOf("냉기")) -> SkillEffectType.ICE
+            has(listOf("화염")) -> SkillEffectType.FIRE
+            has(listOf("번개")) -> SkillEffectType.LIGHTNING
+            has(listOf("물리")) -> SkillEffectType.MELEE
+            else -> null
+        }
+        if (tagElement != null) {
+            // 소환수 젬은 속성보다 '소환수'가 먼저다 (소환수 피해는 각자 속성을 쓴다).
+            if (has(listOf("소환수", "반려수"))) return SkillEffectType.MINION
+            return tagElement
+        }
         return when {
             has(MINION) -> SkillEffectType.MINION
             has(CHAOS) -> SkillEffectType.CHAOS
             has(ICE) -> SkillEffectType.ICE
-            has(LIGHTNING) -> SkillEffectType.LIGHTNING
             has(FIRE) -> SkillEffectType.FIRE
+            has(LIGHTNING) -> SkillEffectType.LIGHTNING
             has(MELEE) -> SkillEffectType.MELEE
-            else -> SkillEffectType.LIGHTNING
+            // 속성을 알 수 없는 스킬은 물리로 둔다 — 번개로 몰지 않는다.
+            else -> SkillEffectType.MELEE
         }
     }
 
@@ -464,6 +486,27 @@ class Enemy(
     /** 명중 시 저주(고유 아이템)가 남은 시간 */
     var curseT = 0f
 
+    /**
+     * 저주·사술이 남은 시간.
+     *
+     * 저주는 피해를 주지 않는다 — 발밑에 마법진이 새겨지고 머리 위에 저주 문양이 떠 있는 동안
+     * 디버프만 건다. [hexDuration]은 걸린 순간의 전체 시간이라 사술 폭발이
+     * "지속시간 절반 이상 지난 저주"만 기폭할 수 있는지 판단하는 데 쓴다.
+     */
+    var hexT = 0f
+    var hexDuration = 0f
+    /** 저주를 처음 건 뒤 흐른 시간 — 같은 저주를 다시 걸어도 시작 시각은 그대로다 */
+    var hexAge = 0f
+    var hexName = ""
+    var hexElement = DamageElement.CHAOS
+
+    /** 징표가 찍힌 시간 — 저주와 달리 바닥 문양 없이 머리 위 표식만 남는다 */
+    var markT = 0f
+    var markName = ""
+
+    /** 저주가 지속시간의 절반을 넘겼는지 (사술 폭발 조건) */
+    val hexRipe: Boolean get() = hexT > 0f && hexDuration > 0f && hexAge >= hexDuration * 0.5f
+
     /** 기름에 젖어 노출된 시간 — 총 원소 저항이 낮아진 것으로 본다 */
     var oilT = 0f
 }
@@ -550,6 +593,12 @@ class Totem(var x: Float, var y: Float, var life: Float) {
     val fade: Float get() = (life / 1.5f).coerceIn(0f, 1f)
 }
 
+/** 저주가 바닥에 남는 시간 (초) — 사술 폭발은 이 시간의 절반이 지난 저주만 기폭한다 */
+private const val HEX_DURATION = 6.5f
+
+/** 징표가 머리 위에 남는 시간 (초) */
+private const val MARK_DURATION = 8.0f
+
 enum class FxKind {
     SLASH, ICE_CONE, RING, BOLT, PILLAR, ORB, AURA, SPEAR, SHOCKWAVE, CYCLONE, MINION_HIT, CLOUD,
     GROUND_CRACK, METEOR, THRUST, IMPACT, AFTERIMAGE, STREAK,
@@ -585,6 +634,9 @@ enum class FxKind {
     HERALD_WAVE,
     /** 클리어 순간의 금빛 승리 물결 */
     VICTORY_WAVE,
+
+    /** 징표 — 대상 머리 위에 떠 있는 표식 */
+    MARK,
 }
 
 class Fx(
@@ -675,6 +727,11 @@ class Projectile(
     val source: String = "",
     val skill: String = "",
 ) {
+    /**
+     * 소환수가 쏜 투사체 — 피해를 소환수 몫으로 적립하고, 화살·폭탄·원소 탄환을
+     * 종류별로 다르게 터뜨리는 데 쓴다. 적이 쏜 투사체는 null이다.
+     */
+    var minionOwner: Minion? = null
     /** 남은 궤뚫기 횟수 — 0이면 다음 적을 궤뚫을 수 없다 (전기불꽃) */
     var pierce: Int = 0
 
@@ -1511,6 +1568,8 @@ class BattleWorld(
     private fun buildEncounter() {
         if (preview) {
             buildTrainingDummy()
+            // 소환 스킬 미리보기는 소환수가 서 있는 모습부터 보여야 한다.
+            spawnMinions()
             return
         }
         if (mode == BattleMode.BOSS && boss != null) {
@@ -1593,7 +1652,15 @@ class BattleWorld(
                 val y = (player.y + sin(angle) * ring * 0.6f + 18f).coerceIn(80f, H - 40f)
                 val life = (stats.life + stats.es) * type.lifeShare * (1.0 + plan.spiritBudget * 0.0004)
                 val dps = plan.minionDps / max(1, plan.spawns.sumOf { it.count })
-                val interval = if (type.role == MinionRole.CASTER || type.ranged) 0.9 else 0.65
+                val interval = when (type.attack) {
+                    MinionAttack.BOW -> 1.15
+                    MinionAttack.BOMB -> 1.25
+                    MinionAttack.FIRE_BOLT, MinionAttack.COLD_BOLT, MinionAttack.LIGHTNING_BOLT,
+                    MinionAttack.CHAOS_BOLT -> 1.0
+                    MinionAttack.MAUL -> 1.05
+                    MinionAttack.HEAL -> 1.5
+                    else -> if (type.role == MinionRole.CASTER || type.ranged) 0.9 else 0.65
+                }
                 minions.add(
                     Minion(
                         type = type,
@@ -1866,6 +1933,19 @@ class BattleWorld(
             e.attackAnim = max(0f, e.attackAnim - dt / 0.3f)
             if (!e.alive) e.deadFade = min(1f, e.deadFade + dt * 2.2f)
             if (e.curseT > 0f) e.curseT = max(0f, e.curseT - dt)
+            if (e.hexT > 0f) {
+                e.hexT = max(0f, e.hexT - dt)
+                e.hexAge += dt
+                if (e.hexT <= 0f) {
+                    e.hexDuration = 0f
+                    e.hexAge = 0f
+                    e.hexName = ""
+                }
+            }
+            if (e.markT > 0f) {
+                e.markT = max(0f, e.markT - dt)
+                if (e.markT <= 0f) e.markName = ""
+            }
         }
         // 쓰러진 뒤에는 사망 연출 시간이 흐른다 (화면 페이드인이 이 값을 따라간다).
         if (state != State.RUNNING) deathAge += dt
@@ -2104,7 +2184,16 @@ class BattleWorld(
             val dy = target.y - m.y
             val dist = hypot(dx, dy).coerceAtLeast(0.001f)
             m.facing = atan2(dy, dx)
-            val stop = if (m.type.ranged) 132f else 22f * m.type.scale
+            // 공격 방식마다 적에게 붙는 거리가 다르다 — 활·폭탄·주문은 멀리서, 근접은 붙어서.
+            val stop = when (m.type.attack) {
+                MinionAttack.BOW -> 170f
+                MinionAttack.BOMB -> 150f
+                MinionAttack.FIRE_BOLT, MinionAttack.COLD_BOLT, MinionAttack.LIGHTNING_BOLT,
+                MinionAttack.CHAOS_BOLT -> 145f
+                MinionAttack.HEAL -> 120f
+                MinionAttack.MAUL -> 30f * m.type.scale
+                else -> 22f * m.type.scale
+            }
             if (dist > stop) {
                 val speed = m.type.speed * (if (m.attackAnim > 0.4f) 0.4f else 1f)
                 m.x += dx / dist * speed * dt
@@ -2119,20 +2208,141 @@ class BattleWorld(
                 val crit = rand.nextDouble() * 100.0 < stats.critChance * 0.6
                 val hit = m.hitDamage * (if (crit) stats.critMulti / 100.0 else 1.0) * (0.9 + rand.nextDouble() * 0.2)
                 minionStrike(m, target, hit, crit)
-                if (m.type.role == MinionRole.SUPPORT) {
-                    // 해골 성직자는 때리기보다 주변 소환수를 고친다.
-                    healMinions(m)
-                }
             }
         }
         minions.removeAll { !it.alive && it.deadFade >= 1f && it.respawn <= 0f }
         updateCursedGrounds(dt)
     }
 
-    /** 소환수의 타격 — 적에게 피해를 넣고, 원거리면 투사체 대신 즉시 명중 연출 */
+    /** 소환수의 한 번의 공격 — 역할마다 실제 무기·투사체·이펙트가 다르다 */
     private fun minionStrike(m: Minion, target: Enemy, damage: Double, crit: Boolean) {
+        when (m.type.attack) {
+            MinionAttack.HEAL -> {
+                // 해골 성직자는 때리지 않는다 — 아군을 고치고 쓰러진 해골을 일으킨다.
+                healMinions(m)
+                reviveMinion(m)
+                addFx(FxKind.RING, m.x, m.y - 16f, radius = 54f, life = 0.45f, color = 0xFF9CE8B0.toInt(), width = 1.2f)
+                addFx(FxKind.PILLAR, m.x, m.y, radius = 16f, life = 0.4f, color = 0xFFBFF7D0.toInt(), width = 0.8f)
+                return
+            }
+            MinionAttack.BOW -> {
+                minionProjectile(m, target, damage, crit, ProjKind.ARROW, 470f)
+                return
+            }
+            MinionAttack.BOMB -> {
+                minionBomb(m, target, damage, crit)
+                return
+            }
+            MinionAttack.FIRE_BOLT -> {
+                minionProjectile(m, target, damage, crit, ProjKind.MINION_ORB, 320f)
+                return
+            }
+            MinionAttack.COLD_BOLT -> {
+                minionProjectile(m, target, damage, crit, ProjKind.MINION_ORB, 300f)
+                return
+            }
+            MinionAttack.LIGHTNING_BOLT -> {
+                minionProjectile(m, target, damage, crit, ProjKind.BOLT, 560f)
+                return
+            }
+            MinionAttack.CHAOS_BOLT -> {
+                minionProjectile(m, target, damage, crit, ProjKind.CHAOS_ORB, 340f)
+                return
+            }
+            MinionAttack.MAUL -> {
+                // 두 손 둔기로 내리친다 — 착지점에 충격파와 먼지가 퍼진다
+                val angle = atan2(target.y - m.y, target.x - m.x)
+                addFx(FxKind.IMPACT, target.x, target.y, radius = 34f, life = 0.32f, color = 0xFFE4D9C2.toInt(), width = 1.2f)
+                addFx(FxKind.DUST, target.x, target.y, radius = 36f, life = 0.4f, color = 0xFFD8CBB0.toInt())
+                addFx(FxKind.SHOCKWAVE, target.x, target.y, radius = 32f, life = 0.3f, color = 0xFFE8E0C8.toInt(), width = 1.1f)
+                minionDirectHit(m, target, damage, crit, angle)
+                return
+            }
+            else -> Unit
+        }
+        // 검·도끼·발톱 — 적 가까이 붙어 벤다
+        val angle = atan2(target.y - m.y, target.x - m.x)
+        minionDirectHit(m, target, damage, crit, angle)
+    }
+
+    /** 소환수가 직접 때린다 (근접) */
+    private fun minionDirectHit(m: Minion, target: Enemy, damage: Double, crit: Boolean, angle: Float) {
         if (!target.alive) return
-        val element = m.type.element
+        val dealt = minionDamageOn(m, target, damage, crit, angle)
+        if (dealt <= 0.0) return
+        addFx(
+            FxKind.SLASH, target.x, target.y - 20f, angle = angle, radius = 22f, life = 0.16f,
+            color = m.type.element.color, width = if (m.type.attack == MinionAttack.MAUL) 1.6f else 1.0f,
+        )
+    }
+
+    /** 소환수의 투사체를 쏠다 */
+    private fun minionProjectile(
+        m: Minion,
+        target: Enemy,
+        damage: Double,
+        crit: Boolean,
+        kind: ProjKind,
+        speed: Float,
+    ) {
+        val angle = atan2(target.y - (m.y - 20f), target.x - m.x)
+        val p = Projectile(
+            x = m.x + cos(angle) * 14f,
+            y = m.y - 20f + sin(angle) * 14f,
+            dirX = cos(angle),
+            dirY = sin(angle),
+            speed = speed,
+            damage = damage,
+            crit = crit,
+            target = target,
+            hostile = false,
+            element = m.type.element,
+            kind = kind,
+            life = 2.6f,
+            wobble = if (kind == ProjKind.MINION_ORB) 0.1f else 0f,
+        )
+        p.minionOwner = m
+        p.creditSkill = m.type.label
+        addProjectile(p)
+        if (kind == ProjKind.ARROW) {
+            addFx(
+                FxKind.STREAK, m.x, m.y - 22f, x2 = m.x + cos(angle) * 30f, y2 = m.y - 22f + sin(angle) * 30f,
+                life = 0.12f, color = 0xFFE8E0C8.toInt(), width = 0.7f,
+            )
+        } else {
+            addFx(FxKind.ORB, p.x, p.y, radius = 9f, life = 0.24f, color = m.type.element.color)
+        }
+    }
+
+    /** 해골 방화범의 폭탄 — 포물선을 그리며 날아가 퓨즈가 타면 터진다 */
+    private fun minionBomb(m: Minion, target: Enemy, damage: Double, crit: Boolean) {
+        val angle = atan2(target.y - (m.y - 24f), target.x - m.x)
+        val p = Projectile(
+            x = m.x + cos(angle) * 16f,
+            y = m.y - 26f + sin(angle) * 16f,
+            dirX = cos(angle),
+            dirY = sin(angle),
+            speed = 250f,
+            damage = damage * 1.5,
+            crit = crit,
+            target = null,
+            hostile = false,
+            element = m.type.element,
+            kind = ProjKind.GRENADE,
+            life = 2.4f,
+            fuse = 0.5f,
+            lift = 26f,
+        )
+        p.minionOwner = m
+        p.creditSkill = m.type.label
+        addProjectile(p)
+        addFx(FxKind.STREAK, m.x, m.y - 26f, x2 = m.x + cos(angle) * 24f, y2 = m.y - 26f + sin(angle) * 24f, life = 0.14f, color = 0xFFFFC24D.toInt(), width = 0.9f)
+        addBurst(m.x + cos(angle) * 18f, m.y - 24f, 3, 0xFFFFC24D.toInt(), 60f, 0.3f)
+    }
+
+    /** 소환수가 넣은 피해는 소환수 몫으로 적립한다 */
+    private fun minionDamageOn(m: Minion, target: Enemy, damage: Double, crit: Boolean, angle: Float): Double {
+        if (!target.alive) return 0.0
         val dealt = applyShield(target, damage)
         target.hp -= dealt
         damageDealt += dealt
@@ -2143,18 +2353,21 @@ class BattleWorld(
             target.x + (rand.nextFloat() - 0.5f) * 16f,
             target.y - 46f * target.scale,
             if (crit) "CRIT! ${formatShort(dealt)}" else formatShort(dealt),
-            crit,
-            0.5f,
-            if (crit) 0xFFFFC24D.toInt() else element.color,
+            crit, 0.5f,
+            if (crit) 0xFFFFC24D.toInt() else m.type.element.color,
             0.72f,
         )
-        if (m.type.ranged) {
-            addFx(FxKind.BOLT, m.x, m.y - 20f, x2 = target.x, y2 = target.y - 20f, life = 0.16f, color = element.color, width = 0.9f)
-        } else {
-            addFx(FxKind.SLASH, target.x, target.y - 20f, angle = m.facing, radius = 22f, life = 0.16f, color = element.color)
+        minionAilment(m, target)
+        if (target.hp <= 0.0) {
+            minionKills++
+            killEnemy(target)
         }
-        // 소환수의 속성으로도 상태이상이 걸린다.
-        when (element) {
+        return dealt
+    }
+
+    /** 소환수 속성에 따른 상태이상 */
+    private fun minionAilment(m: Minion, target: Enemy) {
+        when (m.type.element) {
             DamageElement.FIRE -> if (rand.nextDouble() < 0.18) {
                 target.igniteT = max(target.igniteT, 2.6f)
                 target.igniteDps = max(target.igniteDps, m.hitDamage * 0.15)
@@ -2163,10 +2376,32 @@ class BattleWorld(
             DamageElement.LIGHTNING -> if (rand.nextDouble() < 0.15) target.shockT = max(target.shockT, 2.4f)
             else -> Unit
         }
-        if (target.hp <= 0.0) {
-            minionKills++
-            killEnemy(target)
+    }
+
+    /** 소환수의 광역 피해 (폭탄·광역 공격) */
+    private fun minionAreaHit(m: Minion, x: Float, y: Float, radius: Float, damage: Double, label: String) {
+        var hits = 0
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - x, e.y - y) > radius + 16f * e.scale) continue
+            val dealt = minionDamageOn(m, e, damage * (0.9 + rand.nextDouble() * 0.2), false, 0f)
+            if (dealt > 0.0) hits++
         }
+        if (hits > 0) addPopup(x, y - 34f, label, false, 0.7f, 0xFFC9A6FF.toInt(), 0.8f)
+    }
+
+    /** 해골 성직자의 부활 — 쓰러진 같은 편 하나를 일으킨다 */
+    private fun reviveMinion(source: Minion) {
+        val fallen = minions.firstOrNull { it !== source && !it.alive && it.respawn > 0f } ?: return
+        fallen.alive = true
+        fallen.hp = fallen.maxHp
+        fallen.deadFade = 0f
+        fallen.respawn = 0f
+        fallen.x = source.x + (rand.nextFloat() - 0.5f) * 30f
+        fallen.y = source.y + 18f
+        addFx(FxKind.RING, fallen.x, fallen.y - 10f, radius = 36f, life = 0.5f, color = 0xFFBFF7D0.toInt(), width = 1.2f)
+        addFx(FxKind.PILLAR, fallen.x, fallen.y, radius = 18f, life = 0.45f, color = 0xFF9CE8B0.toInt(), width = 0.8f)
+        addPopup(fallen.x, fallen.y - 46f, "부활", false, 0.8f, 0xFFBFF7D0.toInt(), 0.76f)
     }
 
     private fun healMinions(source: Minion) {
@@ -2230,7 +2465,9 @@ class BattleWorld(
         for (e in enemies) {
             if (!e.alive) continue
             if (hypot(e.x - m.x, e.y - m.y) > radius + 16f * e.scale) continue
-            val dealt = applyShield(e, darkHitPerExplosion.coerceAtLeast(1.0) * (0.9 + rand.nextDouble() * 0.2))
+            // 암울한 결과 수치가 없는 두꺼비(미리보기)는 제 몫의 피해로 터진다.
+            val hit = if (darkHitPerExplosion > 0.0) darkHitPerExplosion else m.hitDamage
+            val dealt = applyShield(e, hit.coerceAtLeast(1.0) * (0.9 + rand.nextDouble() * 0.2))
             e.hp -= dealt
             damageDealt += dealt
             minionDamage += dealt
@@ -2351,7 +2588,11 @@ class BattleWorld(
             return
         }
         // 이름으로 알아본 모션(선회 공격·기름 포화·전기불꽃 등)이 있으면 그 모션으로 낸다.
-        if (castMotion(stats.motion, target, damage, crit, angle)) return
+        if (castMotion(stats.motion, target, damage, crit, angle)) {
+            // 버프·오라·깃발이 주력인 빌드도 손에 든 무기로는 계속 친다 (전투가 멈추지 않게).
+            if (!preview && stats.motion in NON_DAMAGING_MOTIONS) basicSwing(target, damage * 0.55, crit, angle)
+            return
+        }
         // 야수로 변신한 빌드는 사람 무기 대신 발톱·숨결로 친다.
         if (stats.beast.isBeast) {
             val beastMotion = if (stats.beast == BeastForm.WYVERN &&
@@ -2364,6 +2605,22 @@ class BattleWorld(
             castMotion(beastMotion, target, damage, crit, angle)
             return
         }
+        when (stats.form) {
+            AttackForm.MELEE, AttackForm.UNARMED -> meleeStrike(target, damage, crit, angle)
+            AttackForm.BOW -> bowShot(target, damage, crit, angle)
+            AttackForm.CROSSBOW -> crossbowShot(target, damage, crit, angle)
+            AttackForm.CAST -> castSpell(target, damage, crit, angle)
+        }
+    }
+
+    /** 피해를 직접 주지 않는 모션 — 버프·오라·깃발·저주·징표 */
+    private val NON_DAMAGING_MOTIONS = setOf(
+        SkillMotion.SELF_BUFF, SkillMotion.AURA_PULSE, SkillMotion.BANNER,
+        SkillMotion.CURSE, SkillMotion.MARK, SkillMotion.DARKNESS,
+    )
+
+    /** 무기·공격 형태에 맞는 기본 한 방 (버프가 주력인 빌드가 계속 싸우게 한다) */
+    private fun basicSwing(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
         when (stats.form) {
             AttackForm.MELEE, AttackForm.UNARMED -> meleeStrike(target, damage, crit, angle)
             AttackForm.BOW -> bowShot(target, damage, crit, angle)
@@ -2479,6 +2736,18 @@ class BattleWorld(
             SkillMotion.KILLING_PALM -> killingPalm(target, damage, crit)
             SkillMotion.TORNADO_SHOT -> tornadoShot(target, damage, crit, angle)
             SkillMotion.CURSE -> curseCast(target, damage, angle)
+            SkillMotion.MARK -> markCast(target, damage, angle)
+            SkillMotion.SELF_BUFF -> selfBuff(target, damage, crit)
+            SkillMotion.ELEMENT_NOVA -> elementNova(target, damage, crit, angle)
+            SkillMotion.ELEMENT_BURST -> elementBurst(target, damage, crit, angle)
+            SkillMotion.LIGHTNING_STRIKE -> lightningStrike(target, damage, crit)
+            SkillMotion.LIGHTNING_BOLT -> elementBolt(target, damage, crit, angle, ProjKind.BOLT, 640f)
+            SkillMotion.PHYSICAL_BOLT -> elementBolt(target, damage, crit, angle, ProjKind.BOLT, 700f)
+            SkillMotion.CHAOS_BOLT -> elementBolt(target, damage, crit, angle, ProjKind.CHAOS_ORB, 560f)
+            SkillMotion.CHAOS_SPREAD -> chaosSpread(target, damage, angle)
+            SkillMotion.SPELL_ORB -> spellOrb(target, damage, crit, angle)
+            SkillMotion.GROUND_RUNE -> groundRune(target, damage)
+            SkillMotion.POISON_CLOUD -> poisonCloud(target, damage)
             SkillMotion.OIL_BARRAGE -> oilBarrage(target, damage)
             SkillMotion.OIL_GRENADE -> oilGrenade(target, damage, angle)
             SkillMotion.BARRAGE -> barrageVolley(target, damage, crit, angle)
@@ -3010,23 +3279,62 @@ class BattleWorld(
         addFx(FxKind.AURA, player.x, player.y - 20f, radius = 50f, life = 0.5f, color = 0xFFFFF1C4.toInt())
     }
 
-    /** 사술 폭발 — 보랏빛 사술 덩어리가 터진다 */
+    /**
+     * 사술 폭발 — 걸린 저주를 기폭한다.
+     *
+     * 폭발하는 것은 저주를 맞은 적의 사술뿐이다. 지속시간이 절반 넘게 지난 저주만 기폭되고
+     * (poe2db: "지속시간이 절반 이상 만료된 저주만 기폭할 수 있습니다"), 기폭하면 저주는 사라진다.
+     * 저주가 하나도 없으면 작은 사술 덩어리만 터져 피해가 크게 줄어든다.
+     */
     private fun hexBurst(target: Enemy, damage: Double, crit: Boolean) {
         player.facing = atan2(target.y - player.y, target.x - player.x)
         player.attackAnim = 1f
-        addFx(FxKind.ORB, target.x, target.y - 26f, radius = 22f, life = 0.3f, color = 0xFFC182FF.toInt())
-        addFx(FxKind.FLAME_BURST, target.x, target.y - 12f, radius = aoe(78f), life = 0.6f, color = 0xFF9C5BE0.toInt(), width = 1.4f)
-        addFx(FxKind.SIGIL, target.x, target.y, radius = aoe(62f), life = 0.5f, color = 0xFFC182FF.toInt())
-        addBurst(target.x, target.y - 14f, 16, 0xFFC182FF.toInt(), 200f, 0.6f, gravity = 30f)
-        underSkill(SkillMotion.HEX_BURST.label) {
-            areaHit(target.x, target.y, aoe(78f), damage, DamageElement.CHAOS, SkillMotion.HEX_BURST.label, crit)
+        val radius = aoe(86f)
+        val ripe = enemies.filter { it.alive && it.hexT > 0f && it.hexRipe && hypot(it.x - target.x, it.y - target.y) <= radius }
+        if (ripe.isEmpty()) {
+            // 기폭할 저주가 없다 — 사술 덩어리만 터진다.
+            addFx(FxKind.ORB, target.x, target.y - 26f, radius = 20f, life = 0.28f, color = 0xFFC182FF.toInt())
+            addFx(FxKind.FLAME_BURST, target.x, target.y - 12f, radius = aoe(44f), life = 0.4f, color = 0xFF9C5BE0.toInt(), width = 1.0f)
+            addBurst(target.x, target.y - 14f, 8, 0xFFC182FF.toInt(), 170f, 0.45f, gravity = 30f)
+            underSkill(skillLabel()) {
+                areaHit(target.x, target.y, aoe(44f), damage * 0.35, DamageElement.CHAOS, skillLabel(), crit)
+            }
+            addPopup(target.x, target.y - 58f * target.scale, "기폭할 저주 없음", false, 0.8f, 0xFFC9A6FF.toInt(), 0.74f)
+            return
         }
-        shake = max(shake, 3.2f)
+        var count = 0
+        for (e in ripe) {
+            val hexColorNow = e.hexElement.color
+            addFx(FxKind.ORB, e.x, e.y - 28f, radius = 22f, life = 0.26f, color = hexColorNow)
+            addFx(FxKind.FLAME_BURST, e.x, e.y - 12f, radius = aoe(76f), life = 0.6f, color = 0xFF9C5BE0.toInt(), width = 1.4f)
+            addFx(FxKind.CLOUD, e.x, e.y - 8f, radius = aoe(62f), life = 0.55f, color = 0xFFC182FF.toInt())
+            addFx(FxKind.RING, e.x, e.y, radius = aoe(70f), life = 0.45f, color = 0xFFD9B8FF.toInt(), width = 1.3f)
+            addBurst(e.x, e.y - 14f, 16, 0xFFC182FF.toInt(), 220f, 0.6f, gravity = 30f)
+            addPopup(e.x, e.y - 62f * e.scale, "저주 기폭", false, 0.8f, 0xFFC9A6FF.toInt(), 0.8f)
+            underSkill(skillLabel()) {
+                areaHit(e.x, e.y, aoe(76f), damage, DamageElement.CHAOS, skillLabel(), crit)
+            }
+            e.hexT = 0f
+            e.hexDuration = 0f
+            e.hexAge = 0f
+            e.hexName = ""
+            count++
+        }
+        shake = max(shake, 3.2f + (count - 1) * 0.5f)
     }
 
     /** 소환 — 소환진을 펼쳐 소환수를 한 마리 세운다 */
     private fun summonCompanion(target: Enemy, damage: Double, crit: Boolean) {
         player.attackAnim = 1f
+        // 미리보기에서 그 스킬의 소환수가 이미 서 있으면 새로 부르지 않고 소환진만 다시 편다.
+        if (preview && stats.minions.spawns.isNotEmpty()) {
+            val m = minions.firstOrNull { it.alive } ?: return
+            addFx(FxKind.SIGIL, m.x, m.y, radius = 44f, life = 0.55f, color = stats.fx.element.color, seed = rand.nextInt())
+            addFx(FxKind.PILLAR, m.x, m.y, radius = 20f, life = 0.45f, color = stats.fx.element.color, width = 0.8f)
+            addBurst(m.x, m.y - 10f, 10, stats.fx.element.color, 140f, 0.5f, gravity = -60f)
+            addPopup(m.x, m.y - 54f, m.type.label, false, 0.9f, 0xFFCFEFFF.toInt(), 0.82f)
+            return
+        }
         val type = Minions.typeOf(stats.skillName)
             ?: Minions.typeOf(stats.motion.label)
             ?: Minions.TYPES.firstOrNull { it.role != MinionRole.TOAD }
@@ -3764,20 +4072,260 @@ class BattleWorld(
         addFx(FxKind.CYCLONE, target.x, target.y - 14f, radius = 74f, life = 0.36f, color = 0xFFE8E0CC.toInt(), width = 1.2f)
     }
 
-    /** 저주·징표 — 몸에서 저주가 퍼져 나간다 */
+    /**
+     * 저주·사술 — 바닥에 마법진을 심고 대상에게 저주 문양을 띄운다.
+     *
+     * 저주는 폭발이 아니다. 직접 피해를 주지 않고, 범위 안의 적에게 디버프만 건다.
+     * 문양과 마법진은 [Enemy.hexT]가 남아 있는 동안 캔버스가 계속 그린다.
+     * 폭발은 사술 폭발([hexBurst])만 한다.
+     */
     private fun curseCast(target: Enemy, damage: Double, angle: Float) {
-        val radius = aoe(118f)
-        addFx(FxKind.SIGIL, target.x, target.y, angle = angle, radius = radius, life = 0.8f, color = 0xFFC182FF.toInt(), seed = rand.nextInt())
-        addFx(FxKind.AURA, target.x, target.y, radius = radius, life = 0.85f, color = 0xFFC182FF.toInt())
-        addFx(FxKind.RING, target.x, target.y, radius = radius * 0.8f, life = 0.6f, color = 0xFF9B5DE5.toInt(), width = 1.2f)
-        addFx(FxKind.RING, target.x, target.y, radius = radius * 0.45f, life = 0.5f, color = 0xFFD9B8FF.toInt(), width = 0.9f)
-        addBurst(target.x, target.y - 16f, 12, 0xFFC182FF.toInt(), 160f, 0.8f, gravity = -60f)
-        areaHit(target.x, target.y, radius, damage, DamageElement.CHAOS, "저주", ratio = 0.8)
-        if (stats.motion == SkillMotion.CURSE) {
-            addFx(FxKind.SIGIL, player.x, player.y - 20f, radius = 46f, life = 0.45f, color = 0xFFC182FF.toInt(), seed = rand.nextInt())
-            addFx(FxKind.AURA, player.x, player.y - 20f, radius = 40f, life = 0.4f, color = 0xFFC182FF.toInt())
+        val name = stats.skillName.ifBlank { SkillMotion.CURSE.label }
+        val radius = aoe(120f)
+        val duration = HEX_DURATION
+        val color = hexColor()
+        player.facing = angle
+        player.attackAnim = 1f
+        // 시전자 발밑에서 사술이 피어올라 대상 일대에 번진다.
+        addFx(FxKind.SIGIL, player.x, player.y, radius = 44f, life = 0.5f, color = color, seed = rand.nextInt())
+        addFx(FxKind.AURA, player.x, player.y - 16f, radius = 42f, life = 0.45f, color = color)
+        addFx(FxKind.RING, player.x, player.y - 10f, radius = radius * 0.7f, life = 0.5f, color = color, width = 1.1f)
+        var hexed = 0
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - target.x, e.y - target.y) > radius) continue
+            applyHex(e, name, stats.fx.element, duration)
+            hexed++
+        }
+        if (hexed == 0) applyHex(target, name, stats.fx.element, duration)
+        addPopup(target.x, target.y - 58f * target.scale, name, false, 0.9f, color, 0.78f)
+        // 저주는 피해를 주지 않는다 — 대신 걸린 적이 더 아프게 맞는다 ([hitEnemy]의 hex 배율).
+    }
+
+    /** 징표 — 바닥 문양 없이 대상 머리 위에 표식만 찍는다 */
+    private fun markCast(target: Enemy, damage: Double, angle: Float) {
+        val name = stats.skillName.ifBlank { SkillMotion.MARK.label }
+        player.facing = angle
+        player.attackAnim = 1f
+        target.markT = MARK_DURATION
+        target.markName = name
+        val color = stats.fx.element.color
+        addFx(FxKind.MARK, target.x, target.y - 44f * target.scale, radius = 22f, life = MARK_DURATION, color = color, seed = rand.nextInt())
+        addFx(FxKind.STREAK, player.x, player.y - 30f, x2 = target.x, y2 = target.y - 44f * target.scale, life = 0.18f, color = color, width = 1.1f)
+        addFx(FxKind.PILLAR, target.x, target.y - 30f, radius = 16f, life = 0.3f, color = color, width = 0.7f)
+        addPopup(target.x, target.y - 62f * target.scale, name, false, 0.9f, color, 0.76f)
+    }
+
+    /**
+     * 자신에게 거는 버프 — 몸에서 룬 고리가 돌고 무기에 빛이 돈다.
+     * 폭발도 투사체도 없으므로 적에게는 아무것도 날아가지 않는다.
+     */
+    private fun selfBuff(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        val color = stats.fx.element.color
+        addFx(FxKind.SHIFT, player.x, player.y, radius = 54f, life = 0.55f, color = color, width = 1.2f)
+        addFx(FxKind.AURA, player.x, player.y - 16f, radius = 44f, life = 0.6f, color = color)
+        addFx(FxKind.SIGIL, player.x, player.y, radius = 40f, life = 0.7f, color = color, seed = rand.nextInt())
+        addBurst(player.x, player.y - 22f, 10, color, 130f, 0.5f, gravity = -70f)
+        addPopup(player.x, player.y - 64f, stats.skillName.ifBlank { SkillForm.SELF_BUFF.label }, false, 0.7f, color, 0.74f)
+    }
+
+    /** 제자리에서 사방으로 퍼지는 폭발 파동 */
+    private fun elementNova(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        val element = stats.fx.element
+        val radius = aoe(128f)
+        player.facing = atan2(target.y - player.y, target.x - player.x)
+        player.attackAnim = 1f
+        elementBlastFx(player.x, player.y, radius, element, big = true)
+        underSkill(skillLabel()) {
+            areaHit(player.x, player.y, radius, damage, element, skillLabel(), crit)
+        }
+        shake = max(shake, 3.8f)
+    }
+
+    /** 대상 지점에서 터지는 폭발 — 속성만 바꿔 같은 연출을 쓴다 */
+    private fun elementBurst(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        val element = stats.fx.element
+        val a = atan2(target.y - player.y, target.x - player.x)
+        player.facing = a
+        player.attackAnim = 1f
+        val spot = impactSpot(target, 200f)
+        addFx(FxKind.STREAK, player.x, player.y - 26f, x2 = spot[0], y2 = spot[1] - 18f, life = 0.16f, color = element.color, width = 1.0f)
+        elementBlastFx(spot[0], spot[1], aoe(78f), element, big = true)
+        underSkill(skillLabel()) {
+            areaHit(spot[0], spot[1], aoe(78f), damage, element, skillLabel(), crit)
+        }
+        shake = max(shake, 3.4f)
+    }
+
+    /** 하늘에서 내리꽂히는 번개 */
+    private fun lightningStrike(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        player.facing = atan2(target.y - player.y, target.x - player.x)
+        val color = DamageElement.LIGHTNING.color
+        addFx(FxKind.BOLT, target.x + 26f, 0f, x2 = target.x, y2 = target.y - 10f, life = 0.22f, color = color, seed = rand.nextInt(), width = 1.8f)
+        addFx(FxKind.PILLAR, target.x, target.y, radius = aoe(38f), life = 0.42f, color = color, width = 1.8f)
+        addFx(FxKind.ARC_WEB, target.x, target.y - 12f, radius = aoe(64f), life = 0.3f, color = color)
+        addFx(FxKind.SPARK_FLASH, target.x, target.y - 10f, radius = aoe(56f), life = 0.3f, color = 0xFFFFFFFF.toInt())
+        addBurst(target.x, target.y - 16f, 14, color, 260f, 0.5f)
+        underSkill(skillLabel()) {
+            areaHit(target.x, target.y, aoe(54f), damage, DamageElement.LIGHTNING, skillLabel(), crit)
+        }
+        shake = max(shake, 3.0f)
+    }
+
+    /** 손에서 날아가는 원소 탄환 */
+    private fun elementBolt(target: Enemy, damage: Double, crit: Boolean, angle: Float, kind: ProjKind, speed: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        addFx(FxKind.ORB, player.x + cos(angle) * 20f, player.y + sin(angle) * 20f - 22f, radius = 12f, life = 0.22f, color = stats.fx.element.color)
+        spawnProjectile(kind, target, damage, crit, stats.fx.element, speed, angle)
+        if (stats.fx.element == DamageElement.CHAOS) {
+            addFx(FxKind.SMOKE, player.x + cos(angle) * 26f, player.y + sin(angle) * 26f - 18f, radius = 18f, life = 0.35f, color = 0xFF6B4A8A.toInt())
         }
     }
+
+    /** 전염 — 대상에게 붙는 카오스 지속 피해 (사망 시 주변으로 퍼지는 연출은 캔버스의 구름이 맡는다) */
+    private fun chaosSpread(target: Enemy, damage: Double, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val color = DamageElement.CHAOS.color
+        addFx(FxKind.CLOUD, target.x, target.y - 10f, radius = aoe(58f), life = 1.4f, color = color)
+        addFx(FxKind.RING, target.x, target.y, radius = aoe(42f), life = 0.6f, color = color, width = 1.0f)
+        // 지속 피해는 몇 번에 나눠 들어간다 (한 번에 다 넣으면 즉발 폭발처럼 보인다).
+        val tick = damage * 0.16
+        repeat(4) { i ->
+            blastLater(target.x, target.y, aoe(46f), tick, skillLabel(), delay = 0.5f + i * 0.6f, color = color, mark = i == 0)
+        }
+    }
+
+    /** 천천히 떠다니며 맥동하는 보주 */
+    private fun spellOrb(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.facing = angle
+        player.attackAnim = 1f
+        val element = stats.fx.element
+        val kind = when (element) {
+            DamageElement.FIRE -> ProjKind.FIRE_ORB
+            DamageElement.COLD -> ProjKind.FROST_ORB
+            DamageElement.CHAOS -> ProjKind.CHAOS_ORB
+            else -> ProjKind.BOLT
+        }
+        val p = Projectile(
+            x = player.x + cos(angle) * 24f,
+            y = player.y + sin(angle) * 24f - 24f,
+            dirX = cos(angle), dirY = sin(angle),
+            speed = 170f,
+            damage = damage * 0.28,
+            crit = crit,
+            target = target,
+            hostile = false,
+            element = element,
+            kind = kind,
+            life = 3.2f,
+            wobble = 0.18f,
+        )
+        p.creditSkill = skillLabel()
+        addProjectile(p)
+        addFx(FxKind.ORB, p.x, p.y, radius = 20f, life = 0.5f, color = element.color)
+        addFx(FxKind.RING, player.x, player.y - 8f, radius = aoe(50f), life = 0.45f, color = element.color, width = 1.1f)
+        // 보주가 맥동하며 주변을 찌른다.
+        repeat(3) { i ->
+            blastLater(target.x, target.y, aoe(52f), damage * 0.22, skillLabel(), delay = 0.45f + i * 0.7f, color = element.color, mark = i == 0)
+        }
+    }
+
+    /** 바닥에 새기는 부적 — 3번 맥동하며 범위를 때린다 */
+    private fun groundRune(target: Enemy, damage: Double) {
+        player.attackAnim = 1f
+        val color = stats.fx.element.color
+        val spot = impactSpot(target, 210f)
+        addFx(FxKind.SIGIL, spot[0], spot[1], radius = aoe(56f), life = 0.8f, color = color, seed = rand.nextInt(), width = 1.3f)
+        addFx(FxKind.RING, spot[0], spot[1], radius = aoe(52f), life = 0.5f, color = color, width = 1.0f)
+        repeat(3) { i ->
+            blastLater(spot[0], spot[1], aoe(62f), damage * 0.34, skillLabel(), delay = 0.35f + i * 0.6f, color = color, mark = i == 0)
+        }
+    }
+
+    /** 독구름 — 바닥에 남아 계속 중독시킨다 */
+    private fun poisonCloud(target: Enemy, damage: Double) {
+        player.attackAnim = 1f
+        val angle = atan2(target.y - player.y, target.x - player.x)
+        player.facing = angle
+        val color = DamageElement.CHAOS.color
+        addFx(FxKind.STREAK, player.x, player.y - 26f, x2 = target.x, y2 = target.y - 14f, life = 0.18f, color = color, width = 0.9f)
+        // 활로 쏘는 독 화살은 화살이 먼저 날아가 꽂힌다 (가스 화살·독 폭발 화살·덩굴 화살).
+        if (stats.weapon == WeaponVisualType.BOW) {
+            spawnProjectile(ProjKind.ARROW, target, damage * 0.25, false, stats.fx.element, 640f, angle)
+        }
+        addFx(FxKind.CLOUD, target.x, target.y - 8f, radius = aoe(66f), life = 2.2f, color = color)
+        addFx(FxKind.SMOKE, target.x, target.y - 18f, radius = aoe(56f), life = 1.6f, color = 0xFF5E7A3A.toInt())
+        addFx(FxKind.SIGIL, target.x, target.y, radius = aoe(58f), life = 2.2f, color = 0xFF86C05A.toInt(), seed = rand.nextInt())
+        repeat(5) { i ->
+            blastLater(target.x, target.y, aoe(56f), damage * 0.16, skillLabel(), delay = 0.3f + i * 0.5f, color = color, mark = i == 0)
+        }
+    }
+
+    /** 저주의 문양 색 — 속성과 상관없이 사술은 보랏빛이 도는 색을 쓴다 */
+    private fun hexColor(): Int = when (stats.fx.element) {
+        DamageElement.PHYSICAL -> 0xFFC182FF.toInt()
+        DamageElement.CHAOS -> 0xFFC182FF.toInt()
+        else -> blend(stats.fx.element.color, 0xFFC182FF.toInt(), 0.45f)
+    }
+
+    private fun blend(a: Int, b: Int, t: Float): Int {
+        fun ch(shift: Int): Int {
+            val x = (a shr shift) and 0xFF
+            val y = (b shr shift) and 0xFF
+            return (x + (y - x) * t).toInt().coerceIn(0, 255)
+        }
+        return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
+
+    private fun skillLabel(): String = stats.skillName.ifBlank { stats.motion.label }
+
+    /** 저주를 건다 */
+    private fun applyHex(e: Enemy, name: String, element: DamageElement, duration: Float) {
+        if (e.hexT <= 0f) e.hexAge = 0f
+        e.hexT = duration
+        e.hexDuration = duration
+        e.hexName = name
+        e.hexElement = element
+    }
+
+    /** 속성에 맞는 폭발 연출 — 불은 이글거리고 얼음은 결정이 박히고 번개는 갈라진다 */
+    private fun elementBlastFx(x: Float, y: Float, radius: Float, element: DamageElement, big: Boolean) {
+        val color = element.color
+        when (element) {
+            DamageElement.FIRE -> {
+                addFx(FxKind.FLAME_BURST, x, y - 8f, radius = radius, life = 0.6f, color = 0xFFFF8A3D.toInt(), width = 1.3f)
+                addFx(FxKind.OIL_FLAME, x, y - 6f, radius = radius * 0.7f, life = 0.45f, color = color)
+                addBurst(x, y - 12f, if (big) 20 else 12, 0xFFFFA64D.toInt(), 300f, 0.7f, gravity = -50f)
+            }
+            DamageElement.COLD -> {
+                addFx(FxKind.FROST_NOVA, x, y - 4f, radius = radius, life = 0.55f, color = 0xFFBFF4FF.toInt())
+                addFx(FxKind.CRYSTAL, x, y, radius = radius * 0.82f, life = 0.6f, color = 0xFFDFF9FF.toInt(), seed = rand.nextInt())
+                addBurst(x, y - 8f, if (big) 16 else 10, 0xFFDFF9FF.toInt(), 250f, 0.6f, gravity = 40f)
+            }
+            DamageElement.LIGHTNING -> {
+                addFx(FxKind.SPARK_FLASH, x, y - 6f, radius = radius * 0.7f, life = 0.3f, color = 0xFFFFFFFF.toInt())
+                addFx(FxKind.ARC_WEB, x, y - 12f, radius = radius, life = 0.3f, color = color)
+                addBurst(x, y - 10f, if (big) 18 else 10, color, 280f, 0.5f)
+            }
+            DamageElement.CHAOS -> {
+                addFx(FxKind.CLOUD, x, y - 6f, radius = radius, life = 0.7f, color = color)
+                addFx(FxKind.FLAME_BURST, x, y - 10f, radius = radius * 0.8f, life = 0.55f, color = 0xFF9C5BE0.toInt(), width = 1.2f)
+                addBurst(x, y - 12f, if (big) 16 else 9, color, 220f, 0.6f, gravity = 30f)
+            }
+            DamageElement.PHYSICAL -> {
+                addFx(FxKind.IMPACT, x, y - 4f, radius = radius, life = 0.45f, color = color, width = 1.4f)
+                addFx(FxKind.DUST, x, y, radius = radius, life = 0.55f, color = 0xFFD8CBB0.toInt())
+                addBurst(x, y - 8f, if (big) 18 else 10, 0xFFE4D9C2.toInt(), 260f, 0.65f, gravity = 60f)
+            }
+        }
+        addFx(FxKind.RING, x, y, radius = radius, life = 0.45f, color = element.color, width = 1.3f)
+        addFx(FxKind.SHOCKWAVE, x, y, radius = radius * 0.9f, life = 0.4f, color = element.color, width = 1.2f)
+    }
+
 
     // ------------------------------------------------------------ 기름 포화·기름 지대·변신
 
@@ -5034,9 +5582,14 @@ class BattleWorld(
         energyWeight: Double = -1.0,
     ) {
         if (!e.alive) return
-        // 감전된 적은 피해를 더 받고(20%~감전 수치), 저주가 걸린 적은 저항이 낮아진 것으로 본다.
+        // 감전된 적은 피해를 더 받고(20%~감전 수치), 저주·징표가 걸린 적은 저항이 낮아진 것으로 본다.
         val shockedMul = if (e.shocked) Ailments.shockMultiplier(stats.ailmentMagnitudePct) else 1.0
-        val curseMul = if (e.curseT > 0f) 1.08 else 1.0
+        val curseMul = when {
+            e.curseT > 0f -> 1.08
+            e.hexT > 0f -> 1.12
+            e.markT > 0f -> 1.06
+            else -> 1.0
+        }
         // 기름에 젖은 적은 노출되어 총 원소 저항이 20% 낮아진 것으로 본다.
         val oilMul = if (e.oilT > 0f && stats.fx.element != DamageElement.PHYSICAL) 1.12 else 1.0
         if (stats.unique.curseOnHit) e.curseT = max(e.curseT, 6f)
@@ -6001,7 +6554,9 @@ class BattleWorld(
     /** 피해를 넣는 동안 어느 스킬 몫인지 바꿔 둔다 */
     private inline fun <T> underSkill(name: String, block: () -> T): T {
         val prev = skillContext
-        skillContext = name
+        // 주력 스킬의 동작 이름으로 적히는 피해는 모션 이름이 아니라 스킬 이름으로 남긴다
+        // (예: 폭풍의 질풍 → '육척봉 회전'이 아니라 '폭풍의 질풍').
+        skillContext = if (stats.skillName.isNotBlank() && name == stats.motion.label) stats.skillName else name
         try {
             return block()
         } finally {
@@ -6189,6 +6744,12 @@ class BattleWorld(
 
     /** 투사체가 적에게 꿉었을 때 — 화살·구딴 종류별로 터지는 모양이 다르다 */
     private fun onProjectileHit(p: Projectile, t: Enemy) {
+        val owner = p.minionOwner
+        if (owner != null) {
+            // 소환수가 쏜 투사체는 소환수 몫으로 피해를 넣고, 속성에 맞는 착탄 연출을 남긴다.
+            minionProjectileImpact(owner, p, t)
+            return
+        }
         val angle = atan2(p.dirY, p.dirX)
         if (p.damage > 0.0) hitEnemy(t, p.damage, p.crit, angle)
         when (p.kind) {
@@ -6212,6 +6773,32 @@ class BattleWorld(
                 if (p.oilRadius > 0f) oilImpact(p.x, p.y, p.oilRadius, p.damage, charged = true)
             }
             else -> Unit
+        }
+    }
+
+    /** 소환수 투사체의 착탄 — 화살은 꽂히고, 원소 탄환은 그 자리에서 작게 터진다 */
+    private fun minionProjectileImpact(m: Minion, p: Projectile, t: Enemy) {
+        if (!t.alive) return
+        val angle = atan2(p.dirY, p.dirX)
+        minionDamageOn(m, t, p.damage, p.crit, angle)
+        when (p.kind) {
+            ProjKind.ARROW -> {
+                addFx(FxKind.THRUST, t.x, t.y - 22f, angle = angle, radius = 16f, life = 0.16f, color = 0xFFE8E0C8.toInt(), width = 0.8f)
+                addBurst(t.x, t.y - 22f, 4, m.type.element.color, 90f, 0.25f)
+            }
+            ProjKind.MINION_ORB -> {
+                addFx(FxKind.FLAME_BURST, t.x, t.y - 18f, radius = 30f, life = 0.3f, color = m.type.element.color, width = 0.8f)
+                addBurst(t.x, t.y - 18f, 6, m.type.element.color, 150f, 0.35f)
+            }
+            ProjKind.BOLT -> {
+                addFx(FxKind.BOLT, p.x, p.y, x2 = t.x, y2 = t.y - 20f, life = 0.16f, color = m.type.element.color, seed = rand.nextInt(), width = 0.9f)
+                addFx(FxKind.SPARK_FLASH, t.x, t.y - 18f, radius = 26f, life = 0.22f, color = 0xFFFFFFFF.toInt())
+            }
+            ProjKind.CHAOS_ORB -> {
+                addFx(FxKind.CLOUD, t.x, t.y - 16f, radius = 30f, life = 0.4f, color = m.type.element.color)
+                addBurst(t.x, t.y - 16f, 5, m.type.element.color, 120f, 0.35f)
+            }
+            else -> addBurst(t.x, t.y - 18f, 5, m.type.element.color, 130f, 0.3f)
         }
     }
 
@@ -6296,10 +6883,20 @@ class BattleWorld(
     /** 유탄 폭발 */
     private fun grenadeBurst(p: Projectile) {
         val radius = aoe(92f)
+        val owner = p.minionOwner
+        val element = if (owner != null) owner.type.element else DamageElement.FIRE
         addFx(FxKind.IMPACT, p.x, p.y, radius = radius, life = 0.45f, color = 0xFFFF8A3D.toInt(), width = 1.5f)
         addFx(FxKind.RING, p.x, p.y, radius = radius, life = 0.5f, color = 0xFFFFC24D.toInt(), width = 1.3f)
         addFx(FxKind.OIL_FLAME, p.x, p.y - 6f, radius = radius * 0.7f, life = 0.4f, color = 0xFFFF8A3D.toInt())
         addBurst(p.x, p.y - 10f, 20, 0xFFFFA64D.toInt(), 310f, 0.75f, gravity = -60f)
+        if (owner != null) {
+            // 해골 방화범의 폭탄 — 소환수 몫으로 적립한다.
+            addFx(FxKind.CLOUD, p.x, p.y - 8f, radius = radius * 0.7f, life = 0.45f, color = element.color)
+            addPopup(p.x, p.y - 66f, "폭탄", false, 0.7f, element.color, 0.8f)
+            minionAreaHit(owner, p.x, p.y, radius, p.damage, owner.type.label)
+            shake = max(shake, 3.4f)
+            return
+        }
         areaHit(p.x, p.y, radius, p.damage, DamageElement.FIRE, "폭발 유탄")
         if (p.oilRadius > 0f) {
             spillOil(p.x, p.y, p.oilRadius, sticky = true)

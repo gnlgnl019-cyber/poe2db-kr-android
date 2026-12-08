@@ -111,7 +111,12 @@ class ConquerorsUpdateTest {
         val skills = entries.filter { it.getString("cat") == "skill_gem" }
         val english = skills.map { it.getString("name") }.filter { name -> name.any { it in 'a'..'z' } }
         assertTrue("영문 이름이 남아 있다: $english", english.isEmpty())
-        val fallback = skills.map { it.getString("name") }.filter { SkillMotions.detect(it) == SkillMotion.DEFAULT }
+        // 기본 공격(DEFAULT)은 무기를 든 평타·활·쇠뇌에만 남는다. 나머지는 동작이 정해져야 한다.
+        val fallback = skills.map { it.getString("name") }.filter { name ->
+            val form = SkillProfiles.ofNames(name).form
+            SkillMotions.detect(name) == SkillMotion.DEFAULT &&
+                form != SkillForm.STRIKE && form != SkillForm.BOW && form != SkillForm.CROSSBOW
+        }
         println("[TEST] 기본 공격으로 떨어지는 스킬 ${fallback.size}건 ${fallback.take(12)}")
         assertTrue("모션을 못 정한 스킬: $fallback", fallback.isEmpty())
     }
@@ -245,26 +250,26 @@ class ConquerorsUpdateTest {
             Triple("카루이 깃발", SkillMotion.BANNER, SkillEffectType.MELEE),
             Triple("화살비", SkillMotion.ARROW_RAIN, SkillEffectType.ICE),
             Triple("독 폭발 화살", SkillMotion.POISON_SHOT, SkillEffectType.CHAOS),
-            Triple("석궁 사격", SkillMotion.CROSSBOW_VOLLEY, SkillEffectType.LIGHTNING),
+            Triple("석궁 사격", SkillMotion.DEFAULT, SkillEffectType.MELEE),
             Triple("연쇄 번개", SkillMotion.CHAIN_BOLT, SkillEffectType.LIGHTNING),
             Triple("서리 화살침", SkillMotion.FROST_BOLT, SkillEffectType.ICE),
             Triple("화염 벽", SkillMotion.FLAME_WALL, SkillEffectType.FIRE),
             Triple("소각", SkillMotion.CHANNEL_BEAM, SkillEffectType.FIRE),
-            Triple("신성화", SkillMotion.HOLY_BURST, SkillEffectType.FIRE),
+            Triple("신성화", SkillMotion.GROUND_RUNE, SkillEffectType.FIRE),
             Triple("사술 폭발", SkillMotion.HEX_BURST, SkillEffectType.CHAOS),
             Triple("좀비 소환", SkillMotion.SUMMON, SkillEffectType.MINION),
             Triple("루잔의 선고", SkillMotion.COMMAND, SkillEffectType.MELEE),
-            Triple("단련", SkillMotion.AURA_PULSE, SkillEffectType.LIGHTNING),
+            Triple("단련", SkillMotion.AURA_PULSE, SkillEffectType.MELEE),
             Triple("화염 덫", SkillMotion.TRAP, SkillEffectType.FIRE),
             Triple("칼날 소용돌이", SkillMotion.BLADE_VORTEX, SkillEffectType.MELEE),
             Triple("영체 단검", SkillMotion.ETHEREAL_KNIVES, SkillEffectType.MELEE),
             Triple("회오리바람", SkillMotion.CYCLONE, SkillEffectType.MELEE),
-            Triple("그림자 습격", SkillMotion.SHADOW_DASH, SkillEffectType.MELEE),
+            Triple("그림자 습격", SkillMotion.STAB, SkillEffectType.MELEE),
             Triple("어둠의 망토", SkillMotion.DARKNESS, SkillEffectType.CHAOS),
-            Triple("고르의 성약", SkillMotion.COVENANT, SkillEffectType.CHAOS),
+            Triple("고르의 성약", SkillMotion.SUMMON, SkillEffectType.CHAOS),
             Triple("가르는 바람", SkillMotion.WIND_BLADE, SkillEffectType.MELEE),
-            Triple("부정한 의식", SkillMotion.HEX_BURST, SkillEffectType.CHAOS),
-            Triple("연막", SkillMotion.DARKNESS, SkillEffectType.CHAOS),
+            Triple("부정한 의식", SkillMotion.GROUND_RUNE, SkillEffectType.CHAOS),
+            Triple("연막", SkillMotion.SHADOW_DASH, SkillEffectType.CHAOS),
             Triple("쇠의 비", SkillMotion.ARROW_RAIN, SkillEffectType.MELEE),
         )
         cases.forEach { (name, motion, fx) ->
@@ -273,7 +278,13 @@ class ConquerorsUpdateTest {
             repeat(60 * 3) { world.update(1.0 / 60.0) }
             println("[TEST] $name → ${motion.label} 피해=${world.damageDealt.toLong()} 이펙트=${world.effects.size}")
             assertTrue("$name 이 공격하지 않았다", world.player.attackCount > 0)
-            assertTrue("$name 이 피해를 주지 않았다", world.damageDealt > 0.0)
+            // 버프·저주·징표는 직접 피해를 주지 않는다 — 디버프와 연출만 남긴다.
+            val form = SkillProfiles.ofNames(name).form
+            if (form != SkillForm.SELF_BUFF && form != SkillForm.CURSE && form != SkillForm.MARK &&
+                form != SkillForm.DARKNESS && form != SkillForm.AURA && form != SkillForm.BANNER
+            ) {
+                assertTrue("$name 이 피해를 주지 않았다", world.damageDealt > 0.0)
+            }
             assertTrue("$name 이 아무 이펙트도 남기지 않았다", world.effects.isNotEmpty() || world.projectiles.isNotEmpty())
         }
     }
@@ -327,7 +338,7 @@ class ConquerorsUpdateTest {
         println("[TEST] 어둠 은신=${dark.player.stealthT}")
         assertTrue("어둠이 은신을 걸지 않는다", dark.player.stealthT > 0f)
 
-        val dash = world("Shadow Assault", SkillEffectType.MELEE)
+        val dash = world("Shroud", SkillEffectType.MELEE)
         repeat(30) { dash.update(1.0 / 60.0) }
         println("[TEST] 그림자 질주 은신=${dash.player.stealthT} 잔상=${dash.effects.count { it.kind == FxKind.AFTERIMAGE }}")
         assertTrue("그림자 질주가 은신을 남기지 않는다", dash.player.stealthT > 0f)
@@ -337,11 +348,16 @@ class ConquerorsUpdateTest {
     fun plantSupportBloomsThePoisonArrow() {
         val plain = world("Poisonburst Arrow", SkillEffectType.CHAOS)
         val bloom = world("Poisonburst Arrow", SkillEffectType.CHAOS, plantBloom = true)
-        repeat(60 * 2) { plain.update(1.0 / 60.0) }
-        repeat(60 * 2) { bloom.update(1.0 / 60.0) }
-        val plainCrystals = plain.effects.count { it.kind == FxKind.CRYSTAL }
-        println("[TEST] 재빠른 성장 없음 피해=${plain.damageDealt.toLong()} / 있음=${bloom.damageDealt.toLong()} 결정=$plainCrystals")
-        assertTrue("재빠른 성장이 꽃을 피우지 않는다", bloom.damageDealt > plain.damageDealt * 1.05 || plainCrystals > 0)
+        var plainPetals = 0
+        var bloomPetals = 0
+        repeat(60 * 2) {
+            plain.update(1.0 / 60.0)
+            bloom.update(1.0 / 60.0)
+            plainPetals = maxOf(plainPetals, plain.effects.count { fx -> fx.kind == FxKind.CRYSTAL })
+            bloomPetals = maxOf(bloomPetals, bloom.effects.count { fx -> fx.kind == FxKind.CRYSTAL })
+        }
+        println("[TEST] 재빠른 성장 없음 피해=${plain.damageDealt.toLong()} 꽃=$plainPetals / 있음=${bloom.damageDealt.toLong()} 꽃=$bloomPetals")
+        assertTrue("재빠른 성장이 꽃을 피우지 않는다", plainPetals == 0 && bloomPetals > 0)
     }
 
     @Test

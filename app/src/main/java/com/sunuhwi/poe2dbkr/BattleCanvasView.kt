@@ -271,6 +271,7 @@ class BattleCanvasView @JvmOverloads constructor(
         drawGroundFx(canvas, w)
         drawOils(canvas, w)
         drawCursedGrounds(canvas, w)
+        drawHexGrounds(canvas, w)
         drawWhirlwinds(canvas, w)
         drawFrostBombs(canvas, w)
         drawEntities(canvas, w)
@@ -1264,6 +1265,10 @@ class BattleCanvasView @JvmOverloads constructor(
             return
         }
 
+        // 저주 문양·징표 — 머리 위에 뜬 표식
+        if (e.hexT > 0f) drawHexIcon(c, w, e)
+        if (e.markT > 0f) drawMarkIcon(c, w, e)
+
         // 원소 상태이상 — 몸을 감싸는 얼음 감옥·전류·불길
         if (e.freezeT > 0f) drawIceCage(c, w, e)
         if (e.shockT > 0f) drawShockArcs(c, w, e)
@@ -1748,23 +1753,107 @@ class BattleCanvasView @JvmOverloads constructor(
         stroke.color = shade
         stroke.strokeWidth = 0.8f * s
         c.drawLine(x - 2.2f * s, headY + 3.2f * s, x + 2.2f * s, headY + 3.2f * s, stroke)
-        if (ranged) {
-            // 활
-            stroke.color = withAlpha(0xFFB99A6A.toInt(), (240 * fade).toInt().coerceIn(0, 255))
-            stroke.strokeWidth = 1.4f * s
-            rect.set(x + facing * 5f * s - 4f * s, y - 30f * s, x + facing * 5f * s + 4f * s, y - 8f * s)
-            c.drawArc(rect, if (facing > 0) 270f else 90f, 180f, false, stroke)
-        } else {
-            // 낡은 검
-            stroke.color = withAlpha(0xFFBFB49A.toInt(), (235 * fade).toInt().coerceIn(0, 255))
-            stroke.strokeWidth = 1.8f * s
-            c.drawLine(
-                x + facing * 8f * s, y - 14f * s,
-                x + facing * (14f + swing * 6f) * s, y - (26f + swing * 4f) * s, stroke,
-            )
+        val metal = withAlpha(0xFFBFB49A.toInt(), (235 * fade).toInt().coerceIn(0, 255))
+        val wood = withAlpha(0xFFB99A6A.toInt(), (240 * fade).toInt().coerceIn(0, 255))
+        val handX = x + facing * 8f * s
+        val handY = y - 17f * s
+        when (m.type.attack) {
+            MinionAttack.BOW -> {
+                // 활 — 시위를 당기고 있다
+                stroke.color = wood
+                stroke.strokeWidth = 1.4f * s
+                rect.set(x + facing * 5f * s - 4f * s, y - 30f * s, x + facing * 5f * s + 4f * s, y - 8f * s)
+                c.drawArc(rect, if (facing > 0) 270f else 90f, 180f, false, stroke)
+                stroke.strokeWidth = 0.8f * s
+                c.drawLine(x + facing * 8f * s, y - 29f * s, x + facing * 8f * s, y - 9f * s, stroke)
+            }
+            MinionAttack.BOMB -> {
+                // 손에 든 폭탄 — 심지에 불이 붙어 있다
+                fill.color = withAlpha(0xFF3B3B3B.toInt(), (240 * fade).toInt().coerceIn(0, 255))
+                c.drawCircle(handX + facing * 3f * s, handY - 2f * s, 3.4f * s, fill)
+                stroke.color = withAlpha(0xFF8A8A8A.toInt(), (230 * fade).toInt().coerceIn(0, 255))
+                stroke.strokeWidth = 0.9f * s
+                c.drawLine(handX + facing * 3f * s, handY - 5f * s, handX + facing * 5f * s, handY - 10f * s, stroke)
+                glowAt(c, handX + facing * 5f * s, handY - 11f * s, 5f * s, 0xFFFFC24D.toInt(), (200 * fade).toInt().coerceIn(0, 255))
+                // 등 뒤의 폭탄 주머니
+                fill.color = withAlpha(0xFF5A4A32.toInt(), (200 * fade).toInt().coerceIn(0, 255))
+                rect.set(x - facing * 8f * s, y - 24f * s, x - facing * 3f * s, y - 14f * s)
+                c.drawOval(rect, fill)
+            }
+            MinionAttack.FIRE_BOLT, MinionAttack.COLD_BOLT, MinionAttack.LIGHTNING_BOLT, MinionAttack.CHAOS_BOLT -> {
+                // 지팡이 끝에 뜬 원소 구슬
+                stroke.color = wood
+                stroke.strokeWidth = 1.6f * s
+                c.drawLine(handX, handY, handX + facing * 4f * s, y - 34f * s, stroke)
+                val orbColor = m.type.element.color
+                val pulse = 0.7f + 0.3f * sin((m.anim * 7f).toDouble()).toFloat()
+                glowAt(c, handX + facing * 4f * s, y - 35f * s, 9f * s * pulse, orbColor, (190 * fade).toInt().coerceIn(0, 255))
+                fill.color = withAlpha(orbColor, (235 * fade).toInt().coerceIn(0, 255))
+                c.drawCircle(handX + facing * 4f * s, y - 35f * s, 2.4f * s, fill)
+            }
+            MinionAttack.HEAL -> {
+                // 성직자 — 금빛 지팡이와 머리 위 작은 빛
+                stroke.color = withAlpha(0xFFE8D08A.toInt(), (235 * fade).toInt().coerceIn(0, 255))
+                stroke.strokeWidth = 1.6f * s
+                c.drawLine(handX, handY, handX + facing * 3f * s, y - 32f * s, stroke)
+                glowAt(c, handX + facing * 3f * s, y - 33f * s, 8f * s, 0xFFBFF7D0.toInt(), (200 * fade).toInt().coerceIn(0, 255))
+                stroke.color = withAlpha(0xFFFFF3C4.toInt(), (200 * fade).toInt().coerceIn(0, 255))
+                stroke.strokeWidth = 1.1f * s
+                c.drawOval(rect.apply { set(x - 6f * s, headY - 13f * s, x + 6f * s, headY - 9f * s) }, stroke)
+            }
+            MinionAttack.AXE -> {
+                // 외날 도끼
+                stroke.color = wood
+                stroke.strokeWidth = 1.8f * s
+                c.drawLine(handX, handY, handX + facing * (10f + swing * 5f) * s, y - (28f + swing * 4f) * s, stroke)
+                fill.color = m.type.element.color
+                path.reset()
+                val ax = handX + facing * (10f + swing * 5f) * s
+                val ay = y - (28f + swing * 4f) * s
+                path.moveTo(ax, ay)
+                path.lineTo(ax + facing * 6f * s, ay - 5f * s)
+                path.lineTo(ax + facing * 7f * s, ay + 2f * s)
+                path.lineTo(ax, ay + 3f * s)
+                path.close()
+                fill.color = alpha(0xFFBFB49A.toInt(), (235 * fade).toInt().coerceIn(0, 255))
+                c.drawPath(path, fill)
+            }
+            MinionAttack.MAUL -> {
+                // 두 손 둔기 — 굵은 자루와 네모 머리
+                stroke.color = wood
+                stroke.strokeWidth = 2.6f * s
+                c.drawLine(handX, handY + 2f * s, handX + facing * (12f + swing * 6f) * s, y - (30f + swing * 5f) * s, stroke)
+                fill.color = alpha(0xFF8A8272.toInt(), (240 * fade).toInt().coerceIn(0, 255))
+                val mx = handX + facing * (12f + swing * 6f) * s
+                val my = y - (32f + swing * 5f) * s
+                rect.set(mx - 5f * s, my - 5f * s, mx + 5f * s, my + 5f * s)
+                c.drawRect(rect, fill)
+            }
+            MinionAttack.CLAW -> {
+                // 발톱 세 개
+                stroke.color = alpha(0xFFE8E0C8.toInt(), (230 * fade).toInt().coerceIn(0, 255))
+                stroke.strokeWidth = 1.3f * s
+                for (i in 0 until 3) {
+                    c.drawLine(
+                        handX + facing * 2f * s, handY - i * 2.2f * s,
+                        handX + facing * (8f + swing * 6f) * s, handY - (4f + i * 2.4f) * s,
+                        stroke,
+                    )
+                }
+            }
+            MinionAttack.SWORD -> {
+                // 낡은 검
+                stroke.color = metal
+                stroke.strokeWidth = 1.8f * s
+                c.drawLine(
+                    handX, handY,
+                    handX + facing * (6f + swing * 6f) * s, y - (27f + swing * 4f) * s, stroke,
+                )
+            }
+            MinionAttack.NONE -> Unit
         }
-        // 작은 불꽃 (속성빛)
-        if (m.attackAnim > 0.5f) {
+        // 속성 빛 — 공격 순간 손끝이 빛난다
+        if (m.attackAnim > 0.5f && m.type.attack != MinionAttack.HEAL) {
             glowAt(c, x + facing * 12f * s, y - 20f * s, 7f * s, m.type.element.color, (140 * fade).toInt().coerceIn(0, 255))
         }
     }
@@ -1862,6 +1951,105 @@ class BattleCanvasView @JvmOverloads constructor(
         fill.color = 0xFFE8D6FF.toInt()
         c.drawCircle(x - 3f * s, y - 10f * s, 1.4f * s, fill)
         c.drawCircle(x + 3f * s, y - 10f * s, 1.4f * s, fill)
+    }
+
+    /**
+     * 저주 마법진 — 저주에 걸린 적 발밑에 회전하는 룬 원을 깐다.
+     *
+     * 저주는 폭발이 아니라 바닥에 새겨지는 사술이다. 남은 시간이 줄수록 문양도 옅어진다.
+     */
+    private fun drawHexGrounds(c: Canvas, w: BattleWorld) {
+        for (e in w.enemies) {
+            if (!e.alive || e.hexT <= 0f) continue
+            val s = e.scale
+            val t = w.elapsed.toFloat()
+            val remain = (e.hexT / e.hexDuration.coerceAtLeast(0.01f)).coerceIn(0f, 1f)
+            val pulse = 0.65f + 0.35f * sin((t * 2.6f + e.slotAngle).toDouble()).toFloat()
+            val color = hexMarkColor(e.hexElement)
+            val r = 34f * s
+            fill.color = alpha(color, ((26 + 30 * pulse) * remain).toInt().coerceIn(0, 255))
+            rect.set(e.x - r, e.y - r * 0.46f, e.x + r, e.y + r * 0.46f)
+            c.drawOval(rect, fill)
+            stroke.color = alpha(color, ((150 + 70 * pulse) * remain).toInt().coerceIn(0, 255))
+            stroke.strokeWidth = 1.5f
+            c.drawOval(e.x - r, e.y - r * 0.46f, e.x + r, e.y + r * 0.46f, stroke)
+            stroke.strokeWidth = 1f
+            c.drawOval(e.x - r * 0.66f, e.y - r * 0.30f, e.x + r * 0.66f, e.y + r * 0.30f, stroke)
+            // 돌아가는 오각 사술 문양
+            for (i in 0 until 5) {
+                val a0 = t * 0.7f + i * 1.2566f
+                val a1 = a0 + 2.09f
+                c.drawLine(
+                    e.x + cos(a0) * r * 0.78f, e.y + sin(a0) * r * 0.36f,
+                    e.x + cos(a1) * r * 0.78f, e.y + sin(a1) * r * 0.36f, stroke,
+                )
+            }
+            // 룬 글자 대신 작은 점 — 바깥 고리에 박혀 돈다
+            fill.color = alpha(color, ((130 + 60 * pulse) * remain).toInt().coerceIn(0, 255))
+            for (i in 0 until 6) {
+                val a = -t * 0.5f + i * 1.047f
+                c.drawCircle(e.x + cos(a) * r * 0.94f, e.y + sin(a) * r * 0.43f, 1.6f, fill)
+            }
+        }
+    }
+
+    /** 저주 색 — 사술은 보랏빛을 기본으로 하고 속성색을 섞는다 */
+    private fun hexMarkColor(element: DamageElement): Int = when (element) {
+        DamageElement.PHYSICAL, DamageElement.CHAOS -> 0xFFC182FF.toInt()
+        else -> blend(element.color, 0xFFC182FF.toInt(), 0.45f)
+    }
+
+    /** 적 머리 위에 떠 있는 저주 문양 — 사슬에 묶인 눈 모양이 천천히 돈다 */
+    private fun drawHexIcon(c: Canvas, w: BattleWorld, e: Enemy) {
+        val s = e.scale
+        val t = w.elapsed.toFloat()
+        val remain = (e.hexT / e.hexDuration.coerceAtLeast(0.01f)).coerceIn(0f, 1f)
+        val color = hexMarkColor(e.hexElement)
+        val cx = e.x
+        val cy = e.y - 74f * s - sin((t * 3.1f + e.slotAngle).toDouble()).toFloat() * 2.5f
+        val rad = 7.5f * s
+        val a = ((150 + 80 * remain).toInt()).coerceIn(0, 255)
+        fill.color = alpha(color, (a * 0.35f).toInt())
+        c.drawCircle(cx, cy, rad * 1.5f, fill)
+        stroke.color = alpha(color, a)
+        stroke.strokeWidth = 1.4f
+        // 마름모 테두리
+        path.reset()
+        path.moveTo(cx, cy - rad)
+        path.lineTo(cx + rad * 0.8f, cy)
+        path.lineTo(cx, cy + rad)
+        path.lineTo(cx - rad * 0.8f, cy)
+        path.close()
+        c.drawPath(path, stroke)
+        // 가운데 눈동자
+        fill.color = alpha(color, a)
+        c.drawCircle(cx, cy, rad * 0.28f, fill)
+        // 회전하는 사슬 조각
+        stroke.strokeWidth = 1f
+        for (i in 0 until 4) {
+            val ang = t * 1.4f + i * 1.571f
+            c.drawCircle(cx + cos(ang) * rad * 1.25f, cy + sin(ang) * rad * 1.25f, 1.2f, fill)
+        }
+    }
+
+    /** 징표 — 대상 머리 위의 과녁 표식 */
+    private fun drawMarkIcon(c: Canvas, w: BattleWorld, e: Enemy) {
+        val s = e.scale
+        val t = w.elapsed.toFloat()
+        val color = 0xFFE8D9B8.toInt()
+        val cx = e.x
+        val cy = e.y - 78f * s
+        val rad = 8f * s
+        val a = (150 + 90 * sin((t * 3.4f + e.slotAngle).toDouble()).toFloat()).toInt().coerceIn(0, 255)
+        stroke.color = alpha(color, a)
+        stroke.strokeWidth = 1.4f
+        c.drawCircle(cx, cy, rad, stroke)
+        c.drawCircle(cx, cy, rad * 0.45f, stroke)
+        stroke.strokeWidth = 1f
+        c.drawLine(cx - rad * 1.5f, cy, cx - rad, cy, stroke)
+        c.drawLine(cx + rad, cy, cx + rad * 1.5f, cy, stroke)
+        c.drawLine(cx, cy - rad * 1.5f, cx, cy - rad, stroke)
+        c.drawLine(cx, cy + rad, cx, cy + rad * 1.5f, stroke)
     }
 
     /** 저주받은 지대 — 보랏빛 늪과 두꺼비가 깨어나는 무늬 */
@@ -2976,6 +3164,22 @@ class BattleCanvasView @JvmOverloads constructor(
         }
     }
 
+    /** 징표 이펙트 — 표식이 링을 그리며 사라진다 */
+    private fun drawMarkFx(c: Canvas, fx: Fx, t: Float) {
+        val a = (1f - t).coerceIn(0f, 1f)
+        val r = fx.radius * (1.1f - 0.25f * t)
+        stroke.color = alpha(fx.color, (200 * a).toInt().coerceIn(0, 255))
+        stroke.strokeWidth = 1.5f
+        c.drawCircle(fx.x, fx.y, r, stroke)
+        for (i in 0 until 4) {
+            val ang = i * 1.571f + t * 2f
+            c.drawLine(
+                fx.x + cos(ang) * r * 0.6f, fx.y + sin(ang) * r * 0.6f,
+                fx.x + cos(ang) * r * 1.3f, fx.y + sin(ang) * r * 1.3f, stroke,
+            )
+        }
+    }
+
     private fun drawAirFx(c: Canvas, w: BattleWorld) {
         for (fx in w.effects) {
             val t = 1f - (fx.life / max(0.0001f, fx.maxLife)).coerceIn(0f, 1f)
@@ -2998,6 +3202,7 @@ class BattleCanvasView @JvmOverloads constructor(
                 FxKind.SMOKE -> drawSmoke(c, fx, t)
                 FxKind.SHATTER -> Unit
                 FxKind.CYCLONE -> Unit
+                FxKind.MARK -> drawMarkFx(c, fx, t)
                 else -> Unit
             }
         }
