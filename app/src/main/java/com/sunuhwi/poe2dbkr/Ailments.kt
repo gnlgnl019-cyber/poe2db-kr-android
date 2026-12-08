@@ -72,4 +72,54 @@ object Ailments {
     /** 동결 이름 — 기록·화면 표시 */
     const val FREEZE_LABEL = "빙결"
     const val SHOCK_LABEL = "감전"
+
+    // ------------------------------------------------------------- 방어구 파괴
+
+    /** 방어구가 부서진 채로 남는 시간(초) */
+    const val ARMOUR_BREAK_TIME = 4.0f
+
+    /** 방어구가 부서진 적이 더 받는 피해(%) — poe2db: 방어구가 완전히 파괴되면 물리 피해가 커진다 */
+    const val ARMOUR_BREAK_TAKEN_PCT = 15.0
+
+    val armourBreakMultiplier: Double get() = 1.0 + ARMOUR_BREAK_TAKEN_PCT / 100.0
+    const val ARMOUR_BREAK_LABEL = "방어구 파괴"
+
+    // ------------------------------------------------------------- 고정
+
+    /** 땅·가시·사슬에 고정되어 움직이지 못하는 시간(초) */
+    const val PIN_TIME = 1.4f
+    const val PIN_LABEL = "고정"
+
+    /** 기절 — 짧게 굳는다 */
+    const val STUN_TIME = 0.8f
+    const val STUN_LABEL = "기절"
+
+    // ------------------------------------------------------------- 중독
+
+    /** 중독 지속 시간(초) */
+    const val POISON_TIME = 3.0f
+
+    /** 중독 피해는 그 타격의 이 비율만큼 매초 들어간다 (겹치면 센 쪽을 쓴다) */
+    const val POISON_SHARE = 0.10
+    const val POISON_LABEL = "중독"
+
+    fun poisonDps(hit: Double, magnitudePct: Double): Double {
+        val mul = 1.0 + magnitudePct.coerceIn(0.0, 300.0) / 100.0
+        val dps = hit.coerceAtLeast(0.0) * POISON_SHARE * mul
+        return if (dps.isFinite() && dps > 0.0) dps else 0.0
+    }
+
+    // ------------------------------------------------------------- 출혈
+
+    /** 출혈 지속 시간(초) */
+    const val BLEED_TIME = 3.4f
+
+    /** 출혈 피해는 그 타격의 이 비율만큼 매초 들어간다 */
+    const val BLEED_SHARE = 0.12
+    const val BLEED_LABEL = "출혈"
+
+    fun bleedDps(hit: Double): Double {
+        val dps = hit.coerceAtLeast(0.0) * BLEED_SHARE
+        return if (dps.isFinite() && dps > 0.0) dps else 0.0
+    }
 }

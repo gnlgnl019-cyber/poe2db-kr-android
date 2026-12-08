@@ -47,7 +47,9 @@ object SkillPreview {
             SkillMotion.LIGHTNING_ARROW, SkillMotion.ICE_SHOT, SkillMotion.TORNADO_SHOT,
             SkillMotion.BARRAGE, SkillMotion.ARROW_RAIN, SkillMotion.POISON_SHOT -> WeaponVisualType.BOW
             SkillMotion.CROSSBOW_VOLLEY, SkillMotion.GRENADE, SkillMotion.OIL_GRENADE,
-            SkillMotion.OIL_BARRAGE -> WeaponVisualType.CROSSBOW
+            SkillMotion.OIL_BARRAGE, SkillMotion.CROSSBOW_SHOT -> WeaponVisualType.CROSSBOW
+            SkillMotion.SNIPE, SkillMotion.DETONATING_ARROW -> WeaponVisualType.BOW
+            SkillMotion.ARMOUR_BREAK, SkillMotion.PERFECT_STRIKE -> WeaponVisualType.MACE
             SkillMotion.PUNCH, SkillMotion.KILLING_PALM -> WeaponVisualType.NONE
             else -> WeaponVisualType.STAFF
         }
@@ -128,6 +130,8 @@ object SkillPreview {
             ehp = 26_000.0,
             dpsBase = DPS,
             motion = motion,
+            // 형태 변환 스킬은 미리보기에서도 그 야수(곰·늑대인간·와이번)로 변신해 싸운다.
+            beast = profile.beastForm,
             minions = minionPlanOf(profile, item),
         )
     }

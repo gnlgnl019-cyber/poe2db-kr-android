@@ -1,82 +1,150 @@
 #!/usr/bin/env python3
-"""분류표를 사람이 읽는 문서로 뽑는다.
+"""461종 표와 앱 표를 사람이 읽는 문서로 뽑는다.
 
-`scripts/classify_skill_gems.py`가 만든 `.cache/motion/classified.tsv`를 읽어
-`docs/skill-motions.md`에 스킬 젬 461개의 속성·형태·모션·무기·소환수 표를 적는다.
+`app/src/test/resources/skill-gems-461.tsv`(선우휘님이 준 표)와
+`SkillProfiles.kt`의 GEMS 표, `SkillGemEffects.kt`의 효과 표를 읽어
+`docs/skill-motions.md`에 스킬별 사용 무기·동작·속성·효과를 적는다.
+
+    python3 scripts/make_skill_motion_doc.py
 """
-from collections import Counter, defaultdict
+import re
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / ".cache/motion/classified.tsv"
+TSV = ROOT / "app/src/test/resources/skill-gems-461.tsv"
+PROFILES = ROOT / "app/src/main/java/com/sunuhwi/poe2dbkr/SkillProfiles.kt"
+MOTIONS = ROOT / "app/src/main/java/com/sunuhwi/poe2dbkr/SkillMotions.kt"
+EFFECTS = ROOT / "app/src/main/java/com/sunuhwi/poe2dbkr/SkillGemEffects.kt"
 OUT = ROOT / "docs/skill-motions.md"
 
-# SkillForms.motionOf 와 같은 규칙
-MOTION = {
-    "STRIKE": "기본 공격", "MULTI_STRIKE": "연속 찌르기", "STAB": "연속 찌르기", "CLEAVE": "휩쓸기",
-    "SLAM": "내려찍기", "LEAP_SLAM": "도약 강타", "FISSURE": "대지 균열", "WHIRL": "회오리바람",
-    "WHIRLING_ASSAULT": "선회 공격", "WHIRL_SLASH": "소용돌이 베기", "TWISTER": "돌개바람",
-    "BELL": "폭풍의 종", "SHIELD": "방패 돌진", "SHIELD_THROW": "창 던지기",
-    "SPEAR_THRUST": "창 찌르기", "SPEAR_THROW": "창 던지기", "STAFF_SPIN": "육척봉 회전",
-    "FLAIL": "도리깨 휘두르기", "UNARMED": "연타", "DASH_STRIKE": "살상 장법", "FLICKER": "점멸 타격",
-    "DASH": "그림자 질주", "WIND": "바람 칼날", "KNIVES": "영체 단검", "BLADE_VORTEX": "칼날 소용돌이",
-    "BOW": "기본 공격", "VOLLEY": "연발 사격", "ARROW_RAIN": "화살비", "LIGHTNING_ARROW": "번개 화살",
-    "ICE_SHOT": "얼음 화살", "TORNADO_SHOT": "회오리 사격", "CROSSBOW": "기본 공격",
-    "CROSSBOW_VOLLEY": "쇠뇌 연사", "GRENADE": "폭발 유탄", "OIL_GRENADE": "기름 유탄",
-    "PROJECTILE": "주문 투사체", "CHAOS_BOLT": "카오스 투사체", "CHAOS_SPREAD": "전염",
-    "CHAIN": "연쇄 번개", "SPELL_ORB": "보주", "ELEMENT_NOVA": "폭발 파동", "ELEMENT_BURST": "폭발",
-    "SKY_STRIKE": "혜성", "LIGHTNING_STRIKE": "낙뢰", "BEAM": "집중 광선", "GROUND_DOT": "화염 벽",
-    "GROUND_RUNE": "부적", "POISON_CLOUD": "독구름", "POISON_SHOT": "맹독 사격",
-    "MINION": "소환", "COMMAND": "명령", "CURSE": "저주", "MARK": "징표", "HEX_BLAST": "사술 폭발",
-    "TRAP": "덫", "TOTEM": "주문 토템", "CRY": "함성", "BANNER": "깃발", "AURA": "오라",
-    "SELF_BUFF": "버프", "BEAR": "야수 강타", "WOLF": "휩쓸기", "WYVERN": "와이번 숨결",
-    "BEAST_HOWL": "야수 포효", "OIL": "기름 포화", "SPARK": "전기불꽃", "FROST_BOMB": "서리 폭탄",
-    "DARKNESS": "어둠", "SPIRIT_GUST": "켈라리의 기만",
+ELEMENT_KO = {"PHYSICAL": "물리", "FIRE": "화염", "COLD": "냉기", "LIGHTNING": "번개", "CHAOS": "카오스"}
+WEAPON_KO = {
+    "BOW": "활", "CROSSBOW": "쇠뇌", "STAFF": "지팡이", "WAND": "마법봉", "SCEPTRE": "부적",
+    "QUARTERSTAFF": "육척봉", "SPEAR": "창", "SWORD": "검", "AXE": "도끼", "MACE": "철퇴",
+    "DAGGER": "단검", "CLAW": "클로", "FLAIL": "도리깨", "SHIELD": "방패", "NONE": "맨손",
 }
 
 
-def main():
-    rows = [l.split("\t") for l in SRC.read_text().split("\n") if l.strip()]
-    by_element = Counter(r[3] for r in rows)
-    by_form = Counter(r[4] for r in rows)
-    by_motion = Counter(MOTION.get(r[4], r[4]) for r in rows)
+def motion_labels() -> dict[str, str]:
+    src = MOTIONS.read_text(encoding="utf-8")
+    return dict(re.findall(r"^\s{4}([A-Z_]+)\(\"([^\"]+)\"\)", src, re.M))
+
+
+def sheet() -> list[dict]:
+    rows = []
+    for line in TSV.read_text(encoding="utf-8").splitlines()[1:]:
+        p = line.split("\t")
+        if len(p) < 7 or not p[0].strip():
+            continue
+        name = p[1]
+        open_ = name.rfind("(")
+        close = name.rfind(")")
+        rows.append(
+            {
+                "no": p[0].strip(),
+                "ko": name[:open_].strip() if open_ >= 0 else name.strip(),
+                "en": name[open_ + 1 : close].strip() if open_ >= 0 else "",
+                "weapon": p[2].strip(),
+                "type": p[3].strip(),
+                "element": p[4].strip(),
+                "motion": p[5].strip(),
+                "effect": p[6].strip(),
+            }
+        )
+    return rows
+
+
+def app_table() -> dict[str, dict]:
+    src = PROFILES.read_text(encoding="utf-8")
+    out = {}
+    for m in re.finditer(
+        r'SkillProfile\("([^"]*)",\s*"([^"]*)",\s*SkillElement\.(\w+),\s*SkillForm\.(\w+),\s*'
+        r'WeaponVisualType\.(\w+),\s*(null|"[^"]*"),\s*SkillMotion\.(\w+)(?:,\s*BeastForm\.(\w+))?\)',
+        src,
+    ):
+        out[m.group(1)] = {
+            "element": m.group(3),
+            "form": m.group(4),
+            "weapon": m.group(5),
+            "minion": m.group(6),
+            "motion": m.group(7),
+        }
+    return out
+
+
+def effect_table() -> dict[str, list[str]]:
+    src = EFFECTS.read_text(encoding="utf-8")
+    names = {
+        "shock": "감전", "freeze": "동결", "ignite": "점화", "poison": "중독", "bleed": "출혈",
+        "pin": "고정", "armourBreak": "방어구 파괴", "knockback": "밀어내기", "stun": "기절",
+        "slow": "감속", "curse": "저주", "mark": "징표", "spread": "전염", "hexblast": "사술 폭발",
+        "remnant": "잔류물", "offering": "공물", "corpse": "시신", "cull": "마무리",
+    }
+    out = {}
+    for m in re.finditer(r'"(.*?)" to SkillEffectSpec\(([^)]*)\),', src):
+        tags = [names[k] for k in names if re.search(rf"\b{k} = true", m.group(2))]
+        if tags:
+            out[m.group(1)] = tags
+    return out
+
+
+def main() -> None:
+    labels = motion_labels()
+    rows = sheet()
+    table = app_table()
+    effects = effect_table()
+    missing = [r["ko"] for r in rows if r["ko"] not in table]
+    if missing:
+        raise SystemExit(f"앱 표에 없는 스킬: {missing}")
+
+    by_element = Counter(app_table()[r["ko"]]["element"] for r in rows)
+    by_weapon = Counter(table[r["ko"]]["weapon"] for r in rows)
+    by_motion = Counter(table[r["ko"]]["motion"] for r in rows)
+
     lines = [
-        "# 스킬 젬 인게임 모션 전수표",
+        "# 스킬 젬 461종 사용 무기·동작·효과 전수표",
         "",
-        "카탈로그의 액티브 스킬 젬 461개를 poe2db 태그와 설명으로 하나씩 분류한 결과다.",
-        "속성(물리·화염·냉기·번개·카오스)과 동작 형태를 따로 정하고, 그 둘로 모션·무기·소환수 행동을 고른다.",
+        "`app/src/test/resources/skill-gems-461.tsv`(선우휘님이 준 스킬 표)를 그대로 앱에 옮긴 결과다.",
+        "표의 **사용 무기**가 손에 드는 무기(`WeaponVisualType`)가 되고, **스킬 사용 모션**이 그 스킬만의",
+        "동작(`SkillMotion`)이 되며, **효과** 열의 상태이상·고정·방어구 파괴·밀어내기·마무리가",
+        "전투(`BattleSim`)에서 실제로 걸린다.",
         "",
-        "`scripts/classify_skill_gems.py`가 표를 만들고 `SkillProfiles.kt`가 앱에서 같은 표를 쓴다.",
-        "`SkillProfileAuditTest`가 461건 전수를 다시 검증한다 (표에 없는 스킬 0건, 근거 없이 번개가 되는 스킬 0건).",
+        "- 표를 앱 코드로 옮기는 곳: `scripts/apply_skill_tsv.py` (`SkillProfiles.kt`의 GEMS, `SkillGemEffects.kt`)",
+        "- 전수 검증: `SkillTsvParityTest` — 461행의 무기·모션·속성·효과가 앱 표와 모두 같은지 보고,",
+        "  대표 스킬을 실제 전투에 돌려 고정·방어구 파괴·중독·출혈이 걸리는지 확인한다.",
         "",
-        "## 속성 분포",
+        "## 분포",
         "",
         "| 속성 | 스킬 수 |",
         "|---|---|",
     ]
     for el, n in by_element.most_common():
-        lines.append(f"| {el} | {n} |")
-    lines += ["", "## 모션 분포", "", "| 모션 | 스킬 수 |", "|---|---|"]
+        lines.append(f"| {ELEMENT_KO.get(el, el)} | {n} |")
+    lines += ["", "| 사용 무기 | 스킬 수 |", "|---|---|"]
+    for w, n in by_weapon.most_common():
+        lines.append(f"| {WEAPON_KO.get(w, w)} | {n} |")
+    lines += ["", "| 동작 | 스킬 수 |", "|---|---|"]
     for m, n in by_motion.most_common():
-        lines.append(f"| {m} | {n} |")
-    lines += ["", f"모션 {len(by_motion)}종 · 동작 형태 {len(by_form)}종.", ""]
+        lines.append(f"| {labels.get(m, m)} | {n} |")
 
-    grouped = defaultdict(list)
+    lines += [
+        "",
+        "## 전수표",
+        "",
+        "| # | 스킬 | 영문 | 표의 사용 무기 | 앱의 무기 | 동작 | 속성 | 효과 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for r in rows:
-        grouped[r[3]].append(r)
-    for el in ["물리", "화염", "냉기", "번개", "카오스"]:
-        if not grouped[el]:
-            continue
-        lines += [f"## {el} ({len(grouped[el])})", "", "| 스킬 | 영문 | 태그 | 형태 | 모션 | 무기 | 소환수 |", "|---|---|---|---|---|---|---|"]
-        for ko, en, tags, e, form, weapon, minion in sorted(grouped[el], key=lambda x: (x[4], x[1])):
-            lines.append(
-                f"| {ko} | {en} | {tags.replace(',', ' ')} | {form} | {MOTION.get(form, form)} | "
-                f"{weapon} | {minion if minion != '-' else ''} |"
-            )
-        lines.append("")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(lines))
-    print(f"{OUT} · 스킬 {len(rows)}건 · 모션 {len(by_motion)}종")
+        t = table[r["ko"]]
+        eff = ", ".join(effects.get(r["ko"], [])) or "-"
+        lines.append(
+            f"| {r['no']} | {r['ko']} | {r['en']} | {r['weapon']} | {WEAPON_KO.get(t['weapon'], t['weapon'])} | "
+            f"{labels.get(t['motion'], t['motion'])} | {ELEMENT_KO.get(t['element'], t['element'])} | {eff} |"
+        )
+    lines.append("")
+    OUT.write_text("\n".join(lines), encoding="utf-8")
+    print(f"{OUT.relative_to(ROOT)}: {len(rows)}행 · 동작 {len(by_motion)}종 · 무기 {len(by_weapon)}종")
 
 
 if __name__ == "__main__":

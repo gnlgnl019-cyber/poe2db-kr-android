@@ -718,6 +718,81 @@ object SkillPoses {
         Frame(1f, crouch = 1f, lean = 0.06f, shF = 0.38f, elF = 0.30f, shB = -0.16f, elB = 0.26f, wep = 0.86f),
     )
 
+    // ---------------------------------------------------------------- 461종 표의 전용 동작
+
+    /** 집중 사격: 활을 끝까지 당겨 오래 견디다 놓는다 — 당기는 시간이 길다 */
+    private val SNIPE = frames(
+        Frame(0f, lean = -0.08f, shF = 1.48f, elF = 0.02f, shB = 1.05f, elB = -1.70f,
+            thF = 0.30f, thB = -0.28f, wep = 0f),
+        Frame(0.55f, lean = -0.16f, head = -0.08f, crouch = 1.5f, shF = 1.50f, elF = 0f, shB = 1.10f, elB = -2.95f,
+            thF = 0.36f, thB = -0.32f, wep = 0f),
+        Frame(0.68f, lean = 0.22f, crouch = 2.5f, shF = 1.20f, elF = 0.26f, shB = -0.75f, elB = 0.50f,
+            thF = 0.34f, thB = -0.30f, wep = 0f),
+        Frame(1f, lean = 0f, shF = 1.40f, elF = 0.12f, shB = 0.70f, elB = -1.00f, wep = 0f),
+    )
+
+    /** 폭발 화살: 활을 낮게 들고 짧게 쏜 뒤 손을 앞으로 뻗어 기폭을 알린다 */
+    private val DETONATING_ARROW = frames(
+        Frame(0f, crouch = 2f, lean = 0.10f, shF = 1.30f, elF = 0.12f, shB = 0.85f, elB = -1.30f,
+            thF = 0.32f, thB = -0.28f, wep = 0f),
+        Frame(0.34f, lean = -0.04f, shF = 1.34f, elF = 0.16f, shB = -0.60f, elB = 0.40f, wep = 0f),
+        Frame(0.60f, lean = 0.24f, hip = 4f, shF = 1.62f, elF = 0.02f, shB = -0.70f, elB = 0.60f, wep = 0f),
+        Frame(1f, lean = 0.06f, shF = 0.55f, elF = 0.40f, shB = -0.20f, elB = 0.30f, wep = 0.2f),
+    )
+
+    /** 방어구 파괴: 어깨를 앞으로 넣어 밀치고 철퇴를 짧게 내려꽂는다 */
+    private val ARMOUR_BREAK = frames(
+        Frame(0f, lean = -0.12f, shF = -0.80f, elF = 1.05f, shB = -0.50f, elB = 0.70f,
+            wep = -1.15f, thF = 0.26f, thB = -0.26f),
+        Frame(0.34f, crouch = 5f, lean = 0.52f, hip = 6f, shF = 1.40f, elF = 0.20f, shB = 0.90f, elB = 0.45f,
+            wep = 0.55f, thF = 0.52f, knF = 0.60f, thB = -0.40f, knB = 0.50f),
+        Frame(0.62f, crouch = 3f, lean = 0.34f, hip = 3f, shF = 1.20f, elF = 0.30f, shB = 0.35f, elB = 0.40f,
+            wep = 1.05f),
+        Frame(1f, lean = 0.05f, shF = 0.40f, elF = 0.30f, shB = -0.15f, elB = 0.26f, wep = 0.9f),
+    )
+
+    /** 완벽한 타격: 무릎을 깊이 굽혀 힘을 모았다가 두 손으로 머리 위에서 내려친다 */
+    private val PERFECT_STRIKE = frames(
+        Frame(0f, crouch = 6f, lean = 0.30f, head = 0.10f, shF = -1.10f, elF = 0.90f, shB = -1.30f, elB = 0.85f,
+            wep = -1.90f, thF = 0.42f, knF = 0.62f, thB = -0.36f, knB = 0.55f, two = true),
+        Frame(0.46f, crouch = 10f, lean = 0.10f, head = -0.16f, shF = -2.60f, elF = 0.30f, shB = -2.45f, elB = 0.30f,
+            wep = -2.60f, thF = 0.50f, knF = 0.75f, thB = -0.42f, knB = 0.65f, two = true),
+        Frame(0.66f, crouch = 12f, lean = 0.80f, head = 0.14f, shF = 0.40f, elF = 0.20f, shB = 0.30f, elB = 0.24f,
+            wep = 0.60f, thF = 0.62f, knF = 0.86f, thB = -0.44f, knB = 0.74f, two = true),
+        Frame(0.84f, crouch = 7f, lean = 0.48f, shF = 0.60f, elF = 0.35f, shB = 0.10f, elB = 0.30f, wep = 0.95f, two = true),
+        Frame(1f, crouch = 2f, lean = 0.12f, shF = 0.40f, elF = 0.30f, shB = -0.12f, elB = 0.26f, wep = 0.9f),
+    )
+
+    /** 쇠뇌 사격: 볼트를 장전해 겨누고 반동에 상체가 젖혀진다 */
+    private val CROSSBOW_SHOT = frames(
+        Frame(0f, lean = 0.06f, shF = 1.30f, elF = 0.28f, shB = 1.05f, elB = 0.60f, wep = 0.05f,
+            thF = 0.24f, thB = -0.24f),
+        Frame(0.30f, lean = -0.18f, crouch = 1.5f, shF = 1.24f, elF = 0.34f, shB = 0.95f, elB = 0.66f, wep = 0f,
+            thF = 0.30f, thB = -0.28f),
+        Frame(0.52f, lean = -0.28f, shF = 1.12f, elF = 0.42f, shB = 0.85f, elB = 0.72f, wep = -0.06f),
+        Frame(1f, lean = 0.04f, shF = 1.32f, elF = 0.26f, shB = 1.06f, elB = 0.58f, wep = 0.04f),
+    )
+
+    /** 낙하 폭격: 두 팔을 하늘로 뻗어 부르고, 떨어지는 동안 손을 아래로 누른다 */
+    private val SKY_BOMBARD = frames(
+        Frame(0f, lean = -0.22f, head = -0.30f, shF = -2.60f, elF = -0.20f, shB = -2.45f, elB = -0.20f,
+            wep = -2.45f, thF = 0.20f, thB = -0.22f),
+        Frame(0.30f, rise = 2f, lean = -0.30f, head = -0.38f, shF = -2.85f, elF = -0.30f, shB = -2.70f, elB = -0.28f,
+            wep = -2.70f),
+        Frame(0.62f, crouch = 5f, lean = 0.42f, head = 0.06f, shF = 0.75f, elF = 0.25f, shB = 0.35f, elB = 0.30f,
+            wep = 0.45f, thF = 0.40f, knF = 0.50f, thB = -0.32f, knB = 0.40f),
+        Frame(1f, crouch = 1f, lean = 0.10f, shF = 0.42f, elF = 0.32f, shB = -0.12f, elB = 0.26f, wep = 0.85f),
+    )
+
+    /** 지대 마법: 손끝으로 바닥에 원을 그리고 유지한다 */
+    private val GROUND_ZONE = frames(
+        Frame(0f, crouch = 3f, lean = 0.16f, shF = 0.80f, elF = 0.55f, shB = -0.30f, elB = 0.60f,
+            wep = 0.5f, thF = 0.30f, knF = 0.34f, thB = -0.28f, knB = 0.30f),
+        Frame(0.34f, crouch = 4f, lean = 0.30f, shF = 1.35f, elF = 0.30f, shB = 0.20f, elB = 0.45f, wep = 0.15f),
+        Frame(0.60f, crouch = 2f, lean = 0.10f, shF = 0.60f, elF = 0.65f, shB = -0.35f, elB = 0.55f, wep = -0.35f),
+        Frame(1f, lean = 0.04f, shF = 0.36f, elF = 0.28f, shB = -0.15f, elB = 0.25f, wep = 0.85f),
+    )
+
     private fun trackFor(motion: SkillMotion, form: AttackForm): List<Frame> {
         val named = when (motion) {
             SkillMotion.WHIRLING_SLASH -> WHIRLING_SLASH
@@ -774,6 +849,13 @@ object SkillPoses {
             SkillMotion.DARKNESS -> DARKNESS
             SkillMotion.COVENANT -> COVENANT
             SkillMotion.WIND_BLADE -> WIND_BLADE
+            SkillMotion.SNIPE -> SNIPE
+            SkillMotion.DETONATING_ARROW -> DETONATING_ARROW
+            SkillMotion.ARMOUR_BREAK -> ARMOUR_BREAK
+            SkillMotion.PERFECT_STRIKE -> PERFECT_STRIKE
+            SkillMotion.CROSSBOW_SHOT -> CROSSBOW_SHOT
+            SkillMotion.SKY_BOMBARD -> SKY_BOMBARD
+            SkillMotion.GROUND_ZONE -> GROUND_ZONE
             else -> emptyList()
         }
         return if (named.isNotEmpty()) named else defaultTrack(form)

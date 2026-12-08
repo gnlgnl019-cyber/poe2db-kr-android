@@ -138,7 +138,8 @@ class BuildSkillPriorityTest {
     fun clearTallyKeepsTheMainSkillAndKeepsHeraldsInCheck() {
         val stats = BattleSetup.statsFor(monkBuild(), spiritCatalog = catalog)
         assertNotNull(stats)
-        val world = BattleWorld(stats!!, BattleMode.MAP, 25, false, null)
+        // 시드를 고정해 전령의 조건부 낙뢰 횟수가 실행마다 달라지지 않게 한다.
+        val world = BattleWorld(stats!!, BattleMode.MAP, 25, false, null, seed = 20_261_208L)
         repeat((12.0 * 60).toInt()) { world.update(1.0 / 60.0) }
         val rows = world.skillTally()
         val names = rows.map { it.name }

@@ -182,7 +182,8 @@ class SkillProfileAuditTest {
         println("[TEST] lookup 석궁 사격 = " + SkillProfiles.tableLookup("", "석궁 사격"))
         println("[TEST] lookup 돌개바람 = " + SkillProfiles.tableLookup("", "돌개바람"))
         assertEquals(SkillForm.CROSSBOW, SkillProfiles.ofNames("", "석궁 사격").form)
-        assertEquals(SkillMotion.DEFAULT, SkillMotions.detect("석궁 사격"))
+        // 표의 사용 모션은 "기본 공격"이지만 쇠뇌는 볼트를 장전해 쏘는 제 동작을 쓴다.
+        assertEquals(SkillMotion.CROSSBOW_SHOT, SkillMotions.detect("석궁 사격"))
         assertEquals(SkillMotion.TWISTER, SkillMotions.detect("Twister"))
     }
 

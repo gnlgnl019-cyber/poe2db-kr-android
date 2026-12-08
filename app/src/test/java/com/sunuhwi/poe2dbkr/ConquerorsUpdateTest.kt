@@ -250,7 +250,7 @@ class ConquerorsUpdateTest {
             Triple("카루이 깃발", SkillMotion.BANNER, SkillEffectType.MELEE),
             Triple("화살비", SkillMotion.ARROW_RAIN, SkillEffectType.ICE),
             Triple("독 폭발 화살", SkillMotion.POISON_SHOT, SkillEffectType.CHAOS),
-            Triple("석궁 사격", SkillMotion.DEFAULT, SkillEffectType.MELEE),
+            Triple("석궁 사격", SkillMotion.CROSSBOW_SHOT, SkillEffectType.MELEE),
             Triple("연쇄 번개", SkillMotion.CHAIN_BOLT, SkillEffectType.LIGHTNING),
             Triple("서리 화살침", SkillMotion.FROST_BOLT, SkillEffectType.ICE),
             Triple("화염 벽", SkillMotion.FLAME_WALL, SkillEffectType.FIRE),

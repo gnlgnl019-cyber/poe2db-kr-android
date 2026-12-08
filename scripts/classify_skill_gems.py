@@ -9,7 +9,10 @@
 를 정하고, 결과를 TSV와 Kotlin 표로 뽑는다.
 
 분류는 규칙(태그 + 설명 문장 + 이름)으로 하고, 규칙이 놓치는 스킬만 OVERRIDE에 적는다.
-결과 표는 `SkillProfiles.kt`의 GEMS 표로 들어가고, 앱은 표에 없는 새 스킬만 규칙으로 고른다.
+
+2026-12-08부터는 선우휘님이 준 461행 표(`app/src/test/resources/skill-gems-461.tsv`)가 기준이다.
+앱 표(`SkillProfiles.kt`의 GEMS)와 효과 표는 `scripts/apply_skill_tsv.py`가 그 표에서 옮기고,
+이 스크립트는 규칙 분류가 표와 얼마나 다른지 견줘 보는 용도로 남겨 둔다.
 
     python3 scripts/classify_skill_gems.py            # 요약과 TSV
     python3 scripts/classify_skill_gems.py kotlin     # SkillProfiles.kt 표 출력

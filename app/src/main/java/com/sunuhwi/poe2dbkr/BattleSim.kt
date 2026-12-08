@@ -248,6 +248,9 @@ data class BattlePlayerStats(
     /** 감전 증폭 보조처럼 감전을 더 세게 거는지 */
     val shockBoost: Boolean = false,
 
+    /** 이 스킬이 적에게 거는 상태·디버프 (461종 표의 효과 열) */
+    val effect: SkillEffectSpec = SkillGemEffects.of(skillName),
+
     /** 원소 관통 보조 수치 (%) */
     val penetratePct: Double = 0.0,
 
@@ -509,6 +512,23 @@ class Enemy(
 
     /** 기름에 젖어 노출된 시간 — 총 원소 저항이 낮아진 것으로 본다 */
     var oilT = 0f
+
+    /** 방어구가 부서진 채로 남은 시간 — 받는 피해가 커진다 */
+    var armourBreakT = 0f
+
+    /** 고정·기절 — 발이 묶여 움직이지 못하는 시간 */
+    var pinT = 0f
+
+    /** 중독 — 초마다 카오스 피해가 들어간다 */
+    var poisonT = 0f
+    var poisonDps = 0.0
+
+    /** 출혈 — 초마다 물리 피해가 들어간다 */
+    var bleedT = 0f
+    var bleedDps = 0.0
+
+    val armourBroken: Boolean get() = armourBreakT > 0f
+    val pinned: Boolean get() = pinT > 0f
 }
 
 /**
@@ -1275,6 +1295,10 @@ class BattleWorld(
     /** 철의 수호가 모아 둔 물리 피해 */
     private var ironWardStored = 0.0
     private var ironWardTimer = 0f
+    /** 이번 전투에서 줍힌 잔류물 수 (효과 열의 "잔류물") */
+    var remnantCount = 0
+        private set
+
     /** 독성 운반자가 모아 둔 중독 피해 */
     private var plagueStored = 0.0
     private var plagueTimer = 0f
@@ -2788,6 +2812,13 @@ class BattleWorld(
             SkillMotion.DARKNESS -> darknessVeil(target, damage, crit)
             SkillMotion.COVENANT -> openCovenant(target, damage)
             SkillMotion.WIND_BLADE -> windBlade(target, damage, crit, angle)
+            SkillMotion.SNIPE -> snipeShot(target, damage, crit, angle)
+            SkillMotion.DETONATING_ARROW -> detonatingArrow(target, damage, crit, angle)
+            SkillMotion.ARMOUR_BREAK -> armourBreak(target, damage, crit, angle)
+            SkillMotion.PERFECT_STRIKE -> perfectStrike(target, damage, crit, angle)
+            SkillMotion.CROSSBOW_SHOT -> crossbowSingle(target, damage, crit, angle)
+            SkillMotion.SKY_BOMBARD -> skyBombard(target, damage, crit)
+            SkillMotion.GROUND_ZONE -> groundZone(target, damage)
             else -> return false
         }
         return true
@@ -4158,6 +4189,116 @@ class BattleWorld(
         shake = max(shake, 3.4f)
     }
 
+    // ------------------------------------------------------------ 461종 표의 전용 동작
+
+    /** 집중 사격(저격) — 시위를 오래 당겨 힘을 모은 화살 한 발이 적을 꿰뚫는다 */
+    private fun snipeShot(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.attackAnim = 1f
+        player.facing = angle
+        val color = stats.fx.element.color
+        // 모으는 동안 손끝에 빛이 맺히고 사거리가 표시된다
+        val bx = player.x + cos(angle) * 30f
+        val by = player.y + sin(angle) * 30f - 24f
+        addFx(FxKind.RING, bx, by, radius = aoe(24f), life = 0.5f, color = color, width = 1.1f)
+        addFx(FxKind.AURA, bx, by, radius = aoe(18f), life = 0.5f, color = color)
+        addFx(FxKind.STREAK, bx, by, x2 = target.x, y2 = target.y - 20f, life = 0.16f, color = color, width = 1.1f)
+        spawnProjectile(ProjKind.ARROW, target, damage, crit, stats.fx.element, speed = 1_500f, angle = angle)
+        addBurst(bx, by, 6, color, 150f, 0.3f)
+    }
+
+    /** 폭발 화살 — 화살이 꽂힌 자리에 화약이 붙었다가 조금 뒤에 터진다 */
+    private fun detonatingArrow(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.attackAnim = 1f
+        player.facing = angle
+        spawnProjectile(ProjKind.ARROW, target, damage * 0.35, crit, DamageElement.FIRE, 1_100f, angle)
+        addFx(FxKind.SIGIL, target.x, target.y, radius = aoe(30f), life = 0.45f, color = 0xFFFF8A3D.toInt(), seed = rand.nextInt())
+        addBurst(target.x, target.y - 10f, 6, 0xFFFFC24D.toInt(), 120f, 0.3f, gravity = -40f)
+        blastLater(target.x, target.y, aoe(78f), damage * 0.65, skillLabel(), 0.42f, DamageElement.FIRE.color, mark = true)
+    }
+
+    /** 방어구 파괴자 — 어깨로 밀어내며 철퇴를 내려꽂아 방어구를 부순다 */
+    private fun armourBreak(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.attackAnim = 1f
+        player.facing = angle
+        val spot = impactSpot(target, 44f)
+        val radius = aoe(76f)
+        addFx(FxKind.SHOCKWAVE, spot[0], spot[1], radius = radius, life = 0.4f, color = 0xFFE8D8B0.toInt(), width = 1.5f)
+        addFx(FxKind.IMPACT, spot[0], spot[1] - 10f, radius = radius * 0.7f, life = 0.3f, color = 0xFFD9C9A3.toInt())
+        addBurst(spot[0], spot[1] - 12f, 12, 0xFFCBB68C.toInt(), 210f, 0.45f)
+        // 밀어내기 — 맞은 적은 뒤로 밀리고 방어구가 부서진다
+        for (e in enemies) {
+            if (!e.alive) continue
+            if (hypot(e.x - spot[0], e.y - spot[1]) > radius) continue
+            val a = atan2(e.y - player.y, e.x - player.x)
+            e.x = (e.x + cos(a) * 34f).coerceIn(28f, W - 28f)
+            e.y = (e.y + sin(a) * 22f).coerceIn(60f, H - 26f)
+            e.armourBreakT = max(e.armourBreakT, Ailments.ARMOUR_BREAK_TIME)
+            underSkill(skillLabel()) { hitEnemy(e, damage, crit, a, 0.95f) }
+        }
+        shake = max(shake, 3.6f)
+    }
+
+    /** 완벽한 타격 — 무릎을 굽혀 힘을 모았다가 두 손으로 머리 위에서 내려친다 */
+    private fun perfectStrike(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        player.attackAnim = 1f
+        player.facing = angle
+        val spot = impactSpot(target, 50f)
+        val radius = aoe(92f)
+        val element = stats.fx.element
+        addFx(FxKind.GROUND_CRACK, spot[0], spot[1], radius = radius, life = 0.6f, color = element.color)
+        elementBlastFx(spot[0], spot[1], radius * 0.8f, element, big = true)
+        addFx(FxKind.RING, spot[0], spot[1], radius = radius * 1.1f, life = 0.45f, color = element.color, width = 1.3f)
+        addBurst(spot[0], spot[1] - 14f, 14, element.color, 240f, 0.55f, gravity = -60f)
+        underSkill(skillLabel()) {
+            areaHit(spot[0], spot[1], radius, damage, element, skillLabel(), crit)
+        }
+        shake = max(shake, 4.4f)
+    }
+
+    /** 쇠뇌 사격 — 볼트 한 발을 장전해 쏘고 반동에 상체가 젖혀진다 */
+    private fun crossbowSingle(target: Enemy, damage: Double, crit: Boolean, angle: Float) {
+        crossbowShot(target, damage, crit, angle)
+        // 반동 연기와 탄피
+        addFx(FxKind.SMOKE, player.x + cos(angle) * 22f, player.y + sin(angle) * 22f - 24f, radius = 14f, life = 0.5f, color = 0xFFB8B2A6.toInt())
+        addFx(FxKind.RING, player.x + cos(angle) * 26f, player.y + sin(angle) * 26f - 24f, radius = 12f, life = 0.2f, color = 0xFFFFE8A8.toInt())
+    }
+
+    /** 낙하 폭격 — 하늘에서 속성 덩어리가 여러 발 떨어진다 */
+    private fun skyBombard(target: Enemy, damage: Double, crit: Boolean) {
+        player.attackAnim = 1f
+        player.facing = atan2(target.y - player.y, target.x - player.x)
+        val element = stats.fx.element
+        val shots = 3
+        repeat(shots) { i ->
+            val spread = aoe(110f)
+            val x = (target.x + (rand.nextFloat() - 0.5f) * spread).coerceIn(30f, W - 30f)
+            val y = (target.y + (rand.nextFloat() - 0.5f) * spread * 0.8f).coerceIn(70f, H - 28f)
+            val fall = 0.22f + i * 0.11f + rand.nextFloat() * 0.06f
+            val radius = aoe(70f)
+            addFx(FxKind.METEOR, x, y, radius = radius, life = fall, color = element.color, width = 1.2f)
+            addFx(FxKind.GROUND_CRACK, x, y, radius = radius, life = fall, color = element.color)
+            underSkill(skillLabel()) {
+                pendingStrikes.add(PendingStrike(x, y, radius, damage / shots, element, skillLabel(), FxKind.METEOR, fall))
+            }
+        }
+        shake = max(shake, 3.0f)
+    }
+
+    /** 지대 마법 — 바닥에 속성 지대를 깔아 계속 괴롭힌다 */
+    private fun groundZone(target: Enemy, damage: Double) {
+        player.attackAnim = 1f
+        val element = stats.fx.element
+        val color = element.color
+        val spot = impactSpot(target, 190f)
+        player.facing = atan2(target.y - player.y, target.x - player.x)
+        addFx(FxKind.SIGIL, spot[0], spot[1], radius = aoe(62f), life = 0.9f, color = color, seed = rand.nextInt(), width = 1.2f)
+        addFx(FxKind.CLOUD, spot[0], spot[1] - 4f, radius = aoe(56f), life = 1.8f, color = color)
+        addFx(FxKind.RING, spot[0], spot[1], radius = aoe(58f), life = 0.5f, color = color, width = 1.0f)
+        repeat(4) { i ->
+            blastLater(spot[0], spot[1], aoe(64f), damage * 0.28, skillLabel(), 0.3f + i * 0.7f, color, mark = i == 0)
+        }
+    }
+
     /** 하늘에서 내리꽂히는 번개 */
     private fun lightningStrike(target: Enemy, damage: Double, crit: Boolean) {
         player.attackAnim = 1f
@@ -4877,13 +5018,16 @@ class BattleWorld(
             e.hitFlash = 1f
             damageDealt += taken
             creditDamage(skillContext.ifBlank { label }, taken)
+            // 범위 피해도 명중이다 — 이 스킬이 적어 둔 감전·중독·출혈·고정·방어구 파괴를 건다.
+            applyAilments(e, crit, taken)
+            applySkillEffects(e, crit, taken)
             hits++
             addPopup(
                 e.x + (rand.nextFloat() - 0.5f) * 18f,
                 e.y - 52f * e.scale,
                 formatShort(taken), crit, 0.6f, element.color, 0.9f,
             )
-            if (e.hp <= 0) killEnemy(e)
+            if (e.alive && e.hp <= 0) killEnemy(e)
         }
         if (hits > 0) {
             leechPool += damage * leechRate()
@@ -5331,18 +5475,42 @@ class BattleWorld(
             if (e.freezeT > 0f) e.freezeT = max(0f, e.freezeT - dt)
             if (e.slowT > 0f) e.slowT = max(0f, e.slowT - dt)
             if (e.oilT > 0f) e.oilT = max(0f, e.oilT - dt)
-            if (e.igniteT <= 0f) continue
-            e.igniteT = max(0f, e.igniteT - dt)
-            val tick = e.igniteDps * dt
-            if (tick <= 0) continue
-            e.hp -= tick
-            damageDealt += tick
-            creditDamage(Ailments.IGNITE_LABEL, tick)
-            if (rand.nextDouble() < 0.12) {
-                addPopup(e.x, e.y - 46f * e.scale, formatShort(tick), false, 0.5f, 0xFFFF8A3D.toInt(), 0.7f)
-            }
-            if (e.hp <= 0) killEnemy(e)
+            if (e.armourBreakT > 0f) e.armourBreakT = max(0f, e.armourBreakT - dt)
+            if (e.pinT > 0f) e.pinT = max(0f, e.pinT - dt)
+            // 지속 피해 — 점화·중독·출혈은 각자 색과 이름으로 쌓인다.
+            tickDot(e, dt)
         }
+    }
+
+    /** 점화·중독·출혈의 초당 피해를 넣는다 */
+    private fun tickDot(e: Enemy, dt: Float) {
+        if (e.igniteT > 0f) {
+            e.igniteT = max(0f, e.igniteT - dt)
+            applyDot(e, e.igniteDps * dt, Ailments.IGNITE_LABEL, 0xFFFF8A3D.toInt())
+        }
+        if (e.poisonT > 0f) {
+            e.poisonT = max(0f, e.poisonT - dt)
+            applyDot(e, e.poisonDps * dt, Ailments.POISON_LABEL, 0xFF9BD35A.toInt())
+        } else if (e.poisonDps > 0.0) {
+            e.poisonDps = 0.0
+        }
+        if (e.bleedT > 0f) {
+            e.bleedT = max(0f, e.bleedT - dt)
+            applyDot(e, e.bleedDps * dt, Ailments.BLEED_LABEL, 0xFFE05A5A.toInt())
+        } else if (e.bleedDps > 0.0) {
+            e.bleedDps = 0.0
+        }
+    }
+
+    private fun applyDot(e: Enemy, amount: Double, label: String, color: Int) {
+        if (!e.alive || amount <= 0.0) return
+        e.hp -= amount
+        damageDealt += amount
+        creditDamage(label, amount)
+        if (rand.nextDouble() < 0.10) {
+            addPopup(e.x, e.y - 46f * e.scale, formatShort(amount), false, 0.5f, color, 0.7f)
+        }
+        if (e.hp <= 0) killEnemy(e)
     }
 
     private fun updateEnemies(dt: Float) {
@@ -5409,7 +5577,7 @@ class BattleWorld(
                 }
             }
 
-            if (dist > stop) {
+            if (dist > stop && e.pinT <= 0f) {
                 val pull = if (dist > 300f) 1f else 0.82f
                 val ang = e.slotAngle + (elapsed * 0.10).toFloat()
                 val aimX = tx + cos(ang) * stop * 0.9f
@@ -5423,7 +5591,7 @@ class BattleWorld(
                 e.vy = ay / ad * sp
                 e.x += e.vx * dt
                 e.y += e.vy * dt
-            } else if (e.ranged && dist < 118f) {
+            } else if (e.ranged && dist < 118f && e.pinT <= 0f) {
                 e.vx = -dx / dist * e.speed * 0.6f
                 e.vy = -dy / dist * e.speed * 0.6f
                 e.x += e.vx * dt
@@ -5592,11 +5760,13 @@ class BattleWorld(
         }
         // 기름에 젖은 적은 노출되어 총 원소 저항이 20% 낮아진 것으로 본다.
         val oilMul = if (e.oilT > 0f && stats.fx.element != DamageElement.PHYSICAL) 1.12 else 1.0
+        // 방어구가 부서진 적은 더 아프게 맞는다 (방어구 파괴자·관통 탄환 등).
+        val breakMul = if (e.armourBroken) Ailments.armourBreakMultiplier else 1.0
         if (stats.unique.curseOnHit) e.curseT = max(e.curseT, 6f)
         // 원소 관통 보조 — 저항을 뚫는 만큼 피해가 늘어난 것으로 본다
         val penMul = 1.0 + stats.penetratePct.coerceIn(0.0, 60.0) / 200.0
         val hpBefore = e.hp
-        val dealt = applyShield(e, damage * shockedMul * curseMul * oilMul * penMul)
+        val dealt = applyShield(e, damage * shockedMul * curseMul * oilMul * penMul * breakMul)
         e.hp -= dealt
         // 생명력을 넘긴 몫은 초과 피해로 남긴다 — 재의 전령이 이 값을 태운다.
         e.overkill = (dealt - hpBefore).coerceAtLeast(0.0)
@@ -5618,7 +5788,10 @@ class BattleWorld(
         )
         leechPool += dealt * leechRate()
         onSkillHit(e, crit, angle)
-        applyAilments(e, crit, dealt)        // 마무리 타격(고유 아이템) — 생명력이 얼마 남지 않은 적을 즉시 처치한다.
+        applyAilments(e, crit, dealt)
+        // 표에 적힌 이 스킬만의 효과 — 감전·동결·점화·중독·출혈·고정·방어구 파괴·밀어내기·감속·마무리.
+        applySkillEffects(e, crit, dealt)
+        // 마무리 타격(고유 아이템) — 생명력이 얼마 남지 않은 적을 즉시 처치한다.
         if (stats.unique.cullingStrike && e.alive && e.hp > 0.0 && e.hp <= e.maxHp * 0.10) {
             addPopup(e.x, e.y - 60f * e.scale, "마무리", false, 0.55f, 0xFFFFD36A.toInt(), 0.8f)
             killEnemy(e)
@@ -5664,6 +5837,78 @@ class BattleWorld(
             e.igniteDps = max(e.igniteDps, ignite)
             fireEvent(TriggerCondition.IGNITE, e, 0.9)
             addPopup(e.x - 14f, e.y - 74f * e.scale, Ailments.IGNITE_LABEL, false, 0.5f, 0xFFFF8A3D.toInt(), 0.72f)
+        }
+    }
+
+    /**
+     * 461종 표의 효과 열이 말한 상태·디버프를 실제로 건다.
+     *
+     * 원소 확률 굴림([applyAilments])과 달리, 여기서는 그 스킬이 "명중 시 중독"·"명중 시 고정 유발"처럼
+     * 설명에 적어 둔 효과를 확률 없이 건다. 적의 몸에는 고정 가시·부서진 방어구·독 안개·피 자국으로 보인다.
+     */
+    private fun applySkillEffects(e: Enemy, crit: Boolean, hit: Double) {
+        val spec = stats.effect
+        if (spec.isEmpty || !e.alive) return
+        val s = e.scale
+        val top = e.y - 74f * s
+        if (spec.shock && e.shockT <= 0f) {
+            e.shockT = max(e.shockT, Ailments.SHOCK_TIME)
+            fireEvent(TriggerCondition.SHOCK, e, 0.9)
+            onControlApplied(e)
+            addPopup(e.x, top, Ailments.SHOCK_LABEL, false, 0.5f, 0xFFFFE272.toInt(), 0.72f)
+            addFx(FxKind.SPARK_FLASH, e.x, e.y - 34f * s, radius = 16f, life = 0.16f, color = 0xFFBDE6FF.toInt(), width = 0.9f)
+            heraldThunderOnShock(e, hit)
+        }
+        if (spec.freeze && e.freezeT <= 0f) {
+            e.freezeT = max(e.freezeT, Ailments.FREEZE_TIME)
+            fireEvent(TriggerCondition.FREEZE, e, 0.8)
+            onControlApplied(e)
+            addPopup(e.x + 16f, top, Ailments.FREEZE_LABEL, false, 0.5f, 0xFF9BE8FF.toInt(), 0.72f)
+            addFx(FxKind.ICE_CONE, e.x, e.y, radius = 26f, life = 0.3f, color = 0xFFBFF4FF.toInt())
+        }
+        if (spec.ignite) {
+            e.igniteT = max(e.igniteT, Ailments.IGNITE_TIME)
+            e.igniteDps = max(e.igniteDps, Ailments.igniteDps(hit, stats.ailmentMagnitudePct))
+            fireEvent(TriggerCondition.IGNITE, e, 0.9)
+            addPopup(e.x - 14f, top, Ailments.IGNITE_LABEL, false, 0.5f, 0xFFFF8A3D.toInt(), 0.72f)
+        }
+        if (spec.poison) {
+            e.poisonT = max(e.poisonT, Ailments.POISON_TIME)
+            e.poisonDps = max(e.poisonDps, Ailments.poisonDps(hit, stats.ailmentMagnitudePct))
+            addPopup(e.x, top + 13f, Ailments.POISON_LABEL, false, 0.46f, 0xFF9BD35A.toInt(), 0.66f)
+            addFx(FxKind.CLOUD, e.x, e.y - 16f * s, radius = 26f * s, life = 0.7f, color = 0xFF6E9C3C.toInt())
+        }
+        if (spec.bleed) {
+            e.bleedT = max(e.bleedT, Ailments.BLEED_TIME)
+            e.bleedDps = max(e.bleedDps, Ailments.bleedDps(hit))
+            addPopup(e.x + 12f, top + 13f, Ailments.BLEED_LABEL, false, 0.46f, 0xFFE05A5A.toInt(), 0.66f)
+            addFx(FxKind.SLASH, e.x, e.y - 26f * s, radius = 20f * s, life = 0.25f, color = 0xFFB03030.toInt(), width = 0.7f)
+        }
+        if (spec.armourBreak) {
+            e.armourBreakT = max(e.armourBreakT, Ailments.ARMOUR_BREAK_TIME)
+            addPopup(e.x, top - 12f, Ailments.ARMOUR_BREAK_LABEL, false, 0.46f, 0xFFD9C9A3.toInt(), 0.64f)
+            addFx(FxKind.SHATTER, e.x, e.y - 24f * s, radius = 22f * s, life = 0.3f, color = 0xFFCBB68C.toInt())
+        }
+        if (spec.pin) {
+            e.pinT = max(e.pinT, Ailments.PIN_TIME)
+            addPopup(e.x, top - 24f, Ailments.PIN_LABEL, false, 0.46f, 0xFFEBD7A6.toInt(), 0.64f)
+            addFx(FxKind.GROUND_CRACK, e.x, e.y, radius = 24f * s, life = 0.35f, color = 0xFFC9B48A.toInt())
+        }
+        // 기절은 준비가 된 적에게만 들어간다 — 여기서는 단단히 굳는 것으로 본다.
+        if (spec.stun && e.kind != EnemyKind.BOSS && rand.nextDouble() < 0.12) {
+            e.pinT = max(e.pinT, Ailments.STUN_TIME)
+            addPopup(e.x, top - 24f, Ailments.STUN_LABEL, false, 0.46f, 0xFFFFE4A8.toInt(), 0.64f)
+        }
+        if (spec.knockback) {
+            val a = atan2(e.y - player.y, e.x - player.x)
+            e.x = (e.x + cos(a) * 30f).coerceIn(28f, W - 28f)
+            e.y = (e.y + sin(a) * 20f).coerceIn(60f, H - 26f)
+        }
+        if (spec.slow) slowEnemy(e, 2.2f, 0.62f)
+        // 마무리 타격 — 생명력이 낮은 적은 그 자리에서 쓰러진다.
+        if (spec.cull && e.alive && e.hp > 0.0 && e.hp <= e.maxHp * 0.10) {
+            addPopup(e.x, top - 12f, "마무리", false, 0.55f, 0xFFFFD36A.toInt(), 0.8f)
+            killEnemy(e)
         }
     }
 
@@ -6093,6 +6338,18 @@ class BattleWorld(
         fireEvent(TriggerCondition.KILL, null, 0.6)
         // 소환수 빌드에서 적을 잡으면 소환수가 쓰러진 것으로 쳐 준다
         if (stats.fx == SkillEffectType.MINION) fireEvent(TriggerCondition.MINION_DEATH, null, 0.6)
+        // 표의 효과 열이 "잔류물"·"시신"을 말한 스킬은 쓰러진 자리에 흔적을 남긴다.
+        // (주입 잔류물·룬 수호 잔류물 — 회수하면 다음 스킬이 세지는 것으로 본다)
+        val spec = stats.effect
+        if (spec.remnant) {
+            addFx(FxKind.AURA, e.x, e.y - 12f, radius = 26f, life = 0.9f, color = 0xFFB7E3FF.toInt())
+            addBurst(e.x, e.y - 16f, 6, 0xFF9BD3FF.toInt(), 90f, 0.6f, gravity = -30f)
+            addPopup(e.x, e.y - 66f * e.scale, "잔류물", false, 0.52f, 0xFFB7E3FF.toInt(), 0.66f)
+            remnantCount++
+        }
+        if (spec.corpse) {
+            addFx(FxKind.SMOKE, e.x, e.y - 8f, radius = 18f, life = 0.8f, color = 0xFF6E5A4A.toInt())
+        }
         // 전령 — 처치 직전의 상태(동결·산산조각·감전)로 조건부 발동한다.
         triggerHeralds(e, frozenDeath)
         // 정신력 버프 중 처치 조건이 붙은 것(역병·피의 전령)도 함께 돈다.

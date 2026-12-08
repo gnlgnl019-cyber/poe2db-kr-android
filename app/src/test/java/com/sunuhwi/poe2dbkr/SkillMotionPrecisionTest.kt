@@ -209,7 +209,7 @@ class SkillMotionPrecisionTest {
             "Bone Cage" to SkillMotion.ELEMENT_NOVA,
             "Detonate Dead" to SkillMotion.ELEMENT_BURST,
             "Lightning Bolt" to SkillMotion.LIGHTNING_STRIKE,
-            "Firestorm" to SkillMotion.COMET,
+            "Firestorm" to SkillMotion.SKY_BOMBARD,
             "Flame Wall" to SkillMotion.FLAME_WALL,
             "Orb of Storms" to SkillMotion.SPELL_ORB,
             "Gas Arrow" to SkillMotion.POISON_SHOT,

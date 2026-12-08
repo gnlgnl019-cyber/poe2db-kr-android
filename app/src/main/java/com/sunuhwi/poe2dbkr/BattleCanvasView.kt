@@ -1273,6 +1273,11 @@ class BattleCanvasView @JvmOverloads constructor(
         if (e.freezeT > 0f) drawIceCage(c, w, e)
         if (e.shockT > 0f) drawShockArcs(c, w, e)
         if (e.igniteT > 0f) drawIgniteFlame(c, w, e)
+        // 461종 표의 효과 — 중독 안개·피 자국·고정 가시·부서진 방어구
+        if (e.poisonT > 0f) drawPoisonMist(c, w, e)
+        if (e.bleedT > 0f) drawBleeding(c, w, e)
+        if (e.pinT > 0f) drawPinned(c, w, e)
+        if (e.armourBroken) drawArmourBroken(c, w, e)
 
         // 상태 표시 (미리보기 허수아비는 체력이 줄지 않으니 막대를 그리지 않는다)
         val barW = 40f * scale
@@ -1293,6 +1298,84 @@ class BattleCanvasView @JvmOverloads constructor(
             fill.color = alpha(0xFFC182FF.toInt(), 110)
             c.drawCircle(e.x, top - 8f * scale, 3.2f, fill)
         }
+    }
+
+    /** 중독 — 몸에서 초록 연기가 피어오르고 발밑에 독 웅덩이가 번진다 */
+    private fun drawPoisonMist(c: Canvas, w: BattleWorld, e: Enemy) {
+        val s = e.scale
+        val t = w.elapsed.toFloat()
+        // 발밑 웅덩이
+        fill.color = alpha(0xFF6E9C3C.toInt(), 70)
+        c.drawOval(e.x - 18f * s, e.y - 6f * s, e.x + 18f * s, e.y + 6f * s, fill)
+        // 피어오르는 연기
+        for (i in 0 until 4) {
+            val ph = (t * (0.55f + 0.12f * i) + i * 0.31f) % 1f
+            val px = e.x + sin((t * 1.3f + i * 2.1f).toDouble()).toFloat() * 10f * s
+            val py = e.y - 10f * s - ph * 42f * s
+            fill.color = alpha(0xFF8BC34A.toInt(), (150 * (1f - ph)).toInt().coerceIn(0, 255))
+            c.drawCircle(px, py, (4.2f - 2.4f * ph) * s + 1f, fill)
+        }
+    }
+
+    /** 출혈 — 몸에서 흘러내린 붉은 자국이 발밑에 고인다 */
+    private fun drawBleeding(c: Canvas, w: BattleWorld, e: Enemy) {
+        val s = e.scale
+        val t = w.elapsed.toFloat()
+        fill.color = alpha(0xFF7A1414.toInt(), 120)
+        c.drawOval(e.x - 14f * s, e.y - 5f * s, e.x + 14f * s, e.y + 5f * s, fill)
+        for (i in 0 until 3) {
+            val ph = (t * (0.7f + 0.2f * i) + i * 0.4f) % 1f
+            val px = e.x + (i - 1) * 7f * s
+            val py = e.y - 26f * s + ph * 24f * s
+            fill.color = alpha(0xFFC42B2B.toInt(), (200 * (1f - ph)).toInt().coerceIn(0, 255))
+            c.drawCircle(px, py, 1.8f * s + 0.6f, fill)
+        }
+    }
+
+    /** 고정 — 발밑에서 뼈 가시가 솟아 발과 몸을 꿰뚫어 못 박는다 */
+    private fun drawPinned(c: Canvas, w: BattleWorld, e: Enemy) {
+        val s = e.scale
+        val t = w.elapsed.toFloat()
+        stroke.color = alpha(0xFFE4D3A8.toInt(), 220)
+        stroke.strokeWidth = 1.9f
+        for (i in 0 until 5) {
+            val a = i * 1.2566f + e.slotAngle
+            val bx = e.x + cos(a) * (16f + i % 2 * 5f) * s
+            val by = e.y + sin(a) * 6f * s
+            path.reset()
+            path.moveTo(bx, by)
+            path.lineTo(bx + cos(a) * 4f * s, by - (20f + 6f * ((i + 1) % 3)) * s)
+            c.drawPath(path, stroke)
+        }
+        // 묶인 발목의 사슬 고리
+        stroke.color = alpha(0xFFBFB08C.toInt(), 200)
+        stroke.strokeWidth = 1.4f
+        c.drawCircle(e.x, e.y - 4f * s, 13f * s, stroke)
+        if (sin(t * 6f) > 0.4f) {
+            fill.color = alpha(0xFFFFF0C8.toInt(), 90)
+            c.drawCircle(e.x, e.y - 4f * s, 17f * s, fill)
+        }
+    }
+
+    /** 방어구 파괴 — 갑옷 판이 갈라진 금이 번쩍인다 */
+    private fun drawArmourBroken(c: Canvas, w: BattleWorld, e: Enemy) {
+        val s = e.scale
+        val t = w.elapsed.toFloat()
+        val pulse = 0.55f + 0.45f * sin(t * 5.2f).toFloat()
+        stroke.color = alpha(0xFFCBB68C.toInt(), (210 * pulse).toInt().coerceIn(0, 255))
+        stroke.strokeWidth = 1.5f
+        path.reset()
+        path.moveTo(e.x - 9f * s, e.y - 42f * s)
+        path.lineTo(e.x - 2f * s, e.y - 30f * s)
+        path.lineTo(e.x - 7f * s, e.y - 21f * s)
+        c.drawPath(path, stroke)
+        path.reset()
+        path.moveTo(e.x + 8f * s, e.y - 40f * s)
+        path.lineTo(e.x + 2f * s, e.y - 27f * s)
+        path.lineTo(e.x + 6f * s, e.y - 16f * s)
+        c.drawPath(path, stroke)
+        fill.color = alpha(0xFFE8D8B0.toInt(), (90 * pulse).toInt().coerceIn(0, 255))
+        c.drawCircle(e.x, e.y - 30f * s, 2.4f * s, fill)
     }
 
     /** 동결된 적의 얼음 감옥 — 반투명 육각 결정이 몸을 감싸고 면마다 서리 빛이 돈다 */

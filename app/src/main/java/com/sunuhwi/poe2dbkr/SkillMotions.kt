@@ -217,10 +217,33 @@ enum class SkillMotion(val label: String) {
     SPELL_ORB("보주"),
 
     /** 바닥에 새기는 부적 — 범위 안의 적을 계속 괴롭힌다 */
-    GROUND_RUNE("부적"),
+    GROUND_RUNE("지면 룬"),
 
     /** 독·가스 구름 — 바닥에 남아 계속 중독시킨다 */
     POISON_CLOUD("독구름"),
+
+    // ---------------------------------------------------------------- 461종 표의 전용 모션 (2026-12-08)
+
+    /** 집중 사격 — 시위를 오래 당겨 힘을 모은 화살 한 발 (저격) */
+    SNIPE("집중 사격"),
+
+    /** 폭발 화살 — 화살이 꽂힌 자리에 화약이 붙었다가 터진다 */
+    DETONATING_ARROW("폭발 화살"),
+
+    /** 방어구 파괴 — 어깨로 밀어내며 철퇴를 내려꽂아 방어구를 부순다 */
+    ARMOUR_BREAK("방어구 파괴"),
+
+    /** 완벽한 타격 — 힘을 모아 머리 위로 들어 내려치는 일격 */
+    PERFECT_STRIKE("완벽한 타격"),
+
+    /** 쇠뇌 사격 — 볼트 한 발을 장전해 쏘고 반동에 몸이 젖혀진다 */
+    CROSSBOW_SHOT("쇠뇌 사격"),
+
+    /** 낙하 폭격 — 하늘에서 속성 덩어리가 여러 발 떨어진다 */
+    SKY_BOMBARD("낙하 폭격"),
+
+    /** 지대 마법 — 바닥에 속성 지대를 깔아 계속 괴롭힌다 */
+    GROUND_ZONE("지대 마법"),
     ;
 
     val isMelee: Boolean
@@ -229,7 +252,7 @@ enum class SkillMotion(val label: String) {
             this == BEAST_HOWL || this == DEFAULT || this == SLAM || this == LEAP_SLAM ||
             this == CLEAVE || this == STAB || this == SPEAR_THRUST || this == SHIELD_CHARGE ||
             this == STAFF_SPIN || this == FLAIL_SWING || this == PUNCH || this == FISSURE ||
-            this == CYCLONE || this == SHADOW_DASH
+            this == CYCLONE || this == SHADOW_DASH || this == ARMOUR_BREAK || this == PERFECT_STRIKE
 
     /** 준비 단계가 있는 콤보 스킬인지 (봇이 순서를 짜 준다) */
     val isComboPiece: Boolean
@@ -734,9 +757,11 @@ object SkillMotions {
         SkillMotion.FROST_BOMB, SkillMotion.TRAP, SkillMotion.BANNER, SkillMotion.SUMMON,
         SkillMotion.AURA_PULSE, SkillMotion.COVENANT, SkillMotion.DARKNESS, SkillMotion.COMMAND,
         SkillMotion.SELF_BUFF, SkillMotion.MARK, SkillMotion.GROUND_RUNE, SkillMotion.POISON_CLOUD,
+        SkillMotion.GROUND_ZONE, SkillMotion.SNIPE, SkillMotion.DETONATING_ARROW,
         -> ComboRole.BUILD
         SkillMotion.TWISTER, SkillMotion.TEMPEST_BELL, SkillMotion.OIL_BARRAGE, SkillMotion.BARRAGE,
         SkillMotion.SLAM, SkillMotion.LEAP_SLAM, SkillMotion.BLADE_VORTEX, SkillMotion.HOLY_BURST,
+        SkillMotion.SKY_BOMBARD, SkillMotion.PERFECT_STRIKE, SkillMotion.ARMOUR_BREAK,
         -> ComboRole.BURST
         SkillMotion.TOTEM -> ComboRole.BUILD
         else -> ComboRole.MAIN
@@ -759,6 +784,8 @@ object SkillMotions {
         SkillMotion.CYCLONE -> 3
         SkillMotion.BLADE_VORTEX -> 2
         SkillMotion.ARROW_RAIN -> 2
+        SkillMotion.SKY_BOMBARD -> 3
+        SkillMotion.GROUND_ZONE -> 2
         else -> 1
     }
 }
