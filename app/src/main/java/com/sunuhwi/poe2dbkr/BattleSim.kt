@@ -1069,6 +1069,8 @@ class BattleWorld(
     val boss: BossPreset?,
     /** 난수 시드 — 같은 조건의 두 전투를 비교할 때 쓴다 (기본은 실행마다 다름) */
     seed: Long = System.nanoTime(),
+    /** 스킬 상세의 모션 미리보기 — 허수아비 하나만 세우고 끝나지 않는 연습장으로 돌린다 */
+    val preview: Boolean = false,
 ) {
     companion object {
         const val W = 640f
@@ -1086,6 +1088,12 @@ class BattleWorld(
 
         /** 서리 폭탄 기폭 시간 — poe2db: 4초 */
         const val FROST_BOMB_FUSE = 4.0f
+
+        /** 미리보기 허수아비의 생명력 — 몇 대를 맞아도 쓰러지지 않게 크게 잡는다 */
+        private const val DUMMY_HP = 1.0e15
+
+        /** 허수아비가 되받아 치는 간격. 사실상 때리지 않는다 */
+        private const val DUMMY_INTERVAL = 1.0e6
 
         fun formatShort(value: Double): String = when {
             // 무한·NaN은 화면에 숫자 대신 대시로 내보낸다.
@@ -1501,6 +1509,10 @@ class BattleWorld(
     }
 
     private fun buildEncounter() {
+        if (preview) {
+            buildTrainingDummy()
+            return
+        }
         if (mode == BattleMode.BOSS && boss != null) {
             val b = boss
             val e = Enemy(
@@ -1538,6 +1550,33 @@ class BattleWorld(
         bannerText = if (amp) "${mobCount}마리 · 증폭 16T" else "${mobCount}마리 · 16T"
         banner = 1.6f
         spawnMinions()
+    }
+
+    /**
+     * 미리보기용 허수아비.
+     *
+     * 플레이어 오른쪽에 세워 두고 제자리에서 맞기만 한다. 생명력이 사실상 줄지 않아
+     * 시뮬레이션이 끝나지 않으므로, 상세 창을 닫을 때까지 같은 동작을 되풀이해 볼 수 있다.
+     */
+    private fun buildTrainingDummy() {
+        plannedEnemies = 1
+        enemies.add(
+            Enemy(
+                kind = EnemyKind.NORMAL,
+                x = 430f,
+                y = 400f,
+                maxHp = DUMMY_HP,
+                hit = 0.0,
+                interval = DUMMY_INTERVAL,
+                element = DamageElement.PHYSICAL,
+                ranged = false,
+                speed = 0f,
+                scale = 1.7f,
+                slotAngle = 0f,
+                startDelay = DUMMY_INTERVAL,
+                walkStart = 0f,
+            )
+        )
     }
 
     /** 소환수·반려수를 플레이어 주위에 세운다. 두꺼비는 저주받은 지대에서 나온다. */

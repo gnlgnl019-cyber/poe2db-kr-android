@@ -39,6 +39,24 @@ class BattleCanvasView @JvmOverloads constructor(
     var speed = 1f
         private set
 
+    /**
+     * 스킬 상세의 모션 미리보기로 쓸 때 true.
+     *
+     * 전장 전체를 줄여 그리는 대신 두 캐릭터가 마주 선 자리만 비추고, 전투 HUD·
+     * 배너·승패 화면은 그리지 않는다.
+     */
+    var previewMode = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** 미리보기가 비추는 전장 영역 — 중심 좌표와 너비·높이 (전장 좌표계) */
+    private var previewCx = 315f
+    private var previewCy = 418f
+    private var previewW = 500f
+    private var previewH = 312f
+
     var onFinished: ((BattleResult) -> Unit)? = null
 
     /** 사용자가 사망 화면을 닫았는지 */
@@ -237,9 +255,14 @@ class BattleCanvasView @JvmOverloads constructor(
                 (cos((w.elapsed * 77f).toFloat()) * s * 0.5f) * dp,
             )
         }
-        val scale = min(width / BattleWorld.W, height / BattleWorld.H)
-        val ox = (width - BattleWorld.W * scale) / 2f
-        val oy = (height - BattleWorld.H * scale) / 2f
+        // 미리보기는 전장 일부만 채워 그린다 (위아래 여백 없이 두 캐릭터가 크게 보이게).
+        val scale = if (previewMode) {
+            max(width / previewW, height / previewH)
+        } else {
+            min(width / BattleWorld.W, height / BattleWorld.H)
+        }
+        val ox = if (previewMode) width / 2f - previewCx * scale else (width - BattleWorld.W * scale) / 2f
+        val oy = if (previewMode) height / 2f - previewCy * scale else (height - BattleWorld.H * scale) / 2f
         canvas.translate(ox, oy)
         canvas.scale(scale, scale)
 
@@ -258,11 +281,14 @@ class BattleCanvasView @JvmOverloads constructor(
         drawPopups(canvas, w)
         canvas.restore()
 
-        drawVignette(canvas, w)
-        drawHud(canvas, w)
-        drawBanner(canvas, w)
-        drawDeathScreen(canvas, w)
-        drawVictoryScreen(canvas, w)
+        // 미리보기에는 전투 HUD·배너·승패 화면을 올리지 않는다.
+        if (!previewMode) {
+            drawVignette(canvas, w)
+            drawHud(canvas, w)
+            drawBanner(canvas, w)
+            drawDeathScreen(canvas, w)
+            drawVictoryScreen(canvas, w)
+        }
         if (paused) drawPaused(canvas)
         // 사망·클리어 화면이 다 올라오기 전에 프레임이 끊겼으면(탭 전환·화면 꺼짐) 여기서 다시 잇는다.
         if (w.state == BattleWorld.State.DEFEAT && !deathDismissed &&
@@ -1243,10 +1269,10 @@ class BattleCanvasView @JvmOverloads constructor(
         if (e.shockT > 0f) drawShockArcs(c, w, e)
         if (e.igniteT > 0f) drawIgniteFlame(c, w, e)
 
-        // 상태 표시
+        // 상태 표시 (미리보기 허수아비는 체력이 줄지 않으니 막대를 그리지 않는다)
         val barW = 40f * scale
         val top = e.y - 60f * scale
-        if (e.kind != EnemyKind.BOSS) {
+        if (e.kind != EnemyKind.BOSS && !previewMode) {
             fill.color = 0xAA000000.toInt()
             rect.set(e.x - barW / 2f - 1f, top - 1f, e.x + barW / 2f + 1f, top + 4.4f)
             c.drawRect(rect, fill)
