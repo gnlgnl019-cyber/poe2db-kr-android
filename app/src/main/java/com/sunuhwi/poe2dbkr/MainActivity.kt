@@ -186,9 +186,9 @@ class MainActivity : AppCompatActivity() {
                 .associateBy { it.nameEn.lowercase().trim() }
             loaded = true
             applyFilter()
-            ensureLabData()
-            renderSkillLab()
             refreshPobCalc()
+            // 스킬 탭을 보고 있는 중이면 이제 막 읽은 자료로 다시 그린다
+            if (::pobPane.isInitialized && pobPane.pobPageSkills.isVisible) renderSkillLab()
         }
     }
 
