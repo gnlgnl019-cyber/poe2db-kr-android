@@ -270,19 +270,6 @@
     <string name="battle_beast_line">야수 변신: %1$s</string>
     <string name="battle_result_beast">변신 %1$s · 기름 지대 %2$d · 점화 %3$d · 기름 피해 %4$s</string>
 
-    <string name="skill_detail_icon">스킬 아이콘</string>
-    <string name="skill_preview_title">모션 미리보기</string>
-    <string name="skill_preview_pause">일시 정지</string>
-    <string name="skill_preview_resume">계속 재생</string>
-    <string name="skill_preview_replay">다시 보기</string>
-    <string name="skill_preview_motion">재생 중인 모션: %1$s</string>
-    <string name="skill_preview_note">허수아비를 상대로 같은 스킬을 되풀이해 시전하는 모습입니다. 실제 게임의 속도·판정과는 다릅니다.</string>
-    <string name="skill_detail_desc">스킬 설명</string>
-    <string name="skill_detail_stats">세부 수치</string>
-    <string name="skill_detail_open">poe2db 원문 보기</string>
-    <string name="skill_detail_close">닫기</string>
-    <string name="skill_detail_support_note">보조 젬은 직접 시전하는 스킬이 아닙니다. 연결한 액티브 스킬의 동작과 피해를 바꾸는 젬이므로, 지원 효과를 먼저 확인하세요.</string>
-    <string name="pob_gem_motion">모션 보기</string>
 
     <string name="bookmark_add">즐겨찾기 저장</string>
     <string name="bookmark_remove">즐겨찾기 해제</string>

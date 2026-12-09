@@ -39,7 +39,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -48,7 +47,6 @@ import com.sunuhwi.poe2dbkr.databinding.ActivityMainBinding
 import com.sunuhwi.poe2dbkr.databinding.DialogMarketItemBinding
 import com.sunuhwi.poe2dbkr.databinding.DialogPobLoadBinding
 import com.sunuhwi.poe2dbkr.databinding.DialogPobSlotBinding
-import com.sunuhwi.poe2dbkr.databinding.DialogSkillDetailBinding
 import com.sunuhwi.poe2dbkr.databinding.ItemPobGemBinding
 import com.sunuhwi.poe2dbkr.databinding.PaneDetailBinding
 import com.sunuhwi.poe2dbkr.databinding.PaneListBinding
@@ -182,9 +180,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** 상태바·내비게이션 바·노치·키보드가 화면을 가리지 않게 뿌리에 여백을 준다. */
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            )
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
             insets
@@ -457,16 +458,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openItem(item: CatalogItem) {
-        // 스킬 젬·보조 젬은 상세 시트에서 설명과 인게임 모션을 함께 보여 준다.
-        if (item.cat == "skill_gem" || item.cat == "support_gem") {
-            showSkillDetail(item)
-            return
-        }
-        openItemPage(item)
-    }
-
-    /** poe2db 원문 페이지를 앱 안 브라우저로 연다 */
-    private fun openItemPage(item: CatalogItem) {
         currentItem = item
         detailPane.tvDetailTitle.text = item.name
         detailPane.btnDetailStar.isVisible = true
@@ -474,78 +465,6 @@ class MainActivity : AppCompatActivity() {
         showDetailPane()
         detailPane.webView.loadUrl(item.url)
         hideKeyboard()
-    }
-
-    // ------------------------------------------------------------- 스킬 상세·모션 미리보기
-
-    /**
-     * 스킬 젬·보조 젬 상세 시트.
-     *
-     * 액티브 스킬 젬은 카탈로그의 설명·수치와 함께, 전투 시뮬레이터를 허수아비 연습장으로
-     * 돌린 모션을 위쪽 캔버스에 바로 재생한다. 보조 젬은 시전 동작이 없으므로 설명만 보여 준다.
-     */
-    private fun showSkillDetail(item: CatalogItem) {
-        val skill = DialogSkillDetailBinding.inflate(layoutInflater)
-        val dialog = BottomSheetDialog(this)
-        dialog.setContentView(skill.root)
-
-        val isSkill = item.cat == "skill_gem"
-        skill.ivSkillIcon.load(item.icon.ifBlank { null }) {
-            placeholder(R.drawable.bg_icon)
-            error(R.drawable.bg_icon)
-        }
-        skill.tvSkillName.text = item.name
-        skill.tvSkillNameEn.text = item.nameEn
-        skill.tvSkillNameEn.isVisible = item.nameEn.isNotBlank()
-        skill.tvSkillTags.text = item.tags.joinToString(" · ")
-        skill.tvSkillTags.isVisible = item.tags.isNotEmpty()
-        skill.tvSkillMeta.text = item.meta
-        skill.tvSkillMeta.isVisible = item.meta.isNotBlank()
-
-        skill.tvSkillSummary.text = item.summary
-        skill.tvSkillSummary.isVisible = item.summary.isNotBlank()
-        skill.tvSummaryTitle.isVisible = item.summary.isNotBlank()
-        val stats = item.stats.joinToString("\n") { "· $it" }
-        skill.tvSkillStats.text = stats
-        skill.tvSkillStats.isVisible = stats.isNotBlank()
-        skill.tvStatsTitle.isVisible = stats.isNotBlank()
-
-        skill.previewCard.isVisible = isSkill
-        skill.tvSupportNote.isVisible = !isSkill
-        skill.tvPreviewNote.isVisible = isSkill
-        skill.tvSkillMotion.isVisible = isSkill
-        if (isSkill) {
-            val motion = SkillPreview.motionOf(item)
-            skill.tvSkillMotion.text = getString(R.string.skill_preview_motion, motion.label)
-            skill.previewCanvas.previewMode = true
-            skill.previewCanvas.attach(SkillPreview.world(item))
-            skill.previewCanvas.play()
-            skill.btnPreviewPause.text = getString(R.string.skill_preview_pause)
-            skill.btnPreviewPause.setOnClickListener {
-                if (skill.previewCanvas.isPaused) {
-                    skill.previewCanvas.resume()
-                    skill.btnPreviewPause.text = getString(R.string.skill_preview_pause)
-                } else {
-                    skill.previewCanvas.pause()
-                    skill.btnPreviewPause.text = getString(R.string.skill_preview_resume)
-                }
-            }
-            skill.btnPreviewReplay.setOnClickListener {
-                // 처음부터 다시 — 같은 스킬로 연습장을 새로 세운다.
-                skill.previewCanvas.attach(SkillPreview.world(item))
-                skill.previewCanvas.play()
-                skill.btnPreviewPause.text = getString(R.string.skill_preview_pause)
-            }
-        }
-
-        skill.btnSkillOpen.setOnClickListener {
-            dialog.dismiss()
-            openItemPage(item)
-        }
-        skill.btnSkillClose.setOnClickListener { dialog.dismiss() }
-        // 시트를 닫으면 캔버스 루프도 함께 멈춘다.
-        dialog.setOnDismissListener { skill.previewCanvas.clear() }
-        dialog.show()
     }
 
     private fun openSite(url: String) {
@@ -815,8 +734,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMarketDetail(rate: MarketRate) {
         val binding = DialogMarketItemBinding.inflate(layoutInflater)
-        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(this)
-        dialog.setContentView(binding.root)
+        val dialog = SheetDialog(this)
+        dialog.setSheetContentView(binding.root)
 
         val db = catalogByEn[rate.name.lowercase().trim()]
         binding.ivIcon.load(rate.iconUrl.ifBlank { db?.icon.orEmpty() }.ifBlank { krDict.icon(rate.name) }) {
@@ -2549,13 +2468,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ------------------------------------------------------------- 빌드 불러오기 (코드 입력 시트)
-    private var loadDialog: BottomSheetDialog? = null
+    private var loadDialog: SheetDialog? = null
     private var loadBinding: DialogPobLoadBinding? = null
 
     private fun showPobLoadDialog() {
         val sheet = DialogPobLoadBinding.inflate(layoutInflater)
-        val dialog = BottomSheetDialog(this)
-        dialog.setContentView(sheet.root)
+        val dialog = SheetDialog(this)
+        dialog.setSheetContentView(sheet.root)
         loadDialog = dialog
         loadBinding = sheet
         sheet.tvLoadError.isVisible = false
@@ -2618,7 +2537,7 @@ class MainActivity : AppCompatActivity() {
         return clip.getItemAt(0).coerceToText(this)?.toString().orEmpty().trim()
     }
 
-    private fun loadPob(raw: String, dialog: BottomSheetDialog? = null) {
+    private fun loadPob(raw: String, dialog: SheetDialog? = null) {
         val code = raw.trim()
         if (code.isEmpty()) return
         if (loadBinding != null) showLoadError(getString(R.string.pob_loading), highlight = false)
@@ -3208,24 +3127,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(dict.gemName(gem.name).ifBlank { gem.name })
             .setMessage(lines.joinToString("\n"))
             .setPositiveButton(android.R.string.ok, null)
-            .apply {
-                // 카탈로그에 같은 젬이 있으면 이 창에서 바로 모션 미리보기를 연다.
-                val entry = catalogGem(gem.name) ?: catalogGem(dict.gemName(gem.name))
-                if (entry != null) {
-                    setNeutralButton(R.string.pob_gem_motion) { _, _ -> showSkillDetail(entry) }
-                }
-            }
             .show()
-    }
-
-    /** 이름(영문·한글)으로 카탈로그의 스킬·보조 젬 항목을 찾는다 */
-    private fun catalogGem(name: String): CatalogItem? {
-        if (name.isBlank()) return null
-        val key = name.lowercase().trim()
-        catalogByEn[key]?.let { if (it.cat == "skill_gem" || it.cat == "support_gem") return it }
-        return catalog.firstOrNull {
-            (it.cat == "skill_gem" || it.cat == "support_gem") && it.name.trim() == name.trim()
-        }
     }
 
     private fun refreshPobCalc() {
