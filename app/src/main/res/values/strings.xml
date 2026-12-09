@@ -296,4 +296,37 @@
     <string name="retry">다시 시도</string>
     <string name="link_error">이 링크를 열 수 있는 앱이 없습니다</string>
     <string name="status_loading">데이터 불러오는 중…</string>
+
+    <!-- 스킬 탭 — 인게임 스킬 창 -->
+    <string name="lab_weapon_label">착용 무기</string>
+    <string name="lab_weapon_icon">무기 아이콘</string>
+    <string name="lab_weapon_none">무기를 고르지 않음</string>
+    <string name="lab_weapon_pick">무기 선택</string>
+    <string name="lab_basis">힘 0 · 민첩 0 · 지능 0 · 스킬 젬 20레벨 기준 (방어구·장신구·패시브 없음)</string>
+    <string name="lab_slot">스킬 슬롯 %1$d</string>
+    <string name="lab_empty_slot">빈 스킬 슬롯</string>
+    <string name="lab_slot_tap_hint">큰 원을 누르면 스킬 젬, 작은 원을 누르면 보조 젬을 고릅니다</string>
+    <string name="lab_pick_skill">스킬 젬 선택</string>
+    <string name="lab_pick_support">보조 젬 선택</string>
+    <string name="lab_pick_weapon">무기 선택</string>
+    <string name="lab_pick_search">이름·영문·태그로 검색</string>
+    <string name="lab_filter_all">전체</string>
+    <string name="lab_filter_unique">고유</string>
+    <string name="lab_filter_white">흰색</string>
+    <string name="lab_clear">해제</string>
+    <string name="lab_dps">DPS</string>
+    <string name="lab_dps_base">보조 젬 없이 %1$s</string>
+    <string name="lab_dps_delta">보조 젬 %1$s%%</string>
+    <string name="lab_import_build">PoB 빌드 스킬 가져오기</string>
+    <string name="lab_import_done">빌드 스킬을 스킬 칸에 채웠습니다</string>
+    <string name="lab_import_empty">빌드에 담을 스킬이 없습니다</string>
+    <string name="lab_detail_title">DPS 계산 근거</string>
+    <string name="lab_detail_weapon">무기 옵션</string>
+    <string name="lab_detail_applied">DPS에 넣은 옵션</string>
+    <string name="lab_detail_ignored">DPS에 넣지 못한 옵션</string>
+    <string name="lab_detail_support">보조 젬 효과</string>
+    <string name="lab_not_applicable">적용 안 됨</string>
+    <string name="lab_close">닫기</string>
+    <string name="lab_support_empty_hint">보조 젬 없음</string>
+    <string name="lab_reset_slot">이 칸 비우기</string>
 </resources>

@@ -26,6 +26,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -44,6 +46,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayout
 import com.sunuhwi.poe2dbkr.databinding.ActivityMainBinding
+import com.sunuhwi.poe2dbkr.databinding.DialogLabPickerBinding
 import com.sunuhwi.poe2dbkr.databinding.DialogMarketItemBinding
 import com.sunuhwi.poe2dbkr.databinding.DialogPobLoadBinding
 import com.sunuhwi.poe2dbkr.databinding.DialogPobSlotBinding
@@ -101,6 +104,13 @@ class MainActivity : AppCompatActivity() {
     private val pobFlasks = mutableSetOf<String>()
     private val pobConfig = PobCalculator.Config()
     private var pobMainGroup = 0
+
+    // 스킬 탭 — 인게임 스킬 창(무기 + 스킬 젬 + 보조 젬 → DPS). PoB 빌드와 따로 저장된다.
+    private var labWeapons: List<SkillLab.Weapon> = emptyList()
+    private var labSkills: List<SkillLab.Skill> = emptyList()
+    private var labSupports: List<SkillLab.Support> = emptyList()
+    private var labWeapon: SkillLab.Weapon? = null
+    private val labSlots = arrayOfNulls<LabSlot>(SkillLab.SKILL_SLOTS)
 
     private lateinit var battleView: BattleCanvasView
     private val battleReady: Boolean get() = this::battleView.isInitialized
@@ -176,6 +186,8 @@ class MainActivity : AppCompatActivity() {
                 .associateBy { it.nameEn.lowercase().trim() }
             loaded = true
             applyFilter()
+            ensureLabData()
+            renderSkillLab()
             refreshPobCalc()
         }
     }
@@ -1464,6 +1476,10 @@ class MainActivity : AppCompatActivity() {
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
 
+        // 스킬 탭 맨 위 무기 줄 — 누르면 고유/흰색 무기 고르기 창이 열린다
+        pobPane.labWeaponBar.setOnClickListener { showLabWeaponPicker() }
+        pobPane.tvLabWeaponChange.setOnClickListener { showLabWeaponPicker() }
+
         pobPane.tvGearValue.setOnClickListener {
             gearExpanded = !gearExpanded
             renderGearValue()
@@ -2574,6 +2590,8 @@ class MainActivity : AppCompatActivity() {
                     refreshPobCalc()
                     refreshSlots()
                     refreshGearValue(build)
+                    // 스킬 탭이 비어 있으면 이 빌드의 무기·스킬을 그대로 채워 둔다
+                    if (labIsEmpty()) runCatching { importBuildSkills(silent = true) }
                     renderSkills()
                     pobPane.pobTabs.getTabAt(0)?.select()
                     dialog?.dismiss()
@@ -2985,113 +3003,674 @@ class MainActivity : AppCompatActivity() {
         box.addView(buttons)
     }
 
+    // ------------------------------------------------------------- 스킬 탭 (인게임 스킬 창)
+
+    /** 스킬 칸 하나 — 액티브 스킬 젬과 보조 젬들 */
+    private data class LabSlot(
+        val skill: SkillLab.Skill,
+        val supports: MutableList<SkillLab.Support> = mutableListOf(),
+    )
+
     private fun renderSkills() {
-        guardPob { renderSkillsBody() }
+        guardPob { renderSkillLab() }
     }
 
-    private fun renderSkillsBody() {
-        val build = pobBuild ?: return
-        val dict = krDict
+    /** 스킬 탭 상태를 담아 두는 곳 */
+    private val labPrefs by lazy { getSharedPreferences("skill_lab", Context.MODE_PRIVATE) }
+
+    /** 카탈로그에서 무기·스킬·보조 젬을 한 번만 풀어 둔다 */
+    private fun ensureLabData() {
+        if (labWeapons.isNotEmpty() || catalog.isEmpty()) return
+        runCatching {
+            labWeapons = SkillLab.weapons(catalog)
+            labSkills = catalog.filter { isLabActiveSkill(it) }.map { SkillLab.skill(it) }
+            labSupports = SkillLab.supports(catalog)
+            restoreLab()
+        }.onFailure { Log.e(LOG_TAG, "스킬 탭 자료를 풀지 못했습니다", it) }
+    }
+
+    /** 정신력 젬·메타 젬은 이번 범위가 아니라 스킬 선택창에서 뺀다 */
+    private fun isLabActiveSkill(item: CatalogItem): Boolean {
+        if (item.cat != "skill_gem") return false
+        if (item.meta.contains("정신력") || item.meta.contains("점유")) return false
+        if ("유지형" in item.tags || "메타" in item.tags || "기원" in item.tags) return false
+        if (SpiritGems.isSpirit(item.nameEn.ifBlank { item.name })) return false
+        if (SpiritGems.isMeta(item.nameEn.ifBlank { item.name })) return false
+        return true
+    }
+
+    private fun labSlotResult(slot: LabSlot?): SkillLab.SlotDps? =
+        slot?.let { SkillLab.compute(labWeapon, it.skill, it.supports) }
+
+    private fun renderSkillLab() {
+        ensureLabData()
+        renderLabWeaponBar()
         val container = pobPane.skillsContainer
         container.removeAllViews()
         val density = resources.displayMetrics.density
-        // 그룹마다 그 스킬의 DPS를 같이 적어 어느 스킬이 화력을 끌고 가는지 보이게 한다.
-        val calc = runCatching {
-            PobCalculator.compute(build, pobOverrides, pobFlasks, pobConfig)
-        }.getOrNull()
-        build.skills.forEachIndexed { groupIndex, group ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setBackgroundColor(ContextCompat.getColor(context, R.color.surface))
-                setPadding(
-                    (12 * density).toInt(), (10 * density).toInt(),
-                    (8 * density).toInt(), (10 * density).toInt()
-                )
-            }
-            val cardParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (8 * density).toInt() }
-            card.layoutParams = cardParams
+        fun dp(value: Int) = (value * density).toInt()
 
-            val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            val title = TextView(this).apply {
-                text = "${groupIndex + 1}. ${skillGroupTitle(group, dict)}"
-                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-                textSize = 14f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            }
-            header.addView(title)
-            if (calc != null) {
-                val groupDps = groupDps(build, group, calc)
-                if (groupDps > 0.0) {
-                    header.addView(TextView(this).apply {
-                        text = BattleWorld.formatShort(groupDps)
-                        setTextColor(ContextCompat.getColor(context, R.color.unique_name))
-                        textSize = 12f
-                        setTypeface(typeface, android.graphics.Typeface.BOLD)
-                        setPadding(0, 0, (10 * density).toInt(), 0)
-                    })
-                }
-            }
-            if (group === Pob.mainGroup(build, pobMainGroup)) {
-                val main = TextView(this).apply {
-                    text = getString(R.string.pob_main_skill)
-                    setTextColor(ContextCompat.getColor(context, R.color.gold))
-                    textSize = 11f
-                    setPadding((6 * density).toInt(), 0, (10 * density).toInt(), 0)
-                }
-                header.addView(main)
-            } else {
-                val setMain = com.google.android.material.button.MaterialButton(this).apply {
-                    text = getString(R.string.pob_main_skill)
-                    textSize = 10f
-                    minHeight = (32 * density).toInt()
-                    insetTop = 0; insetBottom = 0
-                    setOnClickListener { pobMainGroup = groupIndex + 1; renderSkills(); refreshPobCalc() }
-                }
-                header.addView(setMain)
-            }
-            card.addView(header)
+        if (labSkills.isEmpty()) {
+            container.addView(TextView(this).apply {
+                text = getString(R.string.status_loading)
+                setTextColor(ContextCompat.getColor(context, R.color.text_muted))
+                textSize = 12f
+                setPadding(0, dp(16), 0, 0)
+            })
+            return
+        }
 
-            group.gems.forEachIndexed { gemIndex, gem ->
-                val row = ItemPobGemBinding.inflate(layoutInflater)
-                row.gemSwitch.isChecked = gem.enabled
-                row.gemSwitch.setOnCheckedChangeListener { _, checked ->
-                    gem.enabled = checked
-                    refreshPobCalc()
-                }
-                val isSupport = PobCalculator.SUPPORT_GEMS.containsKey(gem.name.lowercase().trim())
-                val nameKo = dict.gemName(gem.name).ifBlank { gem.name }
-                row.tvGemName.text = nameKo
-                row.tvGemKind.text = getString(
-                    when {
-                        PobTriggers.kindOf(gem) != null -> R.string.pob_meta_kind
-                        isSupport || PobCalculator.isSupport(gem) -> R.string.pob_support_kind
-                        else -> R.string.pob_skill_kind
-                    }
-                )
-                row.tvGemLevel.text = "Lv ${gem.level}"
-                row.btnLevelUp.setOnClickListener { gem.level = (gem.level + 1).coerceAtMost(40); renderSkills(); refreshPobCalc() }
-                row.btnLevelDown.setOnClickListener { gem.level = (gem.level - 1).coerceAtLeast(1); renderSkills(); refreshPobCalc() }
-                row.tvGemName.setOnClickListener { showGemDetail(group, gem, dict) }
-                row.tvGemKind.setOnClickListener { showGemDetail(group, gem, dict) }
-                card.addView(row.root)
+        // 빌드를 불러 왔다면 그 스킬 구성을 그대로 가져올 수 있게 한다
+        if (pobBuild != null) {
+            container.addView(com.google.android.material.button.MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle,
+            ).apply {
+                text = getString(R.string.lab_import_build)
+                textSize = 11f
+                minHeight = dp(38)
+                insetTop = 0
+                insetBottom = 0
+                setTextColor(ContextCompat.getColor(context, R.color.gold))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener { importBuildSkills(silent = false) }
+            })
+        }
+
+        for (index in 0 until SkillLab.SKILL_SLOTS) {
+            container.addView(labSlotCard(index))
+        }
+        container.addView(TextView(this).apply {
+            text = getString(R.string.lab_slot_tap_hint) + "\n" + getString(R.string.lab_basis)
+            setTextColor(ContextCompat.getColor(context, R.color.text_muted))
+            textSize = 10f
+            setPadding(dp(2), dp(6), dp(2), dp(16))
+        })
+    }
+
+    private fun renderLabWeaponBar() {
+        val weapon = labWeapon
+        if (weapon == null) {
+            pobPane.tvLabWeaponName.text = getString(R.string.lab_weapon_none)
+            pobPane.tvLabWeaponName.setTextColor(ContextCompat.getColor(this, R.color.gold_soft))
+            pobPane.tvLabWeaponStat.text = getString(R.string.lab_weapon_pick)
+            pobPane.ivLabWeapon.setImageResource(R.drawable.bg_icon)
+            return
+        }
+        pobPane.tvLabWeaponName.text = weapon.name
+        pobPane.tvLabWeaponName.setTextColor(
+            ContextCompat.getColor(this, if (weapon.unique) R.color.unique_name else R.color.text_primary)
+        )
+        pobPane.tvLabWeaponStat.text = labWeaponSummary(weapon)
+        if (weapon.icon.isNotBlank()) {
+            pobPane.ivLabWeapon.load(weapon.icon) {
+                placeholder(R.drawable.bg_icon)
+                error(R.drawable.bg_icon)
+                crossfade(80)
             }
-            container.addView(card)
+        } else {
+            pobPane.ivLabWeapon.setImageResource(R.drawable.bg_icon)
         }
     }
 
-    /** 스킬 그룹 하나의 DPS — 그 그룹 액티브 스킬 중 가장 센 값, 주력 그룹은 총 DPS */
-    private fun groupDps(build: PobBuild, group: PobSkillGroup, calc: PobCalculator.Result): Double {
-        val keys = group.gems
-            .filter { it.enabled && SkillRoles.isActiveDamageGem(it) }
-            .map { TriggerKind.normalizeName(it.name) }
-            .toSet()
-        val fromList = calc.skillDps
-            .filter { TriggerKind.normalizeName(it.name) in keys }
-            .maxOfOrNull { it.dps } ?: 0.0
-        return if (group === Pob.mainGroup(build, pobMainGroup)) maxOf(fromList, calc.dpsNow) else fromList
+    /** 무기 한 줄 요약 — 흰색/고유, 기본 피해, 공속, 치명타, 주문 옵션 */
+    private fun labWeaponSummary(weapon: SkillLab.Weapon): String {
+        val parts = ArrayList<String>()
+        parts += if (weapon.unique) "고유 · ${weapon.baseName}" else "흰색 · ${weapon.typeLabel}"
+        weapon.damage.entries.sortedBy { it.key.ordinal }.forEach { (bucket, range) ->
+            parts += "${bucket.label} ${SkillLab.fmt(range.low)}-${SkillLab.fmt(range.high)}"
+        }
+        weapon.added.entries.sortedBy { it.key.ordinal }.forEach { (bucket, range) ->
+            parts += "${bucket.label} +${SkillLab.fmt(range.low)}-${SkillLab.fmt(range.high)} 추가"
+        }
+        if (weapon.aps > 0) parts += "공속 ${SkillLab.fmt2(weapon.aps)}"
+        parts += "치명 ${SkillLab.fmt(weapon.critChance)}%"
+        if (weapon.attackSpeedPct != 0.0) parts += "공속 ${SkillLab.signed(weapon.attackSpeedPct)}%"
+        if (weapon.critChancePct != 0.0) parts += "치명 ${SkillLab.signed(weapon.critChancePct)}%"
+        if (weapon.spellDamagePct != 0.0) parts += "주문 피해 ${SkillLab.signed(weapon.spellDamagePct)}%"
+        if (weapon.spellSkillLevel != 0) parts += "주문 스킬 레벨 ${SkillLab.signed(weapon.spellSkillLevel.toDouble())}"
+        return parts.joinToString(" · ")
+    }
+
+    /** 인게임 스킬 창처럼: 제목·DPS·큰 스킬 소켓·작은 보조 소켓 5개 */
+    private fun labSlotCard(index: Int): View {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val slot = labSlots[index]
+        val result = labSlotResult(slot)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = ContextCompat.getDrawable(context, R.drawable.bg_lab_card)
+            setPadding(dp(10), dp(8), dp(10), dp(9))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(8) }
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(TextView(this).apply {
+            text = slot?.skill?.name ?: getString(R.string.lab_slot, index + 1)
+            setTextColor(
+                ContextCompat.getColor(context, if (slot == null) R.color.text_muted else R.color.text_primary)
+            )
+            textSize = if (slot == null) 12f else 13.5f
+            if (slot != null) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        if (slot != null && result != null) {
+            header.addView(TextView(this).apply {
+                text = getString(R.string.lab_dps) + " " + SkillLab.shortDps(result.dps)
+                setTextColor(ContextCompat.getColor(context, R.color.gold_soft))
+                textSize = 13.5f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(dp(6), 0, dp(4), 0)
+            })
+            if (slot.supports.isNotEmpty()) {
+                val delta = result.deltaPct
+                header.addView(TextView(this).apply {
+                    text = (if (delta >= 0) "+" else "") + SkillLab.fmt(delta) + "%"
+                    setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            when {
+                                delta > 0.05 -> R.color.resist_high
+                                delta < -0.05 -> R.color.resist_low
+                                else -> R.color.text_muted
+                            },
+                        )
+                    )
+                    textSize = 11f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                })
+            }
+        }
+        card.addView(header)
+
+        // 소켓 줄 — 큰 스킬 소켓 하나 + 작은 보조 소켓 다섯 개
+        val socketRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(7), 0, dp(2))
+        }
+        socketRow.addView(labSocket(slot?.skill?.icon, 76, dp(10)) { showLabSkillPicker(index) })
+        for (socket in 0 until SkillLab.SUPPORT_SLOTS) {
+            val support = slot?.supports?.getOrNull(socket)
+            socketRow.addView(labSocket(support?.icon, 46, dp(6)) {
+                if (slot == null) showLabSkillPicker(index) else showLabSupportPicker(index, socket)
+            })
+        }
+        card.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(socketRow)
+        })
+
+        if (slot != null && result != null) {
+            val summary = StringBuilder()
+            if (slot.supports.isNotEmpty()) {
+                summary.append(getString(R.string.lab_dps_base, SkillLab.shortDps(result.baseDps)))
+                summary.append(" · ").append(slot.supports.joinToString(", ") { it.name })
+            } else {
+                summary.append(getString(R.string.lab_support_empty_hint))
+            }
+            card.addView(TextView(this).apply {
+                text = summary
+                setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                textSize = 10f
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            val warning = result.warnings.firstOrNull()
+            if (warning != null) {
+                card.addView(TextView(this).apply {
+                    text = warning
+                    setTextColor(ContextCompat.getColor(context, R.color.resist_low))
+                    textSize = 9.5f
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                })
+            }
+        }
+
+        card.setOnClickListener {
+            if (slot == null) showLabSkillPicker(index) else showLabDetail(index)
+        }
+        return card
+    }
+
+    /** 원형 소켓 하나 — 젬이 있으면 아이콘을 깔고, 없으면 빈 테두리만 */
+    private fun labSocket(icon: String?, sizeDp: Int, spacing: Int, onClick: () -> Unit): FrameLayout {
+        val density = resources.displayMetrics.density
+        val size = (sizeDp * density).toInt()
+        val box = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = spacing }
+            setBackgroundResource(R.drawable.bg_gem_socket)
+            isClickable = true
+            isFocusable = true
+            contentDescription = getString(R.string.lab_pick_skill)
+            setOnClickListener { onClick() }
+        }
+        if (!icon.isNullOrBlank()) {
+            val inner = (size * 0.72f).toInt()
+            box.addView(ImageView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(inner, inner, Gravity.CENTER)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = null
+                load(icon) {
+                    placeholder(R.drawable.bg_icon)
+                    error(R.drawable.bg_icon)
+                    crossfade(80)
+                }
+            })
+        }
+        return box
+    }
+
+    // ------------------------------------------------------------------ 고르기 창
+
+    /**
+     * 무기·스킬 젬·보조 젬 고르기 창.
+     * 검색과 필터 칩을 붙이고, 줄을 누르면 [onPick]을 부른다.
+     */
+    private fun showLabPicker(
+        title: String,
+        subtitle: String,
+        rows: List<LabPickRow>,
+        filters: List<Pair<String, (LabPickRow) -> Boolean>> = emptyList(),
+        clearLabel: String? = null,
+        onClear: (() -> Unit)? = null,
+        onPick: (LabPickRow) -> Unit,
+    ) {
+        val sheet = DialogLabPickerBinding.inflate(layoutInflater)
+        val dialog = SheetDialog(this)
+        dialog.setSheetContentView(sheet.root)
+        sheet.tvLabPickTitle.text = title
+        sheet.tvLabPickSub.text = subtitle
+        sheet.rvLabPick.layoutParams = sheet.rvLabPick.layoutParams.apply {
+            height = (resources.displayMetrics.heightPixels * 0.5f).toInt()
+        }
+        sheet.rvLabPick.layoutManager = LinearLayoutManager(this)
+
+        var filter: ((LabPickRow) -> Boolean)? = null
+        var query = ""
+        val all = ArrayList(rows)
+        if (onClear != null) {
+            all.add(
+                0,
+                LabPickRow(
+                    id = "clear",
+                    name = clearLabel ?: getString(R.string.lab_clear),
+                    sub = "",
+                    tail = "",
+                    icon = "",
+                    color = R.color.resist_low,
+                ),
+            )
+        }
+        val adapter = LabPickAdapter { row ->
+            if (row.id == "clear") {
+                onClear?.invoke()
+                dialog.dismiss()
+            } else {
+                onPick(row)
+                dialog.dismiss()
+            }
+        }
+        sheet.rvLabPick.adapter = adapter
+
+        fun refresh() {
+            val visible = all.filter { row ->
+                (filter?.invoke(row) ?: true) && (query.isBlank() || row.search.contains(query))
+            }
+            adapter.submitList(visible)
+            sheet.tvLabPickEmpty.isVisible = visible.isEmpty()
+        }
+        sheet.etLabPickSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                query = s?.toString()?.trim()?.lowercase().orEmpty()
+                refresh()
+            }
+        })
+
+        if (filters.isNotEmpty()) {
+            sheet.labPickFilterScroll.isVisible = true
+            filters.forEachIndexed { index, pair ->
+                sheet.labPickFilters.addView(Chip(this).apply {
+                    text = pair.first
+                    isCheckable = true
+                    isChecked = index == 0
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                    chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                        ContextCompat.getColor(context, R.color.surface_high)
+                    )
+                    setOnClickListener { filter = if (index == 0) null else pair.second; refresh() }
+                })
+            }
+        }
+        sheet.tvLabPickEmpty.text = getString(R.string.pob_tree_empty)
+        refresh()
+        dialog.show()
+    }
+
+    /** 무기 고르기 — 흰색 베이스와 고유 무기만 (마법·희귀는 뺀다) */
+    private fun showLabWeaponPicker() {
+        ensureLabData()
+        val rows = labWeapons.map { weapon ->
+            val stats = ArrayList<String>()
+            stats += if (weapon.unique) "고유 · ${weapon.baseName}" else "흰색 · ${weapon.typeLabel}"
+            weapon.damage.entries.sortedBy { it.key.ordinal }.forEach { (bucket, range) ->
+                stats += "${bucket.label} ${SkillLab.fmt(range.low)}-${SkillLab.fmt(range.high)}"
+            }
+            if (weapon.aps > 0) stats += "공속 ${SkillLab.fmt2(weapon.aps)}"
+            stats += "치명 ${SkillLab.fmt(weapon.critChance)}%"
+            val tail = when {
+                weapon.flatDamage > 0 -> "${SkillLab.fmt(weapon.flatDamage)} 피해"
+                weapon.spellDamagePct != 0.0 -> "주문 ${SkillLab.signed(weapon.spellDamagePct)}%"
+                weapon.spellSkillLevel != 0 -> "주문 렙 ${SkillLab.signed(weapon.spellSkillLevel.toDouble())}"
+                else -> "주문 무기"
+            }
+            LabPickRow(
+                id = weapon.id,
+                name = weapon.name,
+                sub = stats.joinToString(" · "),
+                tail = tail,
+                icon = weapon.icon,
+                color = if (weapon.unique) R.color.unique_name else R.color.text_primary,
+                search = (weapon.name + " " + weapon.nameEn + " " + weapon.typeLabel + " " +
+                    weapon.baseName).lowercase(),
+                payload = weapon,
+            )
+        }
+        showLabPicker(
+            title = getString(R.string.lab_pick_weapon),
+            subtitle = getString(R.string.lab_weapon_pick),
+            rows = rows,
+            filters = listOf(
+                getString(R.string.lab_filter_all) to { _: LabPickRow -> true },
+                getString(R.string.lab_filter_unique) to { row: LabPickRow ->
+                    (row.payload as? SkillLab.Weapon)?.unique == true
+                },
+                getString(R.string.lab_filter_white) to { row: LabPickRow ->
+                    (row.payload as? SkillLab.Weapon)?.unique == false
+                },
+            ),
+            clearLabel = if (labWeapon != null) getString(R.string.lab_clear) else null,
+            onClear = if (labWeapon != null) {
+                { labWeapon = null; saveLab(); renderSkillLab() }
+            } else {
+                null
+            },
+        ) { row ->
+            labWeapon = row.payload as? SkillLab.Weapon
+            saveLab()
+            renderSkillLab()
+        }
+    }
+
+    /** 스킬 젬 고르기 — 지금 무기로 계산한 DPS를 옆에 보여 준다 */
+    private fun showLabSkillPicker(index: Int) {
+        ensureLabData()
+        val current = labSlots[index]?.skill
+        val rows = labSkills.map { skill ->
+            val dps = SkillLab.compute(labWeapon, skill, emptyList()).dps
+            val tail = when {
+                dps > 0 -> "DPS ${SkillLab.shortDps(dps)}"
+                SkillLab.needsWeapon(skill) && labWeapon == null -> "무기 필요"
+                skill.isMinion -> "소환수"
+                else -> "—"
+            }
+            LabPickRow(
+                id = skill.id,
+                name = skill.name,
+                sub = skill.tags.joinToString(" · "),
+                tail = tail,
+                icon = skill.icon,
+                search = (skill.name + " " + skill.nameEn + " " + skill.tags.joinToString(" ")).lowercase(),
+                payload = skill,
+            )
+        }
+        showLabPicker(
+            title = getString(R.string.lab_pick_skill),
+            subtitle = getString(R.string.lab_slot, index + 1),
+            rows = rows,
+            clearLabel = if (current != null) getString(R.string.lab_reset_slot) else null,
+            onClear = if (current != null) {
+                { labSlots[index] = null; saveLab(); renderSkillLab() }
+            } else {
+                null
+            },
+        ) { row ->
+            val skill = row.payload as? SkillLab.Skill ?: return@showLabPicker
+            // 같은 칸의 보조 젬은 그대로 두고 스킬만 바꾼다 (안 맞는 보조 젬은 경고로 표시된다)
+            labSlots[index] = LabSlot(skill, labSlots[index]?.supports?.toMutableList() ?: mutableListOf())
+            saveLab()
+            renderSkillLab()
+        }
+    }
+
+    /** 보조 젬 고르기 — 붙였을 때 DPS가 얼마나 오르내리는지 미리 보여 준다 */
+    private fun showLabSupportPicker(index: Int, socket: Int) {
+        ensureLabData()
+        val slot = labSlots[index]
+        if (slot == null) {
+            showLabSkillPicker(index)
+            return
+        }
+        val current = slot.supports.getOrNull(socket)
+        val base = SkillLab.compute(labWeapon, slot.skill, slot.supports)
+        val rows = labSupports.map { support ->
+            val reason = SkillLab.mismatch(support, slot.skill)
+            val used = support.id != current?.id && slot.supports.any { it.id == support.id }
+            val tail: String
+            var enabled = true
+            if (reason != null) {
+                tail = reason
+                enabled = false
+            } else if (used) {
+                tail = "이미 장착"
+                enabled = false
+            } else {
+                val next = slot.supports.toMutableList()
+                if (socket < next.size) next[socket] = support else next.add(support)
+                val withIt = SkillLab.compute(labWeapon, slot.skill, next)
+                val absolute = if (base.dps > 0) (withIt.dps / base.dps - 1.0) * 100.0 else 0.0
+                tail = (if (absolute >= 0) "+" else "") + SkillLab.fmt(absolute) + "%"
+            }
+            LabPickRow(
+                id = support.id,
+                name = support.name,
+                sub = support.stats.firstOrNull() ?: SkillLab.describe(support),
+                tail = tail,
+                icon = support.icon,
+                enabled = enabled,
+                color = if (enabled) R.color.text_primary else R.color.text_muted,
+                search = (support.name + " " + support.nameEn + " " + support.tags.joinToString(" ")).lowercase(),
+                payload = support,
+            )
+        }
+        showLabPicker(
+            title = getString(R.string.lab_pick_support),
+            subtitle = slot.skill.name + " · " + getString(R.string.lab_dps) + " " + SkillLab.shortDps(base.dps),
+            rows = rows,
+            clearLabel = if (current != null) getString(R.string.lab_clear) else null,
+            onClear = if (current != null) {
+                {
+                    val next = slot.supports.toMutableList()
+                    if (socket < next.size) next.removeAt(socket)
+                    labSlots[index] = slot.copy(supports = next)
+                    saveLab()
+                    renderSkillLab()
+                }
+            } else {
+                null
+            },
+        ) { row ->
+            val support = row.payload as? SkillLab.Support ?: return@showLabPicker
+            val next = slot.supports.toMutableList()
+            if (socket < next.size) next[socket] = support else next.add(support)
+            labSlots[index] = slot.copy(supports = next)
+            saveLab()
+            renderSkillLab()
+        }
+    }
+
+    /** 스킬 칸의 계산 근거 — 무기 옵션·보조 젬 효과·계산식 */
+    private fun showLabDetail(index: Int) {
+        val slot = labSlots[index] ?: return
+        val result = SkillLab.compute(labWeapon, slot.skill, slot.supports)
+        val text = StringBuilder()
+        text.append(getString(R.string.lab_dps)).append(" ").append(SkillLab.shortDps(result.dps))
+        if (slot.supports.isNotEmpty()) {
+            text.append("  (").append(getString(R.string.lab_dps_base, SkillLab.shortDps(result.baseDps))).append(")")
+        }
+        text.append("\n\n")
+        result.lines.forEach { text.append("· ").append(it).append("\n") }
+        if (result.warnings.isNotEmpty()) {
+            text.append("\n")
+            result.warnings.forEach { text.append("⚠ ").append(it).append("\n") }
+        }
+        if (result.perBucket.isNotEmpty()) {
+            text.append("\n")
+            text.append(
+                result.perBucket.entries.sortedByDescending { it.value }
+                    .joinToString(" · ") { "${it.key.label} ${SkillLab.fmt(it.value)}" }
+            )
+        }
+        labWeapon?.let { weapon ->
+            text.append("\n\n[").append(getString(R.string.lab_detail_weapon)).append("]\n")
+            if (weapon.applied.isNotEmpty()) {
+                text.append(getString(R.string.lab_detail_applied)).append("\n")
+                weapon.applied.forEach { text.append("· ").append(it).append("\n") }
+            }
+            if (weapon.ignored.isNotEmpty()) {
+                text.append(getString(R.string.lab_detail_ignored)).append("\n")
+                weapon.ignored.forEach { text.append("· ").append(it).append("\n") }
+            }
+        }
+        if (slot.supports.isNotEmpty()) {
+            text.append("\n[").append(getString(R.string.lab_detail_support)).append("]\n")
+            slot.supports.forEach { support ->
+                val reason = SkillLab.mismatch(support, slot.skill)
+                text.append("· ").append(support.name).append(": ")
+                text.append(
+                    if (reason != null) {
+                        getString(R.string.lab_not_applicable) + " (" + reason + ")"
+                    } else {
+                        SkillLab.describe(support)
+                    }
+                )
+                text.append("\n")
+            }
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.lab_detail_title) + " · " + slot.skill.name)
+            .setMessage(text.toString().trim())
+            .setPositiveButton(R.string.lab_close, null)
+            .show()
+    }
+
+    // ------------------------------------------------------------------ 저장·복원·빌드 연동
+
+    private fun saveLab() {
+        runCatching {
+            val root = org.json.JSONObject()
+            root.put("weapon", labWeapon?.id.orEmpty())
+            val slots = org.json.JSONArray()
+            labSlots.forEach { slot ->
+                val entry = org.json.JSONObject()
+                entry.put("skill", slot?.skill?.id.orEmpty())
+                val supports = org.json.JSONArray()
+                slot?.supports?.forEach { supports.put(it.id) }
+                entry.put("supports", supports)
+                slots.put(entry)
+            }
+            root.put("slots", slots)
+            labPrefs.edit().putString(LAB_STATE, root.toString()).apply()
+        }.onFailure { Log.e(LOG_TAG, "스킬 탭 상태를 저장하지 못했습니다", it) }
+    }
+
+    private fun restoreLab() {
+        val raw = labPrefs.getString(LAB_STATE, null) ?: return
+        runCatching {
+            val root = org.json.JSONObject(raw)
+            val weaponId = root.optString("weapon")
+            if (weaponId.isNotBlank()) labWeapon = labWeapons.firstOrNull { it.id == weaponId }
+            val slots = root.optJSONArray("slots") ?: return@runCatching
+            for (index in 0 until minOf(slots.length(), labSlots.size)) {
+                val entry = slots.optJSONObject(index) ?: continue
+                val skillId = entry.optString("skill")
+                if (skillId.isBlank()) continue
+                val skill = labSkills.firstOrNull { it.id == skillId } ?: continue
+                val list = entry.optJSONArray("supports")
+                val supports = ArrayList<SkillLab.Support>()
+                for (i in 0 until (list?.length() ?: 0)) {
+                    val id = list?.optString(i).orEmpty()
+                    labSupports.firstOrNull { it.id == id }?.let { supports += it }
+                }
+                labSlots[index] = LabSlot(skill, supports)
+            }
+        }.onFailure { Log.e(LOG_TAG, "스킬 탭 상태를 되살리지 못했습니다", it) }
+    }
+
+    private fun labIsEmpty(): Boolean = labWeapon == null && labSlots.all { it == null }
+
+    /** 불러온 PoB 빌드의 무기·스킬 구성을 스킬 칸에 채운다 */
+    private fun importBuildSkills(silent: Boolean) {
+        val build = pobBuild ?: return
+        ensureLabData()
+        val weaponItem = Pob.weaponItem(build, pobOverrides)
+        if (weaponItem != null) {
+            val keys = listOf(weaponItem.name, weaponItem.baseType)
+                .filter { it.isNotBlank() }
+                .map { SkillProfiles.normalize(it) }
+            labWeapons.firstOrNull { weapon ->
+                val names = listOf(weapon.nameEn, weapon.name, weapon.baseName).map { SkillProfiles.normalize(it) }
+                names.any { it in keys }
+            }?.let { labWeapon = it }
+        }
+
+        var filled = 0
+        for (group in build.skills) {
+            if (filled >= SkillLab.SKILL_SLOTS) break
+            if (!group.enabled) continue
+            val active = group.gems.firstOrNull { it.enabled && SkillRoles.isActiveDamageGem(it) } ?: continue
+            val activeKey = SkillProfiles.normalize(active.name)
+            val skill = labSkills.firstOrNull {
+                SkillProfiles.normalize(it.nameEn) == activeKey || SkillProfiles.normalize(it.name) == activeKey
+            } ?: continue
+            val supports = group.gems
+                .filter { it.enabled && PobCalculator.isSupport(it) }
+                .mapNotNull { gem ->
+                    val key = SkillProfiles.normalize(gem.name)
+                    labSupports.firstOrNull {
+                        SkillProfiles.normalize(it.nameEn) == key || SkillProfiles.normalize(it.name) == key
+                    }
+                }
+                .take(SkillLab.SUPPORT_SLOTS)
+                .toMutableList()
+            labSlots[filled] = LabSlot(skill, supports)
+            filled++
+        }
+        saveLab()
+        renderSkillLab()
+        if (!silent) {
+            Snackbar.make(
+                binding.root,
+                if (filled > 0) R.string.lab_import_done else R.string.lab_import_empty,
+                Snackbar.LENGTH_SHORT,
+            ).show()
+        }
     }
 
     /** 스킬 그룹 제목. PoB는 label에 첫 젬 이름을 그대로 넣어 두고, 샘플 빌드는 "1 Lightning Arrow"처럼 번호를 붙인다. */
@@ -3565,6 +4144,8 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val LOG_TAG = "PoE2DBKR"
+        /** 스킬 탭(무기·스킬 칸) 저장 열쇠 */
+        const val LAB_STATE = "state"
         const val HOME_URL = "https://poe2db.tw/kr/"
         const val NINJA_BUILDS_URL = "https://poe.ninja/poe2/builds"
         const val PANE_LIST = 0
