@@ -365,11 +365,13 @@ object GemTooltipView {
                 false
             }
         }
-        dialog.show()
+        // 창이 뜨기 전에 바탕을 비워 둔다 — 흰 판이 한 번 번쩍이지 않게
         dialog.window?.let { window ->
             window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         return dialog
     }
 
