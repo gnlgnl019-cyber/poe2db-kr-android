@@ -138,6 +138,12 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
+        <!-- 메인 화면의 '스킬 젬' 칩 — 인게임 스킬 창. PoB 실험실 스킬 탭과 같은 판을 쓴다 -->
+        <include
+            android:id="@+id/paneSkills"
+            layout="@layout/view_skill_lab"
+            android:visibility="gone" />
+
         <FrameLayout
             android:id="@+id/paneMarket"
             android:layout_width="match_parent"

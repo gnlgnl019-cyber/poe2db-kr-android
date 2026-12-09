@@ -28,6 +28,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -93,6 +94,10 @@ class MainActivity : AppCompatActivity() {
     private var marketRates: List<MarketRate> = emptyList()
     private var marketSort = MarketSort.VALUE_DESC
     private var catalogByEn: Map<String, CatalogItem> = emptyMap()
+    /** 주소로 카탈로그 항목을 찾는 표 — 스킬 창의 젬에서 툴팁을 열 때 쓴다 */
+    private var catalogByUrl: Map<String, CatalogItem> = emptyMap()
+    /** 젬 툴팁의 점선 밑줄에 쓰는 키워드 사전 (카탈로그의 키워드 766건) */
+    private var gemKeywords: KeywordIndex = KeywordIndex.EMPTY
     /** 시세·장비 화면의 한글 사전 (assets/poe2_kr_i18n.json) */
     private var krDict: KrDict = KrDict.EMPTY
 
@@ -166,6 +171,7 @@ class MainActivity : AppCompatActivity() {
         setupMarket()
         setupTree()
         setupPob()
+        setupLab()
         setupTabs()
         setupBack()
         restoreState(savedInstanceState)
@@ -184,11 +190,13 @@ class MainActivity : AppCompatActivity() {
             catalogByEn = loadedItems
                 .filter { it.nameEn.isNotBlank() }
                 .associateBy { it.nameEn.lowercase().trim() }
+            catalogByUrl = loadedItems.associateBy { it.url }
+            gemKeywords = KeywordIndex.of(loadedItems)
             loaded = true
             applyFilter()
             refreshPobCalc()
-            // 스킬 탭을 보고 있는 중이면 이제 막 읽은 자료로 다시 그린다
-            if (::pobPane.isInitialized && pobPane.pobPageSkills.isVisible) renderSkillLab()
+            // 스킬 창을 보고 있는 중이면 이제 막 읽은 자료로 다시 그린다
+            if (::pobPane.isInitialized && labPageVisible()) renderSkillLab()
         }
     }
 
@@ -288,15 +296,17 @@ class MainActivity : AppCompatActivity() {
     private fun showPane(pane: Int) {
         closeDetail()
         listPane.moreBar.isVisible = false
-        binding.searchRow.isVisible = pane == PANE_LIST
-        binding.tvStatus.isVisible = pane == PANE_LIST
+        binding.searchRow.isVisible = pane == PANE_LIST || pane == PANE_SKILLS
+        binding.tvStatus.isVisible = pane == PANE_LIST || pane == PANE_SKILLS
         binding.tvHeaderSub.text = when (pane) {
             PANE_MARKET -> getString(R.string.tab_market) + " · poe.ninja"
             PANE_TREE -> getString(R.string.tab_tree)
             PANE_POB -> "PoB 실험실"
+            PANE_SKILLS -> getString(R.string.lab_page_sub)
             else -> getString(R.string.app_tagline)
         }
         binding.paneList.isVisible = pane == PANE_LIST
+        binding.paneSkills.root.isVisible = pane == PANE_SKILLS
         binding.paneMarket.isVisible = pane == PANE_MARKET
         binding.paneTree.isVisible = pane == PANE_TREE
         binding.panePob.isVisible = pane == PANE_POB
@@ -339,6 +349,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyFilter() {
         val query = currentQuery()
+        // 메인 화면에서 '스킬 젬' 칩을 고르고 검색어가 없으면 DB 목록 대신 인게임 스킬 창을 보여 준다
+        if (showsLabPage(query)) {
+            showLabPage()
+            return
+        }
+        hideLabPage()
         val pool = if (activeTab == R.id.nav_favorites) bookmarks.all() else catalog
         val scoped = activeCategory?.let { category -> pool.filter { it.cat == category } } ?: pool
         val results = if (query.isEmpty()) {
@@ -377,6 +393,46 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun currentQuery(): String = binding.etSearch.text?.toString()?.trim().orEmpty()
+
+    // ------------------------------------------------------------- 메인 스킬 젬 칩 → 인게임 스킬 창
+
+    /** 메인 화면에서 '스킬 젬' 칩만 고르고 검색어가 없을 때 스킬 창을 보여 준다. */
+    private fun showsLabPage(query: String): Boolean =
+        activeTab == R.id.nav_home && activeCategory == "skill_gem" && query.isEmpty()
+
+    private fun showLabPage() {
+        binding.tvStatus.isVisible = false
+        binding.searchRow.isVisible = true
+        if (!binding.paneDetail.isVisible) {
+            binding.paneList.isVisible = false
+            binding.paneSkills.root.isVisible = true
+        }
+        binding.tvHeaderSub.text = getString(R.string.lab_page_sub)
+        renderSkills()
+    }
+
+    private fun hideLabPage() {
+        if (!binding.paneSkills.root.isVisible) return
+        binding.paneSkills.root.isVisible = false
+        if (!binding.paneDetail.isVisible) binding.paneList.isVisible = true
+        binding.tvStatus.isVisible = true
+        binding.tvHeaderSub.text = getString(R.string.app_tagline)
+    }
+
+    /** 스킬 창이 두 자리(메인 칩·PoB 스킬 탭) 중 하나에 떠 있는지 */
+    private fun labPageVisible(): Boolean =
+        binding.paneSkills.root.isVisible || pobPane.pobPageSkills.root.isVisible
+
+    /** 메인 화면의 스킬 창에서 뒤로 갈 때는 칩을 '전체'로 돌린다 */
+    private fun closeLabPage(): Boolean {
+        if (!binding.paneSkills.root.isVisible) return false
+        activeCategory = null
+        if (listPane.chipGroup.childCount > 0) {
+            listPane.chipGroup.check(listPane.chipGroup.getChildAt(0).id)
+        }
+        applyFilter()
+        return true
+    }
 
     // ------------------------------------------------------------- 상세 웹뷰
     @SuppressLint("SetJavaScriptEnabled")
@@ -457,6 +513,7 @@ class MainActivity : AppCompatActivity() {
             when {
                 binding.paneDetail.isVisible && detailPane.webView.canGoBack() -> detailPane.webView.goBack()
                 binding.paneDetail.isVisible -> closeDetail()
+                closeLabPage() -> Unit
                 currentQuery().isNotEmpty() -> binding.etSearch.setText("")
                 activeTab != R.id.nav_home -> binding.bottomNav.selectedItemId = R.id.nav_home
                 exitArmed -> finish()
@@ -470,6 +527,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openItem(item: CatalogItem) {
+        // 스킬 젬·보조 젬은 웹페이지 대신 인게임 툴팁 창으로 보여 준다
+        if (GemTooltip.isGem(item)) {
+            showGemTooltip(item)
+            return
+        }
         currentItem = item
         detailPane.tvDetailTitle.text = item.name
         detailPane.btnDetailStar.isVisible = true
@@ -477,6 +539,25 @@ class MainActivity : AppCompatActivity() {
         showDetailPane()
         detailPane.webView.loadUrl(item.url)
         hideKeyboard()
+    }
+
+    /** 인게임 툴팁 창 — 설명 속 키워드를 눌러 뜻을 볼 수 있다. */
+    private fun showGemTooltip(item: CatalogItem) {
+        hideKeyboard()
+        GemTooltipView.show(
+            activity = this,
+            item = item,
+            keywords = gemKeywords,
+            starred = bookmarks.contains(item.url),
+        ) {
+            toggleBookmark(item)
+            bookmarks.contains(item.url)
+        }
+    }
+
+    /** 스킬 창에 낀 젬을 주소로 찾아 툴팁을 연다. */
+    private fun showGemTooltipByUrl(url: String) {
+        catalogByUrl[url]?.let { showGemTooltip(it) }
     }
 
     private fun openSite(url: String) {
@@ -1441,7 +1522,7 @@ class MainActivity : AppCompatActivity() {
         pobPane.pobTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 val page = when (tab.position) {
-                    1 -> pobPane.pobPageSkills
+                    1 -> pobPane.pobPageSkills.root
                     2 -> pobPane.pobPageItems
                     3 -> pobPane.pobPageConfig
                     4 -> pobPane.pobPageTree
@@ -1450,7 +1531,7 @@ class MainActivity : AppCompatActivity() {
                     else -> pobPane.pobPageOverview
                 }
                 listOf(
-                    pobPane.pobPageOverview, pobPane.pobPageSkills, pobPane.pobPageItems,
+                    pobPane.pobPageOverview, pobPane.pobPageSkills.root, pobPane.pobPageItems,
                     pobPane.pobPageConfig, pobPane.pobPageTree, pobPane.pobPageBattle,
                     pobPane.pobPageMeta,
                 ).forEach { it.isVisible = it === page }
@@ -1476,9 +1557,7 @@ class MainActivity : AppCompatActivity() {
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
 
-        // 스킬 탭 맨 위 무기 줄 — 누르면 고유/흰색 무기 고르기 창이 열린다
-        pobPane.labWeaponBar.setOnClickListener { showLabWeaponPicker() }
-        pobPane.tvLabWeaponChange.setOnClickListener { showLabWeaponPicker() }
+        // 스킬 탭 맨 위 무기 줄은 setupLab()이 두 자리(메인 칩·PoB 스킬 탭)에 모두 연결한다
 
         pobPane.tvGearValue.setOnClickListener {
             gearExpanded = !gearExpanded
@@ -1525,6 +1604,31 @@ class MainActivity : AppCompatActivity() {
         pobPane.btnOpenAtlas.setOnClickListener { openNativeAtlas() }
 
         setupBattle()
+    }
+
+    /**
+     * 인게임 스킬 창의 공통 손잡이 — 메인 '스킬 젬' 칩과 PoB 스킬 탭 두 자리에 같은 판이 놓인다.
+     * 어느 쪽에서 고르든 같은 저장소(skill_lab)에 담기므로 두 화면이 늘 같은 상태를 보여 준다.
+     */
+    private fun setupLab() {
+        labHosts.forEach { host ->
+            host.labWeaponBar.setOnClickListener { showLabWeaponPicker() }
+            host.tvLabWeaponChange.setOnClickListener { showLabWeaponPicker() }
+            host.btnLabReset.setOnClickListener { resetLab() }
+        }
+    }
+
+    /** 스킬 창을 그리는 두 자리 */
+    private val labHosts: List<com.sunuhwi.poe2dbkr.databinding.ViewSkillLabBinding>
+        get() = listOf(binding.paneSkills, pobPane.pobPageSkills)
+
+    /** 초기화 — 고른 무기와 스킬 칸 6개를 모두 비우고 저장소에도 적는다. */
+    private fun resetLab() {
+        labWeapon = null
+        for (index in labSlots.indices) labSlots[index] = null
+        saveLab()
+        renderSkillLab()
+        Snackbar.make(binding.root, R.string.lab_reset_done, Snackbar.LENGTH_SHORT).show()
     }
 
     // ------------------------------------------------------------- 메타 랭킹
@@ -3044,8 +3148,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderSkillLab() {
         ensureLabData()
-        renderLabWeaponBar()
-        val container = pobPane.skillsContainer
+        // 메인 '스킬 젬' 칩과 PoB 스킬 탭 두 자리에 같은 상태를 그린다
+        labHosts.forEach { host -> renderLabInto(host) }
+    }
+
+    private fun renderLabInto(host: com.sunuhwi.poe2dbkr.databinding.ViewSkillLabBinding) {
+        renderLabWeaponBar(host)
+        val container = host.skillsContainer
         container.removeAllViews()
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
@@ -3083,35 +3192,35 @@ class MainActivity : AppCompatActivity() {
             container.addView(labSlotCard(index))
         }
         container.addView(TextView(this).apply {
-            text = getString(R.string.lab_slot_tap_hint) + "\n" + getString(R.string.lab_basis)
+            text = getString(R.string.lab_slot_tap_hint)
             setTextColor(ContextCompat.getColor(context, R.color.text_muted))
             textSize = 10f
             setPadding(dp(2), dp(6), dp(2), dp(16))
         })
     }
 
-    private fun renderLabWeaponBar() {
+    private fun renderLabWeaponBar(host: com.sunuhwi.poe2dbkr.databinding.ViewSkillLabBinding) {
         val weapon = labWeapon
         if (weapon == null) {
-            pobPane.tvLabWeaponName.text = getString(R.string.lab_weapon_none)
-            pobPane.tvLabWeaponName.setTextColor(ContextCompat.getColor(this, R.color.gold_soft))
-            pobPane.tvLabWeaponStat.text = getString(R.string.lab_weapon_pick)
-            pobPane.ivLabWeapon.setImageResource(R.drawable.bg_icon)
+            host.tvLabWeaponName.text = getString(R.string.lab_weapon_none)
+            host.tvLabWeaponName.setTextColor(ContextCompat.getColor(this, R.color.gold_soft))
+            host.tvLabWeaponStat.text = getString(R.string.lab_weapon_pick)
+            host.ivLabWeapon.setImageResource(R.drawable.bg_icon)
             return
         }
-        pobPane.tvLabWeaponName.text = weapon.name
-        pobPane.tvLabWeaponName.setTextColor(
+        host.tvLabWeaponName.text = weapon.name
+        host.tvLabWeaponName.setTextColor(
             ContextCompat.getColor(this, if (weapon.unique) R.color.unique_name else R.color.text_primary)
         )
-        pobPane.tvLabWeaponStat.text = labWeaponSummary(weapon)
+        host.tvLabWeaponStat.text = labWeaponSummary(weapon)
         if (weapon.icon.isNotBlank()) {
-            pobPane.ivLabWeapon.load(weapon.icon) {
+            host.ivLabWeapon.load(weapon.icon) {
                 placeholder(R.drawable.bg_icon)
                 error(R.drawable.bg_icon)
                 crossfade(80)
             }
         } else {
-            pobPane.ivLabWeapon.setImageResource(R.drawable.bg_icon)
+            host.ivLabWeapon.setImageResource(R.drawable.bg_icon)
         }
     }
 
@@ -3167,6 +3276,16 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
         if (slot != null && result != null) {
+            // 젬 설명 — 인게임 툴팁 창을 바로 연다
+            header.addView(ImageButton(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(2) }
+                setBackgroundResource(0)
+                setImageResource(R.drawable.ic_info)
+                setColorFilter(ContextCompat.getColor(context, R.color.gold_soft))
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+                contentDescription = getString(R.string.lab_slot_info)
+                setOnClickListener { showGemTooltipByUrl(slot.skill.id) }
+            })
             header.addView(TextView(this).apply {
                 text = getString(R.string.lab_dps) + " " + SkillLab.shortDps(result.dps)
                 setTextColor(ContextCompat.getColor(context, R.color.gold_soft))
@@ -3201,10 +3320,20 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(7), 0, dp(2))
         }
-        socketRow.addView(labSocket(slot?.skill?.icon, 76, dp(10)) { showLabSkillPicker(index) })
+        socketRow.addView(labSocket(
+            icon = slot?.skill?.icon,
+            sizeDp = 76,
+            spacing = dp(10),
+            onLongClick = slot?.let { { -> showGemTooltipByUrl(it.skill.id) } },
+        ) { showLabSkillPicker(index) })
         for (socket in 0 until SkillLab.SUPPORT_SLOTS) {
             val support = slot?.supports?.getOrNull(socket)
-            socketRow.addView(labSocket(support?.icon, 46, dp(6)) {
+            socketRow.addView(labSocket(
+                icon = support?.icon,
+                sizeDp = 46,
+                spacing = dp(6),
+                onLongClick = support?.let { { -> showGemTooltipByUrl(it.id) } },
+            ) {
                 if (slot == null) showLabSkillPicker(index) else showLabSupportPicker(index, socket)
             })
         }
@@ -3248,7 +3377,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** 원형 소켓 하나 — 젬이 있으면 아이콘을 깔고, 없으면 빈 테두리만 */
-    private fun labSocket(icon: String?, sizeDp: Int, spacing: Int, onClick: () -> Unit): FrameLayout {
+    private fun labSocket(
+        icon: String?,
+        sizeDp: Int,
+        spacing: Int,
+        onLongClick: (() -> Unit)? = null,
+        onClick: () -> Unit,
+    ): FrameLayout {
         val density = resources.displayMetrics.density
         val size = (sizeDp * density).toInt()
         val box = FrameLayout(this).apply {
@@ -3258,6 +3393,10 @@ class MainActivity : AppCompatActivity() {
             isFocusable = true
             contentDescription = getString(R.string.lab_pick_skill)
             setOnClickListener { onClick() }
+            if (onLongClick != null) {
+                isLongClickable = true
+                setOnLongClickListener { onLongClick(); true }
+            }
         }
         if (!icon.isNullOrBlank()) {
             val inner = (size * 0.72f).toInt()
@@ -3288,13 +3427,18 @@ class MainActivity : AppCompatActivity() {
         filters: List<Pair<String, (LabPickRow) -> Boolean>> = emptyList(),
         clearLabel: String? = null,
         onClear: (() -> Unit)? = null,
+        onInfo: ((LabPickRow) -> Unit)? = null,
         onPick: (LabPickRow) -> Unit,
     ) {
         val sheet = DialogLabPickerBinding.inflate(layoutInflater)
         val dialog = SheetDialog(this)
         dialog.setSheetContentView(sheet.root)
         sheet.tvLabPickTitle.text = title
-        sheet.tvLabPickSub.text = subtitle
+        sheet.tvLabPickSub.text = if (onInfo != null) {
+            subtitle + " · " + getString(R.string.lab_pick_long_press)
+        } else {
+            subtitle
+        }
         sheet.rvLabPick.layoutParams = sheet.rvLabPick.layoutParams.apply {
             height = (resources.displayMetrics.heightPixels * 0.5f).toInt()
         }
@@ -3316,15 +3460,20 @@ class MainActivity : AppCompatActivity() {
                 ),
             )
         }
-        val adapter = LabPickAdapter { row ->
-            if (row.id == "clear") {
-                onClear?.invoke()
-                dialog.dismiss()
-            } else {
-                onPick(row)
-                dialog.dismiss()
-            }
-        }
+        val adapter = LabPickAdapter(
+            onClick = { row ->
+                if (row.id == "clear") {
+                    onClear?.invoke()
+                    dialog.dismiss()
+                } else {
+                    onPick(row)
+                    dialog.dismiss()
+                }
+            },
+            onInfo = onInfo?.let { info ->
+                { row: LabPickRow -> info(row) }
+            },
+        )
         sheet.rvLabPick.adapter = adapter
 
         fun refresh() {
@@ -3435,6 +3584,7 @@ class MainActivity : AppCompatActivity() {
                 icon = skill.icon,
                 search = (skill.name + " " + skill.nameEn + " " + skill.tags.joinToString(" ")).lowercase(),
                 payload = skill,
+                info = catalogByUrl[skill.id],
             )
         }
         showLabPicker(
@@ -3447,6 +3597,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 null
             },
+            onInfo = { row -> (row.payload as? SkillLab.Skill)?.let { showGemTooltipByUrl(it.id) } },
         ) { row ->
             val skill = row.payload as? SkillLab.Skill ?: return@showLabPicker
             // 같은 칸의 보조 젬은 그대로 두고 스킬만 바꾼다 (안 맞는 보조 젬은 경고로 표시된다)
@@ -3494,6 +3645,7 @@ class MainActivity : AppCompatActivity() {
                 color = if (enabled) R.color.text_primary else R.color.text_muted,
                 search = (support.name + " " + support.nameEn + " " + support.tags.joinToString(" ")).lowercase(),
                 payload = support,
+                info = catalogByUrl[support.id],
             )
         }
         showLabPicker(
@@ -3512,6 +3664,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 null
             },
+            onInfo = { row -> (row.payload as? SkillLab.Support)?.let { showGemTooltipByUrl(it.id) } },
         ) { row ->
             val support = row.payload as? SkillLab.Support ?: return@showLabPicker
             val next = slot.supports.toMutableList()
@@ -4149,6 +4302,8 @@ class MainActivity : AppCompatActivity() {
         const val PANE_MARKET = 1
         const val PANE_TREE = 2
         const val PANE_POB = 3
+        /** 메인 화면의 '스킬 젬' 칩 — 인게임 스킬 창 */
+        const val PANE_SKILLS = 4
         const val KEY_TAB = "tab"
         const val KEY_QUERY = "query"
         const val KEY_DETAIL_URL = "detailUrl"

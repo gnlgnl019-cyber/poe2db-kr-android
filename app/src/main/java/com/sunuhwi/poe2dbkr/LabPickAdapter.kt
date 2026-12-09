@@ -27,10 +27,13 @@ data class LabPickRow(
     val color: Int = R.color.text_primary,
     /** 고르면 이 값을 돌려준다 (무기·스킬·보조 객체) */
     val payload: Any? = null,
+    /** 줄을 길게 누를 때 여는 툴팁의 카탈로그 항목 (스킬·보조 젬만) */
+    val info: CatalogItem? = null,
 )
 
 class LabPickAdapter(
     private val onClick: (LabPickRow) -> Unit,
+    private val onInfo: ((LabPickRow) -> Unit)? = null,
 ) : ListAdapter<LabPickRow, LabPickAdapter.RowHolder>(Diff) {
 
     class RowHolder(val binding: ItemLabPickBinding) : RecyclerView.ViewHolder(binding.root)
@@ -59,6 +62,14 @@ class LabPickAdapter(
                 ivLabPickIcon.setImageResource(R.drawable.bg_icon)
             }
             root.setOnClickListener { if (row.enabled) onClick(row) }
+            root.setOnLongClickListener {
+                if (onInfo != null && row.info != null) {
+                    onInfo.invoke(row)
+                    true
+                } else {
+                    false
+                }
+            }
         }
     }
 

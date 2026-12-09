@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 키워드 설명 카드 — 인게임 툴팁 위에 겹쳐 뜨는 검은 판 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#05070A" />
+    <corners android:radius="8dp" />
+    <stroke
+        android:width="1dp"
+        android:color="#4C525C" />
+</shape>

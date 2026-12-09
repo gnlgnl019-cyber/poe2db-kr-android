@@ -305,7 +305,7 @@
     <string name="lab_basis">힘 0 · 민첩 0 · 지능 0 · 스킬 젬 20레벨 기준 (방어구·장신구·패시브 없음)</string>
     <string name="lab_slot">스킬 슬롯 %1$d</string>
     <string name="lab_empty_slot">빈 스킬 슬롯</string>
-    <string name="lab_slot_tap_hint">큰 원을 누르면 스킬 젬, 작은 원을 누르면 보조 젬을 고릅니다</string>
+    <string name="lab_slot_tap_hint">큰 원을 누르면 스킬 젬, 작은 원을 누르면 보조 젬을 고릅니다. 젬을 길게 누르면 설명이 열립니다</string>
     <string name="lab_pick_skill">스킬 젬 선택</string>
     <string name="lab_pick_support">보조 젬 선택</string>
     <string name="lab_pick_weapon">무기 선택</string>
@@ -329,4 +329,14 @@
     <string name="lab_close">닫기</string>
     <string name="lab_support_empty_hint">보조 젬 없음</string>
     <string name="lab_reset_slot">이 칸 비우기</string>
+    <string name="lab_reset_all">초기화</string>
+    <string name="lab_reset_done">무기와 스킬 칸을 모두 비웠습니다</string>
+    <string name="lab_slot_info">젬 설명</string>
+    <string name="lab_pick_long_press">길게 누르면 젬 설명이 열립니다</string>
+    <string name="lab_page_sub">스킬 젬 · 인게임 스킬 창</string>
+
+    <!-- 젬 툴팁 — 인게임처럼 어두운 판에 설명과 키워드 -->
+    <string name="gem_tooltip_quality">퀄리티로 인한 추가 효과:</string>
+    <string name="gem_tooltip_footer_skill">스킬은 스킬 창에서 관리할 수 있습니다.</string>
+    <string name="gem_tooltip_footer_support">보조 젬은 스킬 창에서 스킬에 연결할 수 있습니다.</string>
 </resources>
