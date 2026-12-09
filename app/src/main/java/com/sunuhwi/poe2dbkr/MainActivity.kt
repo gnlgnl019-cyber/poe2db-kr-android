@@ -274,6 +274,10 @@ class MainActivity : AppCompatActivity() {
                     // 탭을 다시 눌러 돌아왔을 때는 보던 자리(확대·이동)를 그대로 둔다.
                     if (treePane.treeCanvas.isEmpty()) showPassiveTree()
                 }
+                R.id.nav_skills -> {
+                    showPane(PANE_SKILLS)
+                    renderSkills()
+                }
                 R.id.nav_pob -> {
                     showPane(PANE_POB)
                     refreshPobCalc()
@@ -296,8 +300,8 @@ class MainActivity : AppCompatActivity() {
     private fun showPane(pane: Int) {
         closeDetail()
         listPane.moreBar.isVisible = false
-        binding.searchRow.isVisible = pane == PANE_LIST || pane == PANE_SKILLS
-        binding.tvStatus.isVisible = pane == PANE_LIST || pane == PANE_SKILLS
+        binding.searchRow.isVisible = pane == PANE_LIST
+        binding.tvStatus.isVisible = pane == PANE_LIST
         binding.tvHeaderSub.text = when (pane) {
             PANE_MARKET -> getString(R.string.tab_market) + " · poe.ninja"
             PANE_TREE -> getString(R.string.tab_tree)
@@ -349,12 +353,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyFilter() {
         val query = currentQuery()
-        // 메인 화면에서 '스킬 젬' 칩을 고르고 검색어가 없으면 DB 목록 대신 인게임 스킬 창을 보여 준다
-        if (showsLabPage(query)) {
-            showLabPage()
-            return
-        }
-        hideLabPage()
         val pool = if (activeTab == R.id.nav_favorites) bookmarks.all() else catalog
         val scoped = activeCategory?.let { category -> pool.filter { it.cat == category } } ?: pool
         val results = if (query.isEmpty()) {
@@ -394,45 +392,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun currentQuery(): String = binding.etSearch.text?.toString()?.trim().orEmpty()
 
-    // ------------------------------------------------------------- 메인 스킬 젬 칩 → 인게임 스킬 창
+    // ------------------------------------------------------------- 하단 '스킬' 탭 → 인게임 스킬 창
 
-    /** 메인 화면에서 '스킬 젬' 칩만 고르고 검색어가 없을 때 스킬 창을 보여 준다. */
-    private fun showsLabPage(query: String): Boolean =
-        activeTab == R.id.nav_home && activeCategory == "skill_gem" && query.isEmpty()
-
-    private fun showLabPage() {
-        binding.tvStatus.isVisible = false
-        binding.searchRow.isVisible = true
-        if (!binding.paneDetail.isVisible) {
-            binding.paneList.isVisible = false
-            binding.paneSkills.root.isVisible = true
-        }
-        binding.tvHeaderSub.text = getString(R.string.lab_page_sub)
-        renderSkills()
-    }
-
-    private fun hideLabPage() {
-        if (!binding.paneSkills.root.isVisible) return
-        binding.paneSkills.root.isVisible = false
-        if (!binding.paneDetail.isVisible) binding.paneList.isVisible = true
-        binding.tvStatus.isVisible = true
-        binding.tvHeaderSub.text = getString(R.string.app_tagline)
-    }
-
-    /** 스킬 창이 두 자리(메인 칩·PoB 스킬 탭) 중 하나에 떠 있는지 */
+    /** 스킬 창이 두 자리(하단 스킬 탭·PoB 스킬 탭) 중 하나에 떠 있는지 */
     private fun labPageVisible(): Boolean =
         binding.paneSkills.root.isVisible || pobPane.pobPageSkills.root.isVisible
-
-    /** 메인 화면의 스킬 창에서 뒤로 갈 때는 칩을 '전체'로 돌린다 */
-    private fun closeLabPage(): Boolean {
-        if (!binding.paneSkills.root.isVisible) return false
-        activeCategory = null
-        if (listPane.chipGroup.childCount > 0) {
-            listPane.chipGroup.check(listPane.chipGroup.getChildAt(0).id)
-        }
-        applyFilter()
-        return true
-    }
 
     // ------------------------------------------------------------- 상세 웹뷰
     @SuppressLint("SetJavaScriptEnabled")
@@ -513,7 +477,6 @@ class MainActivity : AppCompatActivity() {
             when {
                 binding.paneDetail.isVisible && detailPane.webView.canGoBack() -> detailPane.webView.goBack()
                 binding.paneDetail.isVisible -> closeDetail()
-                closeLabPage() -> Unit
                 currentQuery().isNotEmpty() -> binding.etSearch.setText("")
                 activeTab != R.id.nav_home -> binding.bottomNav.selectedItemId = R.id.nav_home
                 exitArmed -> finish()
@@ -572,6 +535,7 @@ class MainActivity : AppCompatActivity() {
     private fun showDetailPane() {
         binding.paneDetail.isVisible = true
         binding.paneList.isVisible = false
+        binding.paneSkills.root.isVisible = false
         binding.paneMarket.isVisible = false
         binding.paneTree.isVisible = false
         binding.panePob.isVisible = false
@@ -585,6 +549,7 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_market -> binding.paneMarket.isVisible = true
             R.id.nav_tree -> binding.paneTree.isVisible = true
             R.id.nav_pob -> binding.panePob.isVisible = true
+            R.id.nav_skills -> binding.paneSkills.root.isVisible = true
             else -> binding.paneList.isVisible = true
         }
         detailPane.detailProgress.isVisible = false
@@ -1607,7 +1572,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * 인게임 스킬 창의 공통 손잡이 — 메인 '스킬 젬' 칩과 PoB 스킬 탭 두 자리에 같은 판이 놓인다.
+     * 인게임 스킬 창의 공통 손잡이 — 하단 '스킬' 탭과 PoB 스킬 탭 두 자리에 같은 판이 놓인다.
      * 어느 쪽에서 고르든 같은 저장소(skill_lab)에 담기므로 두 화면이 늘 같은 상태를 보여 준다.
      */
     private fun setupLab() {
@@ -3148,7 +3113,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderSkillLab() {
         ensureLabData()
-        // 메인 '스킬 젬' 칩과 PoB 스킬 탭 두 자리에 같은 상태를 그린다
+        // 하단 '스킬' 탭과 PoB 스킬 탭 두 자리에 같은 상태를 그린다
         labHosts.forEach { host -> renderLabInto(host) }
     }
 
@@ -4302,7 +4267,7 @@ class MainActivity : AppCompatActivity() {
         const val PANE_MARKET = 1
         const val PANE_TREE = 2
         const val PANE_POB = 3
-        /** 메인 화면의 '스킬 젬' 칩 — 인게임 스킬 창 */
+        /** 하단 '스킬' 탭 — 인게임 스킬 창 */
         const val PANE_SKILLS = 4
         const val KEY_TAB = "tab"
         const val KEY_QUERY = "query"

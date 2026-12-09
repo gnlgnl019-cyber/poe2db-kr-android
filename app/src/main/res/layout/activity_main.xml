@@ -138,7 +138,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- 메인 화면의 '스킬 젬' 칩 — 인게임 스킬 창. PoB 실험실 스킬 탭과 같은 판을 쓴다 -->
+        <!-- 하단 '스킬' 탭 — 인게임 스킬 창. PoB 실험실 스킬 탭과 같은 판을 쓴다 -->
         <include
             android:id="@+id/paneSkills"
             layout="@layout/view_skill_lab"
@@ -169,16 +169,14 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <!--
+      하단 탭 줄 — 항목 6개(DB·시세·패시브·스킬·PoB·즐겨찾기).
+      BottomNavigationView는 5개까지만 받으므로 같은 모양을 직접 그리는 BottomTabBar를 쓴다.
+    -->
+    <com.sunuhwi.poe2dbkr.BottomTabBar
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav"
-        app:itemActiveIndicatorStyle="@style/Widget.PoE2DB.BottomNav.ActiveIndicator"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        app:itemIconTint="@color/nav_item"
-        app:itemTextColor="@color/nav_item"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_nav" />
+        android:layout_height="76dp"
+        android:background="@drawable/bg_nav" />
 
 </LinearLayout>

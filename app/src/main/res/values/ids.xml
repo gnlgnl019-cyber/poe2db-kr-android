@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하단 탭 항목 id — BottomTabBar가 코드에서 만든다. -->
+<resources>
+    <item name="nav_home" type="id" />
+    <item name="nav_market" type="id" />
+    <item name="nav_tree" type="id" />
+    <item name="nav_skills" type="id" />
+    <item name="nav_pob" type="id" />
+    <item name="nav_favorites" type="id" />
+</resources>

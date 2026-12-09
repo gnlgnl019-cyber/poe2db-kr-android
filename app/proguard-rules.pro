@@ -8,6 +8,7 @@
 
 # 레이아웃 XML이 클래스 이름으로 직접 만드는 커스텀 뷰.
 # 이름이 바뀌면 LayoutInflater가 찾지 못해 화면이 뜨는 순간 튕긴다.
+-keep class com.sunuhwi.poe2dbkr.BottomTabBar { <init>(...); }
 -keep class com.sunuhwi.poe2dbkr.SparklineView { <init>(...); }
 -keep class com.sunuhwi.poe2dbkr.TreeCanvasView { <init>(...); }
 -keep class com.sunuhwi.poe2dbkr.BattleCanvasView { <init>(...); }

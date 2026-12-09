@@ -9,6 +9,7 @@
     <string name="tab_db">DB</string>
     <string name="tab_market">시세</string>
     <string name="tab_tree">패시브</string>
+    <string name="tab_skills">스킬</string>
     <string name="tab_pob">PoB</string>
     <string name="tab_favorites">즐겨찾기</string>
 
@@ -333,7 +334,7 @@
     <string name="lab_reset_done">무기와 스킬 칸을 모두 비웠습니다</string>
     <string name="lab_slot_info">젬 설명</string>
     <string name="lab_pick_long_press">길게 누르면 젬 설명이 열립니다</string>
-    <string name="lab_page_sub">스킬 젬 · 인게임 스킬 창</string>
+    <string name="lab_page_sub">스킬 시뮬 · 인게임 스킬 창</string>
 
     <!-- 젬 툴팁 — 인게임처럼 어두운 판에 설명과 키워드 -->
     <string name="gem_tooltip_quality">퀄리티로 인한 추가 효과:</string>
