@@ -3474,9 +3474,11 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    /** 무기 고르기 — 흰색 베이스와 고유 무기만 (마법·희귀는 뺀다) */
+    /** 무기 고르기 — 흰색 베이스와 고유 무기만 (마법·희귀는 뺀다). 지금 장착한 스킬에 못 쓰는 무기는 흐리게 둔다 */
     private fun showLabWeaponPicker() {
         ensureLabData()
+        // 스킬 칸에 들어 있는 스킬 — 하나라도 이 무기로 못 쓰면 그 무기는 고를 수 없다
+        val equipped = labSlots.mapNotNull { it?.skill }
         val rows = labWeapons.map { weapon ->
             val stats = ArrayList<String>()
             stats += if (weapon.unique) "고유 · ${weapon.baseName}" else "흰색 · ${weapon.typeLabel}"
@@ -3485,7 +3487,10 @@ class MainActivity : AppCompatActivity() {
             }
             if (weapon.aps > 0) stats += "공속 ${SkillLab.fmt2(weapon.aps)}"
             stats += "치명 ${SkillLab.fmt(weapon.critChance)}%"
+            val blocked = SkillLab.blockedSkillNames(weapon, equipped)
             val tail = when {
+                blocked.size == 1 -> "${blocked[0]} 불가"
+                blocked.size > 1 -> "${blocked[0]} 외 ${blocked.size - 1}개 불가"
                 weapon.flatDamage > 0 -> "${SkillLab.fmt(weapon.flatDamage)} 피해"
                 weapon.spellDamagePct != 0.0 -> "주문 ${SkillLab.signed(weapon.spellDamagePct)}%"
                 weapon.spellSkillLevel != 0 -> "주문 렙 ${SkillLab.signed(weapon.spellSkillLevel.toDouble())}"
@@ -3497,7 +3502,12 @@ class MainActivity : AppCompatActivity() {
                 sub = stats.joinToString(" · "),
                 tail = tail,
                 icon = weapon.icon,
-                color = if (weapon.unique) R.color.unique_name else R.color.text_primary,
+                enabled = blocked.isEmpty(),
+                color = when {
+                    blocked.isNotEmpty() -> R.color.text_muted
+                    weapon.unique -> R.color.unique_name
+                    else -> R.color.text_primary
+                },
                 search = (weapon.name + " " + weapon.nameEn + " " + weapon.typeLabel + " " +
                     weapon.baseName).lowercase(),
                 payload = weapon,
@@ -3529,13 +3539,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 스킬 젬 고르기 — 지금 무기로 계산한 DPS를 옆에 보여 준다 */
+    /** 스킬 젬 고르기 — 지금 무기로 계산한 DPS를 옆에 보여 준다. 무기로 쓸 수 없는 스킬은 흐리게 둔다 */
     private fun showLabSkillPicker(index: Int) {
         ensureLabData()
         val current = labSlots[index]?.skill
-        val rows = labSkills.map { skill ->
+        val rows = SkillLab.sortedForWeapon(labSkills, labWeapon).map { skill ->
+            // 보조 젬 창처럼: 지금 무기로 쓸 수 없는 스킬은 흐리게 하고 오른쪽에 이유를 적는다
+            val blocked = SkillLab.blockReason(skill, labWeapon)
             val dps = SkillLab.compute(labWeapon, skill, emptyList()).dps
             val tail = when {
+                blocked != null -> blocked
                 dps > 0 -> "DPS ${SkillLab.shortDps(dps)}"
                 SkillLab.needsWeapon(skill) && labWeapon == null -> "무기 필요"
                 skill.isMinion -> "소환수"
@@ -3547,6 +3560,8 @@ class MainActivity : AppCompatActivity() {
                 sub = skill.tags.joinToString(" · "),
                 tail = tail,
                 icon = skill.icon,
+                enabled = blocked == null,
+                color = if (blocked == null) R.color.text_primary else R.color.text_muted,
                 search = (skill.name + " " + skill.nameEn + " " + skill.tags.joinToString(" ")).lowercase(),
                 payload = skill,
                 info = catalogByUrl[skill.id],

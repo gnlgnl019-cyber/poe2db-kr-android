@@ -744,6 +744,36 @@ object SkillLab {
     /** 무기 없이는 계산할 수 없는 스킬(공격)인지 */
     fun needsWeapon(skill: Skill): Boolean = skill.attack && !skill.spell
 
+    // ------------------------------------------------------------------ 무기 호환
+
+    /** 무기가 두 손인지 — 표에 적힌 `양손 …`을 먼저 믿고, 없으면 무기 종류로 판단한다 */
+    fun isTwoHanded(weapon: Weapon): Boolean =
+        weapon.typeLabel.startsWith("양손") || WeaponTypes.isTwoHanded(weapon.type)
+
+    /**
+     * 이 스킬을 그 무기로 쓸 수 없는 이유. 쓸 수 있으면 null.
+     *
+     * 무기를 아직 고르지 않았으면(무기 없음 = 맨손) 막지 않는다 — 스킬을 먼저 고르고
+     * 그 스킬에 맞는 무기를 고르는 순서도 있기 때문이다. 무기를 들면 그때부터
+     * [SkillWeaponNeeds]의 요구 무기로 판정한다.
+     */
+    fun blockReason(skill: Skill, weapon: Weapon?): String? {
+        if (weapon == null) return null
+        val need = SkillWeaponNeeds.of(skill)
+        return if (need.allows(weapon.type, isTwoHanded(weapon))) null else "${need.label} 필요"
+    }
+
+    /** 장착한 스킬 중 그 무기로 쓸 수 없는 스킬 이름 — 무기 고르기 창의 사유에 쓴다 */
+    fun blockedSkillNames(weapon: Weapon, skills: List<Skill>): List<String> {
+        val blocked = LinkedHashSet<String>()
+        skills.forEach { skill -> if (blockReason(skill, weapon) != null) blocked += skill.name }
+        return blocked.toList()
+    }
+
+    /** 고르기 목록 차례 — 쓸 수 있는 스킬을 먼저, 쓸 수 없는 스킬을 뒤에 (각 묶음 안에서는 원래 차례) */
+    fun sortedForWeapon(skills: List<Skill>, weapon: Weapon?): List<Skill> =
+        skills.sortedBy { if (blockReason(it, weapon) == null) 0 else 1 }
+
     /**
      * 스킬 칸 하나의 DPS.
      *
@@ -813,9 +843,9 @@ object SkillLab {
         if (weapon.flatDamage <= 0.0) {
             return SlotDps(warnings = warnings + "이 무기는 공격 피해가 없습니다(주문 무기).")
         }
-        val required = skill.profile.weapon
-        if (required != WeaponVisualType.NONE && !compatible(required, weapon.type)) {
-            warnings += "이 스킬은 ${required.label} 무기용입니다 (지금은 ${weapon.typeLabel})"
+        val need = SkillWeaponNeeds.of(skill)
+        if (!need.allows(weapon.type, isTwoHanded(weapon))) {
+            warnings += "이 스킬은 ${need.label} 무기가 필요합니다 (지금은 ${weapon.typeLabel})"
         }
 
         // 1) 무기 기본 피해 + 고유 추가 피해 → 피해 효과 → 물리→원소 전환
@@ -978,19 +1008,6 @@ object SkillLab {
             out[to] = (out[to] ?: 0.0) + moved
         }
         return out
-    }
-
-    /** 무기 종류가 스킬에 맞는지 — 같은 계열이면 맞는다고 본다 (근접 무기끼리, 활/쇠뇌는 따로). */
-    fun compatible(required: WeaponVisualType, have: WeaponVisualType): Boolean {
-        if (required == have) return true
-        val melee = setOf(
-            WeaponVisualType.SWORD, WeaponVisualType.AXE, WeaponVisualType.MACE,
-            WeaponVisualType.DAGGER, WeaponVisualType.CLAW, WeaponVisualType.FLAIL,
-            WeaponVisualType.QUARTERSTAFF, WeaponVisualType.SPEAR,
-        )
-        if (required in melee && have in melee) return true
-        val caster = setOf(WeaponVisualType.STAFF, WeaponVisualType.WAND, WeaponVisualType.SCEPTRE)
-        return required in caster && have in caster
     }
 
     /**
