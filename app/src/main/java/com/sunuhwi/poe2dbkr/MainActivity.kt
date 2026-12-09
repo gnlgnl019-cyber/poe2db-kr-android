@@ -3347,13 +3347,10 @@ class MainActivity : AppCompatActivity() {
             sheet.labPickFilterScroll.isVisible = true
             filters.forEachIndexed { index, pair ->
                 sheet.labPickFilters.addView(Chip(this).apply {
+                    id = View.generateViewId()
                     text = pair.first
                     isCheckable = true
                     isChecked = index == 0
-                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-                    chipBackgroundColor = android.content.res.ColorStateList.valueOf(
-                        ContextCompat.getColor(context, R.color.surface_high)
-                    )
                     setOnClickListener { filter = if (index == 0) null else pair.second; refresh() }
                 })
             }
