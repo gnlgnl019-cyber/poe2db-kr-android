@@ -509,10 +509,22 @@ object SkillLab {
     fun skills(items: List<CatalogItem>): List<Skill> =
         items.filter { it.cat == "skill_gem" }.map { skill(it) }
 
+    /** 물리 무기를 쓰는 스킬 동작 — 태그에 '공격'이 빠진 스킬(회오리바람 등)도 공격으로 본다 */
+    private val ATTACK_WEAPONS = setOf(
+        WeaponVisualType.BOW, WeaponVisualType.CROSSBOW, WeaponVisualType.QUARTERSTAFF,
+        WeaponVisualType.SPEAR, WeaponVisualType.SWORD, WeaponVisualType.AXE,
+        WeaponVisualType.MACE, WeaponVisualType.DAGGER, WeaponVisualType.CLAW,
+        WeaponVisualType.FLAIL, WeaponVisualType.SHIELD,
+    )
+
     fun skill(item: CatalogItem): Skill {
         val tags = item.tags
-        val attack = "공격" in tags
+        val profile = SkillProfiles.ofNames(item.nameEn, item.name, tags, item.summary)
         val spell = "주문" in tags
+        // 카탈로그 태그에 '공격'이 빠진 공격 스킬이 있다 (회오리바람: 근접·타격·집중 유지).
+        // 메타의 '공격 피해: N%'나 사용 무기가 물리 무기면 공격 스킬로 본다.
+        val attack = "공격" in tags || item.meta.contains("공격 피해") ||
+            (!spell && profile.weapon in ATTACK_WEAPONS)
         val damage = ArrayList<LevelDamage>()
         var crit = 0.0
         var castTime = 0.0
@@ -524,7 +536,7 @@ object SkillLab {
             if (pair != null) {
                 val bucket = Bucket.ofLabel(pair.groupValues[5])
                 if (bucket != null) {
-                    damage += LevelDamage(
+                    val line = LevelDamage(
                         bucket = bucket,
                         low1 = pair.groupValues[1].toDouble(),
                         low20 = pair.groupValues[2].toDouble(),
@@ -532,6 +544,8 @@ object SkillLab {
                         high20 = pair.groupValues[4].toDouble(),
                         perSecond = text.contains("1초마다") || text.contains("초당"),
                     )
+                    // poe2db 설명에 같은 피해 줄이 두 번 적힌 젬이 있다 (화염구) — 한 번만 센다
+                    if (damage.none { it == line }) damage += line
                 }
             } else {
                 val single = SINGLE_DAMAGE.find(text)
@@ -540,7 +554,7 @@ object SkillLab {
                     if (bucket != null) {
                         val low1 = single.groupValues[1].toDouble()
                         val low20 = single.groupValues[2].toDouble()
-                        damage += LevelDamage(
+                        val line = LevelDamage(
                             bucket = bucket,
                             low1 = low1,
                             low20 = low20,
@@ -548,6 +562,7 @@ object SkillLab {
                             high20 = low20,
                             perSecond = text.contains("1초마다") || text.contains("초당"),
                         )
+                        if (damage.none { it == line }) damage += line
                     }
                 }
             }
@@ -583,7 +598,7 @@ object SkillLab {
             convertsFrom = convertsFrom,
             critChance = if (crit > 0) crit else BASE_CRIT_CHANCE,
             addedCastTime = castTime,
-            profile = SkillProfiles.ofNames(item.nameEn, item.name, tags, item.summary),
+            profile = profile,
             notes = notes,
         )
     }
