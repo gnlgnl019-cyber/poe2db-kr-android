@@ -86,6 +86,7 @@ object GemTooltipView {
         keywords: KeywordIndex,
         ascendancies: AscendancyIndex = AscendancyIndex.EMPTY,
         starred: Boolean,
+        notice: String? = null,
         onStar: (() -> Boolean)? = null,
     ): Dialog {
         val card = GemTooltip.card(item, ascendancies)
@@ -383,6 +384,16 @@ object GemTooltipView {
                 }
                 body.addView(rowBox)
             }
+        }
+        notice?.takeIf { it.isNotBlank() }?.let { line ->
+            body.addView(TextView(activity).apply {
+                text = line
+                setTextColor(Color.parseColor(FOOTER_TEXT))
+                textSize = 11f
+                gravity = Gravity.CENTER_HORIZONTAL
+                setTypeface(typeface, Typeface.ITALIC)
+                setPadding(0, dp(10), 0, 0)
+            })
         }
         footerRes(card.kind)?.let { footer ->
             body.addView(TextView(activity).apply {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 패치 내역 머리 카드 — 금색 테두리와 살짝 밝은 어두운 바탕 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#191D25" />
+    <corners android:radius="12dp" />
+    <stroke android:width="1.5dp" android:color="@color/gold_40" />
+</shape>

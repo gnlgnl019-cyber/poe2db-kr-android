@@ -43,18 +43,8 @@ object Catalog {
     var total: Int = 0
         private set
 
-    val categories = listOf(
-        Category("weapon", R.string.chip_weapon),
-        Category("armour", R.string.chip_armour),
-        Category("jewellery", R.string.chip_jewellery),
-        Category("rune", R.string.chip_rune),
-        Category("currency", R.string.chip_currency),
-        Category("unique", R.string.chip_unique),
-        Category("skill_gem", R.string.chip_skill),
-        Category("support_gem", R.string.chip_support),
-        Category("ascendancy", R.string.chip_ascendancy),
-        Category("keyword", R.string.chip_keyword),
-    )
+    /** 카테고리 차례는 상단 메뉴와 같은 표를 쓴다 */
+    val categories: List<Category> get() = DbMenus.categories
 
     /** 영문명 → 한글명 매핑 (시세 화면 병기용) */
     @Volatile

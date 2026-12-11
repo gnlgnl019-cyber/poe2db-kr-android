@@ -38,7 +38,7 @@ android {
         // 광고 스위치. 테스트 기간에는 꺼 두고, 정식 출시 때 true로 바꾸면 다시 켜진다.
         buildConfigField("boolean", "ENABLE_ADS", "false")
 
-        resourceConfigurations += listOf("ko", "en")
+        resourceConfigurations += listOf("ko", "en", "ja", "zh")
         vectorDrawables.useSupportLibrary = true
     }
 

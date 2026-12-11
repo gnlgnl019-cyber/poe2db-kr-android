@@ -6,7 +6,7 @@
     <string name="search_clear">검색어 지우기</string>
     <string name="search_action">검색</string>
 
-    <string name="tab_db">DB</string>
+    <string name="tab_db">홈</string>
     <string name="tab_market">시세</string>
     <string name="tab_tree">패시브</string>
     <string name="tab_skills">스킬</string>
@@ -346,4 +346,87 @@
     <string name="tooltip_footer_currency">화폐는 아이템 제작과 거래에 쓰입니다.</string>
     <string name="tooltip_footer_ascendancy">전직 노드는 패시브 탭의 전직 트리에서 찍을 수 있습니다.</string>
     <string name="tooltip_footer_keyword">점선이 그어진 말을 누르면 그 용어의 설명이 열립니다.</string>
+
+    <!-- 서버(리그) 선택 -->
+    <string name="server_label">서버</string>
+    <string name="server_current">현재 리그</string>
+    <string name="server_standard">스탠다드</string>
+    <string name="server_hardcore">하드코어</string>
+    <string name="server_note">%1$s · 시세 리그 %2$s</string>
+    <string name="server_note_fallback">%1$s · poe.ninja에 %2$s가 아직 없어 시세는 %3$s 기준</string>
+    <string name="server_note_manual">%1$s · 시세 리그 %2$s (직접 고름)</string>
+    <string name="server_note_loading">%1$s · 시세 리그 확인 중</string>
+    <string name="server_note_offline">%1$s · 리그 목록을 받지 못했습니다 (시세 탭 새로고침으로 다시 시도)</string>
+    <string name="server_trait_current">1.0 신규 리그 · 리그가 끝나면 캐릭터가 스탠다드로 옮겨집니다</string>
+    <string name="server_trait_standard">영구 리그 · 지난 리그의 캐릭터와 아이템이 모이는 곳</string>
+    <string name="server_trait_hardcore">하드코어 · 사망하면 스탠다드로 옮겨집니다. 생존이 먼저입니다</string>
+    <string name="pob_server_badge">서버 %1$s · 시세 리그 %2$s\n%3$s</string>
+    <string name="battle_server_line">서버 %1$s · 시세 리그 %2$s\n%3$s</string>
+    <string name="tooltip_server">서버 %1$s · %2$s</string>
+
+    <!-- 홈 · 패치 -->
+    <string name="menu_block_title">카테고리 한눈에 보기</string>
+    <string name="menu_home_patch">홈 · 패치</string>
+    <string name="menu_all_db">전체 DB</string>
+    <string name="menu_count">총 %1$s개 항목</string>
+    <string name="patch_badge">LATEST PATCH · 1.0.0</string>
+    <string name="patch_badge_note">정식 출시 업데이트</string>
+    <string name="patch_banner_title">Path of Exile 2 : 정식 출시 패치노트</string>
+    <string name="patch_banner_sub">Conquerors of Wraeclast 리그 · 액트 5·6 완성</string>
+    <string name="patch_banner_hint">핵심 변경사항 요약 — 카드를 누르면 상세 내용이 열립니다</string>
+    <string name="patch_loading">패치노트를 준비하는 중…</string>
+    <string name="patch_failed">패치노트를 읽지 못했습니다. 앱을 다시 설치하면 함께 들어 있습니다.</string>
+    <string name="patch_open_full">1.0.0 전체 패치노트 전문 보기</string>
+    <string name="patch_home_status">패치노트 1.0.0 · %1$d개 절 · poe2db.tw 정리</string>
+    <string name="patch_card_title">%1$s 상세</string>
+    <string name="patch_notes_title">1.0.0 전체 패치노트</string>
+    <string name="patch_notes_sub">poe2db.tw 원문 정리본 · %1$d개 절</string>
+    <string name="patch_position">%1$d / %2$d 절</string>
+    <string name="patch_prev">이전 절</string>
+    <string name="patch_next">다음 절</string>
+    <string name="patch_close">닫기</string>
+    <string name="patch_site">poe2db.tw에서 원문 보기</string>
+    <string name="patch_summary_note">정식 출시 1.0.0 기준 · 정확한 수치는 전문에서 확인하세요</string>
+    <string name="patch_language_note">요약과 이 전문은 선택한 언어로 번역한 정리본입니다. 고유 아이템 이름은 영문 그대로 두었습니다.</string>
+
+    <!-- 언어 선택 -->
+    <string name="language_title">언어</string>
+    <string name="language_sub">앱 화면과 poe2db.tw 링크에 함께 적용됩니다</string>
+    <string name="language_ko">한국어</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_zh">简体中文</string>
+    <string name="language_site_note">언어를 바꾸면 poe2db.tw 페이지도 그 언어로 열립니다.</string>
+    <string name="language_item_note">아이템·스킬의 상세 설명은 아직 한국어 원문으로 나옵니다. 이름은 영문 DB 이름을 함께 보여 줍니다.</string>
+    <string name="language_close">닫기</string>
+    <string name="info_open_site">poe2db.tw 열기</string>
+    <string name="info_open_language">언어 바꾸기</string>
+
+    <!-- 홈 패치 카드 (카드마다 여는 절 머리말을 | 로 이어 둔다) -->
+    <string name="patch_card1_title">캠페인 · 액트 5·6 완성</string>
+    <string name="patch_card1_line1">24개 신규 지역 · 보스 18종 · 기본 아이템 120종+ 추가</string>
+    <string name="patch_card1_line2">기존 막간(Interlude) 콘텐츠 삭제 및 재배치</string>
+    <string name="patch_card1_sections">1. 정식 출시</string>
+    <string name="patch_card2_title">신규 리그 &amp; 클래스 2종</string>
+    <string name="patch_card2_line1">Conquerors of Wraeclast — 용병단 공성 · 지휘관 위임</string>
+    <string name="patch_card2_line2">신규 직업 듀얼리스트(검) · 섀도우(단검·덫) 출시</string>
+    <string name="patch_card2_sections">2. 신규 리그|4. 신규 클래스|5. 신규 클래스</string>
+    <string name="patch_card3_title">고유 아이템 &amp; 패시브 대개편</string>
+    <string name="patch_card3_line1">고유 66종 신규 · 47종 완전 재설계 · 64종 수치 조정</string>
+    <string name="patch_card3_line2">주얼 홈 63개 노터블 뒤 재배치 · 무료 패시브 환불</string>
+    <string name="patch_card3_sections">7. 고유 아이템|10. 패시브 스킬 트리</string>
+    <string name="patch_card4_title">치명타 · 토템 · 엔드게임</string>
+    <string name="patch_card4_line1">패시브 치명타 확률 노드 삭제 → 무기 로컬 방식 전환</string>
+    <string name="patch_card4_line2">핵심 아틀라스 트리 75포인트 전면 재작성</string>
+    <string name="patch_card4_sections">8. 플레이어|14. 엔드게임</string>
+
+    <!-- 시세 줄 (가격·매물 표기) -->
+    <string name="market_price_divine">%1$s 디바인</string>
+    <string name="market_price_sub">≈ %1$s 엑잘 · %2$s 카오스</string>
+    <string name="market_listings">매물 %1$s건</string>
+    <string name="market_volume">거래량 %1$s %2$s</string>
+    <string name="market_listings_none">매물 집계 없음</string>
+    <string name="cur_divine">디바인</string>
+    <string name="cur_exalted">엑잘</string>
+    <string name="cur_chaos">카오스</string>
 </resources>

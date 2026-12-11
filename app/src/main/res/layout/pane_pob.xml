@@ -71,6 +71,14 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvServerBadge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textColor="@color/gold_soft"
+                            android:textSize="11sp" />
+
+                        <TextView
                             android:id="@+id/tvGearValue"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

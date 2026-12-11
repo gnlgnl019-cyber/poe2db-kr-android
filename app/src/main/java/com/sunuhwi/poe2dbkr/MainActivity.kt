@@ -63,6 +63,11 @@ import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
+    /** 고른 언어의 자원으로 화면을 만든다 (언어를 바꾸면 recreate()로 다시 들어온다) */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
+
     private lateinit var binding: ActivityMainBinding
     private lateinit var listPane: PaneListBinding
     private lateinit var detailPane: PaneDetailBinding
@@ -90,6 +95,26 @@ class MainActivity : AppCompatActivity() {
 
     private var leagues: List<MarketLeague> = emptyList()
     private var activeLeague: String? = null
+
+    /** 화면 맨 위에서 고른 서버와, 그 서버에 붙은 실제 poe.ninja 리그 */
+    private lateinit var serverStore: ServerStore
+    private var server: GameServer = GameServer.CURRENT
+    private var serverPick: LeaguePick? = null
+    /** 시세 탭 스피너에서 서버에 없는 리그를 직접 골랐을 때 그 리그 */
+    private var manualLeague: String? = null
+    /** 지금 시세 목록이 어느 리그로 받아져 있는지 (서버를 바꾼 뒤 다시 받는 데 쓴다) */
+    private var marketLoadedLeague: String? = null
+    /** 리그 목록을 한 번이라도 받아 왔는지 (못 받았을 때 안내를 바꾼다) */
+    private var serverChecked = false
+    /** 고른 언어 — 앱 자원·poe2db 주소·패치노트에 함께 쓴다 */
+    private lateinit var languageStore: LanguageStore
+    private var language: AppLanguage = AppLanguage.KO
+    /** 지금 고른 상단 메뉴 칸의 자리, 홈(패치) 화면인지 */
+    private var menuIndex = 0
+    private var homeMode = true
+    /** 1.0.0 패치노트 (assets에서 한 번만 읽는다) */
+    private var patchDoc: PatchDoc? = null
+    private var patchFailed = false
     private var activeType = "Currency"
     private var marketRates: List<MarketRate> = emptyList()
     private var marketSort = MarketSort.VALUE_DESC
@@ -158,6 +183,10 @@ class MainActivity : AppCompatActivity() {
         bookmarks = BookmarkStore(this)
         pobStore = PobStore(this)
         comboStore = ComboStore(this)
+        serverStore = ServerStore(this)
+        server = serverStore.load()
+        languageStore = LanguageStore(this)
+        language = languageStore.load()
         // 지난번에 짜 둔 콤보를 그대로 불러온다 (빌드에 없는 스킬은 갱신하면서 걸러진다).
         comboPicks = comboStore.load(emptyList())
 
@@ -171,12 +200,15 @@ class MainActivity : AppCompatActivity() {
         setupHeader()
         setupWeb()
         setupMarket()
+        setupHome()
         setupTree()
         setupPob()
         setupLab()
         setupTabs()
+        setupServer()
         setupBack()
         restoreState(savedInstanceState)
+        loadPatchNotes()
 
         I18n.preload(this) { dict ->
             krDict = dict
@@ -196,6 +228,10 @@ class MainActivity : AppCompatActivity() {
             gemKeywords = KeywordIndex.of(loadedItems)
             ascendancyIndex = AscendancyIndex.of(loadedItems)
             loaded = true
+            listPane.tvMenuCount.text = getString(
+                R.string.menu_count,
+                NumberFormat.getNumberInstance(Locale.KOREA).format(Catalog.total),
+            )
             applyFilter()
             refreshPobCalc()
             // 스킬 창을 보고 있는 중이면 이제 막 읽은 자료로 다시 그린다
@@ -220,6 +256,7 @@ class MainActivity : AppCompatActivity() {
         adapter = CatalogAdapter(
             onOpen = { item -> openItem(item) },
             onStar = { item -> toggleBookmark(item) },
+            englishNames = language.prefersLatinNames,
         )
         listPane.rvList.layoutManager = LinearLayoutManager(this)
         listPane.rvList.adapter = adapter
@@ -227,7 +264,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupHeader() {
-        binding.btnSite.setOnClickListener { openSite(HOME_URL) }
+        binding.btnSite.setOnClickListener { showLanguageDialog() }
         binding.btnInfo.setOnClickListener { showInfo() }
 
         binding.etSearch.addTextChangedListener(object : TextWatcher {
@@ -235,6 +272,13 @@ class MainActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 binding.btnClear.isVisible = !s.isNullOrEmpty()
+                // 홈에서 검색어를 넣으면 전체 DB 결과를 바로 보여 준다 (검색은 카테고리를 가리지 않는다)
+                if (!s.isNullOrEmpty() && homeMode && activeTab == R.id.nav_home) {
+                    menuIndex = DbMenus.allIndex
+                    activeCategory = null
+                    homeMode = false
+                    renderMenuSelection()
+                }
                 handler.removeCallbacks(filterTick)
                 handler.postDelayed(filterTick, 120)
             }
@@ -258,15 +302,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTabs() {
-        buildChips()
+        buildMenuGrid()
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> {
-                    activeCategory = null
-                    listPane.chipGroup.check(listPane.chipGroup.getChildAt(0).id)
-                    listPane.chipScroll.isVisible = true
+                    listPane.menuBlock.isVisible = true
                     showPane(PANE_LIST)
-                    applyFilter()
+                    selectMenu(menuIndex, apply = true)
                 }
                 R.id.nav_market -> {
                     showPane(PANE_MARKET)
@@ -286,8 +328,9 @@ class MainActivity : AppCompatActivity() {
                     refreshPobCalc()
                 }
                 R.id.nav_favorites -> {
-                    listPane.chipScroll.isVisible = false
+                    listPane.menuBlock.isVisible = false
                     listPane.moreBar.isVisible = true
+                    homeMode = false
                     showPane(PANE_LIST)
                     applyFilter()
                 }
@@ -330,32 +373,111 @@ class MainActivity : AppCompatActivity() {
         binding.headerTitle.setOnClickListener(null)
     }
 
-    private fun buildChips() {
-        val group = listPane.chipGroup
-        group.removeAllViews()
-        addChip(getString(R.string.chip_all), null, true)
-        Catalog.categories.forEach { category ->
-            addChip(getString(category.label), category.id, false)
+    // ------------------------------------------------------------- 상단 메뉴 (4×3)
+
+    /** 12칸 메뉴를 4칸씩 세 줄로 그린다. 가로 스크롤 없이 한 화면에 다 들어간다. */
+    private fun buildMenuGrid() {
+        val grid = listPane.menuGrid
+        grid.removeAllViews()
+        val density = resources.displayMetrics.density
+        fun px(value: Int) = (value * density).toInt()
+        DbMenus.rows.forEach { row ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            line.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = px(6) }
+            row.forEach { menu ->
+                line.addView(TextView(this).apply {
+                    text = getString(menu.label)
+                    gravity = Gravity.CENTER
+                    textSize = 12f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(px(2), px(11), px(2), px(11))
+                    isClickable = true
+                    tag = menu
+                    layoutParams = LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f,
+                    ).apply {
+                        marginStart = px(3)
+                        marginEnd = px(3)
+                    }
+                    setOnClickListener { selectMenu(DbMenus.items.indexOf(menu), apply = true) }
+                    // 영어·일어 이름이 길어도 네 칸 안에 들어가게 조금씩 줄인다 (12sp → 8sp)
+                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                        this, 8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP,
+                    )
+                })
+            }
+            grid.addView(line)
+        }
+        renderMenuSelection()
+    }
+
+    /** 고른 칸만 금색 테두리·은은한 금색 바탕으로 표시한다 */
+    private fun renderMenuSelection() {
+        val grid = listPane.menuGrid
+        for (row in 0 until grid.childCount) {
+            val line = grid.getChildAt(row) as? LinearLayout ?: continue
+            for (i in 0 until line.childCount) {
+                val cell = line.getChildAt(i) as? TextView ?: continue
+                val menu = cell.tag as? DbMenu ?: continue
+                val selected = DbMenus.items.indexOf(menu) == menuIndex
+                cell.background = ContextCompat.getDrawable(
+                    this,
+                    if (selected) R.drawable.bg_menu_selected else R.drawable.bg_menu_normal,
+                )
+                cell.setTextColor(
+                    ContextCompat.getColor(this, if (selected) R.color.gold else R.color.text_secondary),
+                )
+            }
         }
     }
 
-    private fun addChip(label: String, categoryId: String?, checked: Boolean) {
-        val chip = Chip(this)
-        chip.id = View.generateViewId()
-        chip.text = label
-        chip.isCheckable = true
-        chip.isChecked = checked
-        chip.setOnClickListener { view ->
-            val selected = (view as Chip).isChecked
-            activeCategory = if (selected) categoryId else null
-            if (selected) listPane.chipGroup.check(view.id)
+    /** 메뉴 한 칸을 고른다 — 홈이면 패치 화면, 나머지는 DB 목록 */
+    private fun selectMenu(index: Int, apply: Boolean) {
+        menuIndex = index.coerceIn(0, DbMenus.items.size - 1)
+        val menu = DbMenus.items[menuIndex]
+        activeCategory = menu.categoryId
+        homeMode = menu.kind == MenuKind.HOME
+        renderMenuSelection()
+        showMenuPage(apply)
+    }
+
+    private fun showMenuPage(apply: Boolean) {
+        val home = atHome()
+        listPane.homePane.root.isVisible = home
+        listPane.listFrame.isVisible = !home
+        if (home) {
+            binding.tvStatus.text = homeStatus()
+            listPane.emptyView.isVisible = false
+        } else if (apply) {
             applyFilter()
         }
-        listPane.chipGroup.addView(chip)
+    }
+
+    /** 홈(패치) 화면을 보여 줄 차례인지 */
+    private fun atHome(): Boolean =
+        homeMode && currentQuery().isEmpty() && activeTab == R.id.nav_home
+
+    private fun homeStatus(): String = when {
+        patchFailed -> getString(R.string.patch_failed)
+        patchDoc == null -> getString(R.string.patch_loading)
+        else -> getString(R.string.patch_home_status, patchDoc?.sections?.size ?: 0)
     }
 
     private fun applyFilter() {
         val query = currentQuery()
+        if (atHome()) {
+            listPane.homePane.root.isVisible = true
+            listPane.listFrame.isVisible = false
+            listPane.emptyView.isVisible = false
+            binding.tvStatus.text = homeStatus()
+            return
+        }
+        listPane.homePane.root.isVisible = false
+        listPane.listFrame.isVisible = true
         val pool = if (activeTab == R.id.nav_favorites) bookmarks.all() else catalog
         val scoped = activeCategory?.let { category -> pool.filter { it.cat == category } } ?: pool
         val results = if (query.isEmpty()) {
@@ -506,6 +628,7 @@ class MainActivity : AppCompatActivity() {
             keywords = gemKeywords,
             ascendancies = ascendancyIndex,
             starred = bookmarks.contains(item.url),
+            notice = getString(R.string.tooltip_server, getString(server.label), serverTrait()),
         ) {
             toggleBookmark(item)
             bookmarks.contains(item.url)
@@ -522,7 +645,7 @@ class MainActivity : AppCompatActivity() {
         detailPane.tvDetailTitle.text = getString(R.string.site_title)
         detailPane.btnDetailStar.isVisible = false
         showDetailPane()
-        detailPane.webView.loadUrl(url)
+        detailPane.webView.loadUrl(AppLocale.siteUrl(url, language))
         hideKeyboard()
     }
 
@@ -587,6 +710,227 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.info_title)
             .setMessage(message)
             .setPositiveButton(R.string.info_close, null)
+            .setNeutralButton(R.string.info_open_site) { _, _ -> openSite(homeUrl()) }
+            .setNegativeButton(R.string.info_open_language) { _, _ -> showLanguageDialog() }
+            .show()
+    }
+
+    // ------------------------------------------------------------- 홈 · 패치
+
+    private fun setupHome() {
+        renderHomeCards()
+        listPane.homePane.btnFullPatchNotes.setOnClickListener { openFullPatchNotes() }
+    }
+
+    /** assets의 패치노트를 읽어 홈 카드를 채운다. 고른 언어 파일이 없으면 한국어 원문을 쓴다. */
+    private fun loadPatchNotes() {
+        val tag = language.tag
+        network.execute {
+            val raw = runCatching {
+                assets.open(PatchNotes.assetFor(tag)).bufferedReader().use { it.readText() }
+            }.getOrElse {
+                runCatching {
+                    assets.open(PatchNotes.ASSET).bufferedReader().use { it.readText() }
+                }.getOrNull()
+            }
+            val doc = raw?.let { runCatching { PatchNotes.parse(it) }.getOrNull() }
+            handler.post {
+                patchDoc = doc
+                patchFailed = doc == null
+                renderHomeCards()
+                if (atHome()) binding.tvStatus.text = homeStatus()
+            }
+        }
+    }
+
+    private fun renderHomeCards() {
+        val box = listPane.homePane.homeCards
+        box.removeAllViews()
+        PatchNotes.CARDS.forEach { card ->
+            val title = getString(card.titleRes)
+            box.addView(
+                PatchNotesView.card(this, title, card.lineRes.map { getString(it) }, card.accent) {
+                    PatchNotesView.showCard(this, title, cardSections(card))
+                },
+            )
+        }
+        listPane.homePane.btnFullPatchNotes.isEnabled = patchDoc != null
+        listPane.homePane.tvHomeState.text = when {
+            patchFailed -> getString(R.string.patch_failed)
+            patchDoc == null -> getString(R.string.patch_loading)
+            else -> getString(R.string.patch_summary_note)
+        }
+    }
+
+    /** 카드가 여는 절들 — 절 머리말은 그 언어의 문자열에 있다 */
+    private fun cardSections(card: PatchCard): List<PatchSection> {
+        val doc = patchDoc ?: return emptyList()
+        return PatchNotes.sectionsFor(doc, PatchNotes.prefixes(getString(card.sectionRes)))
+    }
+
+    private fun openFullPatchNotes() {
+        val doc = patchDoc ?: return
+        val note = when {
+            language == AppLanguage.KO -> getString(R.string.patch_summary_note)
+            else -> getString(R.string.patch_language_note)
+        }
+        PatchNotesView.showFull(this, doc, 0, note) {
+            openSite(PATCH_NOTES_URL)
+        }
+    }
+
+    // ------------------------------------------------------------- 서버(리그)
+
+    private fun setupServer() {
+        binding.btnServerCurrent.setOnClickListener { pickServer(GameServer.CURRENT) }
+        binding.btnServerStandard.setOnClickListener { pickServer(GameServer.STANDARD) }
+        binding.btnServerHardcore.setOnClickListener { pickServer(GameServer.HARDCORE) }
+        listOf(binding.btnServerCurrent, binding.btnServerStandard, binding.btnServerHardcore).forEach {
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                it, 8, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP,
+            )
+        }
+        renderServerBar()
+        updateServerNote()
+        resolveServerLeague(reloadMarket = false)
+    }
+
+    private fun pickServer(target: GameServer) {
+        if (server == target) return
+        server = target
+        serverStore.save(target)
+        renderServerBar()
+        resolveServerLeague(reloadMarket = true)
+    }
+
+    private fun renderServerBar() {
+        val buttons = mapOf(
+            GameServer.CURRENT to binding.btnServerCurrent,
+            GameServer.STANDARD to binding.btnServerStandard,
+            GameServer.HARDCORE to binding.btnServerHardcore,
+        )
+        buttons.forEach { (gameServer, view) ->
+            val selected = gameServer == server
+            view.background = ContextCompat.getDrawable(
+                this,
+                if (selected) R.drawable.bg_menu_selected else R.drawable.bg_menu_normal,
+            )
+            view.setTextColor(
+                ContextCompat.getColor(this, if (selected) R.color.gold else R.color.text_secondary),
+            )
+        }
+    }
+
+    /** 서버에 맞는 리그를 찾는다. 리그 목록이 아직 없으면 한 번 받아 온다. */
+    private fun resolveServerLeague(reloadMarket: Boolean) {
+        if (leagues.isNotEmpty()) {
+            applyServerPick(reloadMarket)
+            return
+        }
+        network.execute {
+            val fetched = runCatching { Market.leagues() }.getOrNull()
+            handler.post {
+                serverChecked = true
+                if (fetched.isNullOrEmpty()) {
+                    updateServerNote()
+                    return@post
+                }
+                leagues = fetched
+                applyServerPick(false)
+            }
+        }
+    }
+
+    /** 고른 서버를 실제 리그로 옮겨 시세·장비 가치·거래소에 함께 적용한다. */
+    private fun applyServerPick(reloadMarket: Boolean) {
+        if (leagues.isEmpty()) {
+            updateServerNote()
+            return
+        }
+        val pick = ServerLeagues.pick(server, leagues)
+        serverPick = pick
+        if (pick != null) {
+            activeLeague = pick.league.id
+            manualLeague = null
+            syncMarketSpinner(pick.league.id)
+        }
+        // 리그가 바뀌면 장비 가치도 그 리그 시세로 다시 계산한다.
+        gearValueSignature = ""
+        if (pobBuild != null) refreshGearValue(pobBuild)
+        updateServerNote()
+        renderPobServer()
+        if (reloadMarket && activeTab == R.id.nav_market) loadMarketRates()
+    }
+
+    private fun syncMarketSpinner(leagueId: String) {
+        val index = leagues.indexOfFirst { it.id == leagueId }
+        if (index < 0) return
+        if (marketPane.spinnerLeague.selectedItemPosition != index) {
+            marketPane.spinnerLeague.setSelection(index, false)
+        }
+    }
+
+    private fun updateServerNote() {
+        val label = getString(server.label)
+        val pick = serverPick
+        val manual = manualLeague
+        binding.tvServerNote.text = when {
+            manual != null && manual != pick?.league?.id ->
+                getString(R.string.server_note_manual, label, manual)
+            pick == null && !serverChecked -> getString(R.string.server_note_loading, label)
+            leagues.isEmpty() || pick == null -> getString(R.string.server_note_offline, label)
+            pick.fallback -> getString(
+                R.string.server_note_fallback,
+                label,
+                ServerLeagues.wantedName(server),
+                pick.league.id,
+            )
+            else -> getString(R.string.server_note, label, pick.league.id)
+        }
+    }
+
+    /** 서버마다 다른 성격을 한 줄로 — PoB·전투·설명창에 함께 적는다 */
+    private fun serverTrait(): String = getString(
+        when (server) {
+            GameServer.CURRENT -> R.string.server_trait_current
+            GameServer.STANDARD -> R.string.server_trait_standard
+            GameServer.HARDCORE -> R.string.server_trait_hardcore
+        },
+    )
+
+    private fun renderPobServer() {
+        if (!::pobPane.isInitialized) return
+        pobPane.tvServerBadge.text = getString(
+            R.string.pob_server_badge,
+            getString(server.label),
+            activeLeague ?: "-",
+            serverTrait(),
+        )
+    }
+
+    private fun homeUrl(): String = AppLocale.siteHome(language)
+
+    // ------------------------------------------------------------- 언어
+
+    private fun showLanguageDialog() {
+        val languages = AppLanguage.entries
+        val labels = languages.map { getString(it.label) }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.language_title)
+            .setMessage(
+                getString(R.string.language_sub) + "\n\n" +
+                    getString(R.string.language_site_note) + "\n" +
+                    getString(R.string.language_item_note),
+            )
+            .setSingleChoiceItems(labels, languages.indexOf(language)) { dialog, which ->
+                dialog.dismiss()
+                val picked = languages[which]
+                if (picked != language) {
+                    languageStore.save(picked)
+                    recreate()
+                }
+            }
+            .setNegativeButton(R.string.language_close, null)
             .show()
     }
 
@@ -607,7 +951,10 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------- 실시간 시세
     private fun setupMarket() {
-        marketAdapter = MarketAdapter(onClick = { rate -> showMarketDetail(rate) })
+        marketAdapter = MarketAdapter(
+            onClick = { rate -> showMarketDetail(rate) },
+            englishNames = language.prefersLatinNames,
+        )
         marketPane.rvMarket.layoutManager = LinearLayoutManager(this)
         marketPane.rvMarket.adapter = marketAdapter
 
@@ -666,21 +1013,26 @@ class MainActivity : AppCompatActivity() {
         listPane.btnAtlasTree.setOnClickListener { openNativeAtlas() }
         listPane.btnWebSearchHome.setOnClickListener {
             val query = currentQuery()
-            if (query.isEmpty()) openSite(HOME_URL) else {
+            if (query.isEmpty()) openSite(homeUrl()) else {
                 pendingSearch = query
-                openSite(HOME_URL)
+                openSite(homeUrl())
             }
         }
-        listPane.btnHomeSite.setOnClickListener { openSite(HOME_URL) }
+        listPane.btnHomeSite.setOnClickListener { openSite(homeUrl()) }
     }
 
     private fun ensureMarket() {
-        if (leagues.isNotEmpty()) return
+        if (leagues.isNotEmpty()) {
+            // 서버를 바꿔 리그가 달라졌으면 그 리그 시세를 다시 받는다
+            if (activeLeague != null && marketLoadedLeague != activeLeague) loadMarketRates()
+            return
+        }
         marketPane.marketProgress.isVisible = true
         network.execute {
             val fetched = runCatching { Market.leagues() }.getOrDefault(emptyList())
             handler.post {
                 marketPane.marketProgress.isVisible = false
+                serverChecked = true
                 if (fetched.isEmpty()) {
                     Snackbar.make(binding.root, R.string.market_league_error, Snackbar.LENGTH_LONG)
                         .setAction(R.string.retry) { ensureMarket() }
@@ -694,7 +1046,6 @@ class MainActivity : AppCompatActivity() {
                     android.R.layout.simple_spinner_dropdown_item,
                     labels
                 )
-                marketPane.spinnerLeague.setSelection(0, false)
                 marketPane.spinnerLeague.onItemSelectedListener =
                     object : android.widget.AdapterView.OnItemSelectedListener {
                         override fun onItemSelected(
@@ -703,16 +1054,31 @@ class MainActivity : AppCompatActivity() {
                             position: Int,
                             id: Long,
                         ) {
-                            val league = leagues.getOrNull(position)?.id
-                            if (league != null && league != activeLeague) {
-                                activeLeague = league
-                                loadMarketRates()
+                            val league = leagues.getOrNull(position)?.id ?: return
+                            if (league == activeLeague) return
+                            activeLeague = league
+                            // 스피너에서 직접 고른 리그가 서버에 해당하면 상단 서버도 함께 바뀐다
+                            val matched = ServerLeagues.serverFor(league, leagues)
+                            if (matched != null && matched != server) {
+                                server = matched
+                                serverStore.save(matched)
+                                renderServerBar()
+                                manualLeague = null
+                            } else {
+                                manualLeague = league
                             }
+                            gearValueSignature = ""
+                            if (pobBuild != null) refreshGearValue(pobBuild)
+                            updateServerNote()
+                            renderPobServer()
+                            loadMarketRates()
                         }
 
                         override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                     }
-                activeLeague = fetched.first().id
+                // 상단에서 고른 서버의 리그로 맞춘 뒤 그 리그 시세를 받는다
+                applyServerPick(reloadMarket = false)
+                if (activeLeague == null) activeLeague = fetched.first().id
                 loadMarketRates()
             }
         }
@@ -728,6 +1094,7 @@ class MainActivity : AppCompatActivity() {
             }.getOrElse { emptyList() }
             handler.post {
                 marketPane.marketProgress.isVisible = false
+                marketLoadedLeague = league
                 if (rates.isEmpty()) {
                     marketPane.tvMarketError.isVisible = true
                     marketPane.rvMarket.isVisible = false
@@ -2513,8 +2880,15 @@ class MainActivity : AppCompatActivity() {
         val clearLine = result.clear?.topSkill?.let { top ->
             "\n" + getString(R.string.battle_result_clear, top.name, BattleWorld.formatShort(top.damage))
         } ?: ""
-        pobPane.tvBattleResult.text = head + deathLine + "\n" + body + chargeLine + clearLine + skillLine +
-            heraldLine + spiritLine + shatterLine + triggerLine + ascendLine + comboLine + minionLine + beastLine
+        val serverLine = getString(
+            R.string.battle_server_line,
+            getString(server.label),
+            activeLeague ?: "-",
+            serverTrait(),
+        )
+        pobPane.tvBattleResult.text = serverLine + "\n\n" + head + deathLine + "\n" + body + chargeLine +
+            clearLine + skillLine + heraldLine + spiritLine + shatterLine + triggerLine + ascendLine +
+            comboLine + minionLine + beastLine
         pobPane.tvBattleResult.isVisible = true
         pobPane.btnBattlePause.text = getString(R.string.battle_pause)
         battleWantsPlay = false
@@ -4270,7 +4644,8 @@ class MainActivity : AppCompatActivity() {
         const val LOG_TAG = "PoE2DBKR"
         /** 스킬 탭(무기·스킬 칸) 저장 열쇠 */
         const val LAB_STATE = "state"
-        const val HOME_URL = "https://poe2db.tw/kr/"
+        /** 1.0.0 패치노트 원문 — 언어를 고르면 그 언어 판 주소로 바뀐다 */
+        const val PATCH_NOTES_URL = "https://poe2db.tw/kr/Version_1.0.0"
         const val NINJA_BUILDS_URL = "https://poe.ninja/poe2/builds"
         const val PANE_LIST = 0
         const val PANE_MARKET = 1

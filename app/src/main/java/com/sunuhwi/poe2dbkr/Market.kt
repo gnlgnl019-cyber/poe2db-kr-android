@@ -422,6 +422,14 @@ object Market {
         else -> id
     }
 
+    /** 화폐 이름을 화면 언어로 (영어에서는 divine / exalt / chaos) */
+    fun currencyLabel(context: android.content.Context, id: String): String = when (id) {
+        "divine" -> context.getString(R.string.cur_divine)
+        "exalted" -> context.getString(R.string.cur_exalted)
+        "chaos" -> context.getString(R.string.cur_chaos)
+        else -> id
+    }
+
     fun formatValue(value: Double): String = when {
         value >= 1000 -> "%,.0f".format(value)
         value >= 100 -> "%.0f".format(value)
@@ -549,6 +557,8 @@ object Poe2dbSource {
 
 class MarketAdapter(
     private val onClick: (MarketRate) -> Unit,
+    /** 영문 이름을 앞세우는 언어(English)일 때 true */
+    private val englishNames: Boolean = false,
 ) : ListAdapter<MarketRate, MarketAdapter.Holder>(Diff) {
 
     class Holder(val binding: ItemMarketBinding) : RecyclerView.ViewHolder(binding.root)
@@ -566,20 +576,37 @@ class MarketAdapter(
                 error(R.drawable.bg_icon)
                 crossfade(100)
             }
-            tvName.text = if (rate.koName.isNotBlank()) rate.koName else rate.name
-            tvNameEn.text = listOf(rate.name, rate.baseType)
-                .filter { it.isNotBlank() && it != rate.koName }
+            val latin = englishNames && rate.name.isNotBlank()
+            tvName.text = when {
+                latin -> rate.name
+                rate.koName.isNotBlank() -> rate.koName
+                else -> rate.name
+            }
+            val second = listOf(
+                if (latin) rate.koName else rate.name,
+                rate.baseType,
+            ).filter { it.isNotBlank() && it != tvName.text }
                 .joinToString(" · ")
-                .ifBlank { rate.koName.takeIf { rate.name != it } ?: "" }
-            tvNameEn.isVisible = tvNameEn.text.isNotBlank()
-            tvPrice.text = "${Market.formatValue(rate.divine)} 디바인"
-            val ex = "≈ ${Market.formatValue(rate.exalted)} 엑잘 · ${Market.formatValue(rate.chaos)} 카오스"
-            tvPriceSub.text = ex
+            tvNameEn.text = second
+            tvNameEn.isVisible = second.isNotBlank()
+            val context = root.context
+            tvPrice.text = context.getString(R.string.market_price_divine, Market.formatValue(rate.divine))
+            tvPriceSub.text = context.getString(
+                R.string.market_price_sub,
+                Market.formatValue(rate.exalted),
+                Market.formatValue(rate.chaos),
+            )
             tvPriceSub.isVisible = rate.exalted > 0
             tvListings.text = when {
-                rate.listingCount > 0 -> "매물 ${rate.listingCount}건"
-                rate.volume > 0 -> "거래량 ${Market.formatValue(rate.volume)} ${Market.currencyLabel(rate.volumeCurrency)}"
-                else -> "매물 집계 없음"
+                rate.listingCount > 0 -> context.getString(
+                    R.string.market_listings, rate.listingCount.toString(),
+                )
+                rate.volume > 0 -> context.getString(
+                    R.string.market_volume,
+                    Market.formatValue(rate.volume),
+                    Market.currencyLabel(context, rate.volumeCurrency),
+                )
+                else -> context.getString(R.string.market_listings_none)
             }
             when {
                 rate.change > 0.05 -> {
