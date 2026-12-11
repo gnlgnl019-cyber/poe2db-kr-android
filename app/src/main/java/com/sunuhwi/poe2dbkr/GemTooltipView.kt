@@ -235,7 +235,10 @@ object GemTooltipView {
                 onTap = { openKeyword(it) },
             ))
         }
-        val metaLine = listOf(card.kindLabel, card.meta).filter { it.isNotBlank() }.joinToString(" · ")
+        // 태그와 같은 말은 이름 아래에 두 번 적지 않는다 (룬·화폐·직업처럼 태그가 곺 종류명인 경우)
+        val metaLine = listOf(card.kindLabel, card.meta)
+            .filter { it.isNotBlank() && it !in card.tags }
+            .joinToString(" · ")
         if (metaLine.isNotBlank()) {
             titles.addView(TextView(activity).apply {
                 text = metaLine
