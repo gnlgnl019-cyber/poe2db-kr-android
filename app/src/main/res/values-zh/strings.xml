@@ -10,6 +10,7 @@
     <string name="tab_tree">天赋</string>
     <string name="tab_skills">技能</string>
     <string name="tab_pob">PoB</string>
+    <string name="pob_page_sub">PoB 实验室</string>
     <string name="tab_favorites">收藏</string>
     <string name="chip_all">全部</string>
     <string name="chip_weapon">武器</string>

@@ -11,6 +11,7 @@
     <string name="tab_tree">패시브</string>
     <string name="tab_skills">스킬</string>
     <string name="tab_pob">PoB</string>
+    <string name="pob_page_sub">PoB 실험실</string>
     <string name="tab_favorites">즐겨찾기</string>
 
     <string name="chip_all">전체</string>

@@ -397,5 +397,6 @@
   "market_listings_none": "no listing data",
   "cur_divine": "divine",
   "cur_exalted": "exalt",
-  "cur_chaos": "chaos"
+  "cur_chaos": "chaos",
+  "pob_page_sub": "PoB lab"
 }

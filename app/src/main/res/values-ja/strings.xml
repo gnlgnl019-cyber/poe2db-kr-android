@@ -10,6 +10,7 @@
     <string name="tab_tree">パッシブ</string>
     <string name="tab_skills">スキル</string>
     <string name="tab_pob">PoB</string>
+    <string name="pob_page_sub">PoB ラボ</string>
     <string name="tab_favorites">保存</string>
     <string name="chip_all">すべて</string>
     <string name="chip_weapon">武器</string>

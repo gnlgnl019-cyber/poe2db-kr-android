@@ -10,6 +10,7 @@
     <string name="tab_tree">Passive</string>
     <string name="tab_skills">Skills</string>
     <string name="tab_pob">PoB</string>
+    <string name="pob_page_sub">PoB lab</string>
     <string name="tab_favorites">Saved</string>
     <string name="chip_all">All</string>
     <string name="chip_weapon">Weapons</string>

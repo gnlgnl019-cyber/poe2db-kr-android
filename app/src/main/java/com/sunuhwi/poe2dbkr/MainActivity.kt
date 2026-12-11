@@ -329,9 +329,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.nav_favorites -> {
                     listPane.menuBlock.isVisible = false
-                    listPane.moreBar.isVisible = true
                     homeMode = false
                     showPane(PANE_LIST)
+                    // 더보기 줄은 showPane이 기본으로 감추므로 그 뒤에 다시 켠다
+                    listPane.moreBar.isVisible = true
                     applyFilter()
                 }
             }
@@ -351,7 +352,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvHeaderSub.text = when (pane) {
             PANE_MARKET -> getString(R.string.tab_market) + " · poe.ninja"
             PANE_TREE -> getString(R.string.tab_tree)
-            PANE_POB -> "PoB 실험실"
+            PANE_POB -> getString(R.string.pob_page_sub)
             PANE_SKILLS -> getString(R.string.lab_page_sub)
             else -> getString(R.string.app_tagline)
         }
@@ -1024,6 +1025,7 @@ class MainActivity : AppCompatActivity() {
     private fun ensureMarket() {
         if (leagues.isNotEmpty()) {
             // 서버를 바꿔 리그가 달라졌으면 그 리그 시세를 다시 받는다
+            if (marketPane.spinnerLeague.adapter == null) buildLeagueSpinner()
             if (activeLeague != null && marketLoadedLeague != activeLeague) loadMarketRates()
             return
         }
@@ -1040,48 +1042,54 @@ class MainActivity : AppCompatActivity() {
                     return@post
                 }
                 leagues = fetched
-                val labels = fetched.map { it.name }
-                marketPane.spinnerLeague.adapter = android.widget.ArrayAdapter(
-                    this,
-                    android.R.layout.simple_spinner_dropdown_item,
-                    labels
-                )
-                marketPane.spinnerLeague.onItemSelectedListener =
-                    object : android.widget.AdapterView.OnItemSelectedListener {
-                        override fun onItemSelected(
-                            parent: android.widget.AdapterView<*>?,
-                            view: View?,
-                            position: Int,
-                            id: Long,
-                        ) {
-                            val league = leagues.getOrNull(position)?.id ?: return
-                            if (league == activeLeague) return
-                            activeLeague = league
-                            // 스피너에서 직접 고른 리그가 서버에 해당하면 상단 서버도 함께 바뀐다
-                            val matched = ServerLeagues.serverFor(league, leagues)
-                            if (matched != null && matched != server) {
-                                server = matched
-                                serverStore.save(matched)
-                                renderServerBar()
-                                manualLeague = null
-                            } else {
-                                manualLeague = league
-                            }
-                            gearValueSignature = ""
-                            if (pobBuild != null) refreshGearValue(pobBuild)
-                            updateServerNote()
-                            renderPobServer()
-                            loadMarketRates()
-                        }
-
-                        override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-                    }
+                buildLeagueSpinner()
                 // 상단에서 고른 서버의 리그로 맞춘 뒤 그 리그 시세를 받는다
                 applyServerPick(reloadMarket = false)
                 if (activeLeague == null) activeLeague = fetched.first().id
                 loadMarketRates()
             }
         }
+    }
+
+    /** 시세 탭의 리그 스피너를 지금 받아 둔 리그 목록으로 채운다 (상단 서버와 양방향으로 맞춘다) */
+    private fun buildLeagueSpinner() {
+        val labels = leagues.map { it.name }
+        marketPane.spinnerLeague.adapter = android.widget.ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            labels,
+        )
+        marketPane.spinnerLeague.onItemSelectedListener =
+            object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: android.widget.AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long,
+                ) {
+                    val league = leagues.getOrNull(position)?.id ?: return
+                    if (league == activeLeague) return
+                    activeLeague = league
+                    // 스피너에서 직접 고른 리그가 서버에 해당하면 상단 서버도 함께 바뀐다
+                    val matched = ServerLeagues.serverFor(league, leagues)
+                    if (matched != null && matched != server) {
+                        server = matched
+                        serverStore.save(matched)
+                        renderServerBar()
+                        manualLeague = null
+                    } else {
+                        manualLeague = league
+                    }
+                    gearValueSignature = ""
+                    if (pobBuild != null) refreshGearValue(pobBuild)
+                    updateServerNote()
+                    renderPobServer()
+                    loadMarketRates()
+                }
+
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            }
+        activeLeague?.let { syncMarketSpinner(it) }
     }
 
     private fun loadMarketRates() {
@@ -1265,7 +1273,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnOpenPage.setOnClickListener {
             dialog.dismiss()
-            if (sourceUrl.isNotBlank()) openExternal(Uri.parse(sourceUrl))
+            if (sourceUrl.isNotBlank()) {
+                openExternal(Uri.parse(AppLocale.siteUrl(sourceUrl, language)))
+            }
         }
         binding.btnCloseDetail.setOnClickListener { dialog.dismiss() }
         dialog.show()
