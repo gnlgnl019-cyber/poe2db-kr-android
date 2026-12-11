@@ -72,9 +72,7 @@ class SpiritMetaToggleTest {
         assertTrue("메타 젬이 너무 적다", catalog.gems.count { it.isMeta } >= 20)
         val expected = mapOf(
             "Cast on Critical" to 100.0,
-            "Cast on Shock" to 60.0,
-            "Cast on Freeze" to 60.0,
-            "Cast on Ignite" to 60.0,
+            // 1.0에서 감전·동결·점화 시 시전이 '원소 상태 이상 시 시전' 하나로 합쳐졌다.
             "Cast on Elemental Ailment" to 100.0,
             "Cast on Dodge" to 100.0,
             "Blasphemy" to 60.0,

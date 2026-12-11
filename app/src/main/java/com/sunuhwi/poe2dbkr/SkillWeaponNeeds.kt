@@ -236,6 +236,28 @@ object SkillWeaponNeeds {
             "Acidic Concoction", "Bleeding Concoction", "Crackling Palm", "Explosive Concoction",
             "Fulminating Concoction", "Punch", "Shattering Concoction"
         ),
+        // 1.0에서 새로 들어온 스킬 — 주문·버프·징표·덫·소환·발동은 무기를 가리지 않는다
+        UNRESTRICTED to listOf(
+            "Accelerated Growth", "Assassin's Mark", "Blood Reservoir", "Bloodstalker",
+            "Bone Shrapnel", "Burning Effigy", "Covenant of KTash", "Crater", "Crushing Earth",
+            "Dominate", "Dreamer's Path", "Elemental Discharge", "Herald of Chayula",
+            "Into The Shadows", "Jagged Edge", "Keeper of the Flame", "Projected Mirage",
+            "Release Toxins", "Ruzhan's Gambit", "Sand Blink", "Shard of Winter",
+            "Spirits of Solerai", "Transience", "Weaver's Trap"
+        ),
+        // 1.0 듀얼리스트 검 스킬
+        need(WeaponRule(WeaponVisualType.SWORD)) to listOf(
+            "Conduit", "Eviscerate", "Gladiator's Prowess", "Sandblast", "Seething Metal",
+            "Shock and Awe", "Skewer"
+        ),
+        // 1.0 섀도우 단검 스킬
+        need(WeaponRule(WeaponVisualType.DAGGER)) to listOf(
+            "Cobra Lash", "Maligaros Extraction", "Viper's Bite"
+        ),
+        // 1.0 쇠뇌 탄약 스킬
+        need(WeaponRule(WeaponVisualType.CROSSBOW)) to listOf(
+            "Galvanic Rounds", "Shockburst Shards"
+        ),
     )
     // END NEEDS
 

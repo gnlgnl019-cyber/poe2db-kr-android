@@ -19,6 +19,7 @@ import gzip
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -26,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache" / "gems"
 OUT = ROOT / "app" / "src" / "main" / "assets" / "poe2_kr_i18n.json"
+CATALOG = ROOT / "app" / "src" / "main" / "assets" / "poe2db_kr.json"
 UA = (
     "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
@@ -112,6 +114,34 @@ def pair(kr, us):
     return out
 
 
+def merge_catalog(gems):
+    """내장 카탈로그(poe2db_kr.json)의 젬 이름을 함께 넣는다.
+
+    2026-12-12 1.0부터 사이트 젬 목록 표가 바뀌어 목록 페이지만으로는 새 젬(듀얼리스트·
+    섀도우 스킬)의 영문↔한글 짝이 다 모이지 않는다. 카탈로그에는 젬마다 원본 주소
+    (/kr/Blade_Vortex)와 한글 이름이 있으므로 주소의 슬러그를 영문 이름으로 옮겨 채운다.
+    """
+    if not CATALOG.is_file():
+        return gems
+    data = json.loads(CATALOG.read_text(encoding="utf-8"))
+    for item in data.get("items") or []:
+        if item.get("cat") not in ("skill_gem", "support_gem"):
+            continue
+        url = item.get("url") or ""
+        slug = url.rsplit("/", 1)[-1]
+        if not slug:
+            continue
+        en = urllib.parse.unquote(slug).replace("_", " ").strip()
+        name_en = (item.get("nameEn") or "").strip()
+        if name_en and not HANGUL.search(name_en) and len(name_en) <= 60:
+            en = name_en
+        ko = (item.get("name") or "").strip()
+        if not en or not ko or not HANGUL.search(ko):
+            continue
+        gems[en] = ko
+    return gems
+
+
 def main():
     pages = {}
     for name, url in CURRENT:
@@ -135,6 +165,7 @@ def main():
     if len(gems) < 500:
         print(f"젬 이름이 너무 적다({len(gems)}). 페이지 구조가 바뀌었는지 확인한다.")
         return 1
+    merge_catalog(gems)
 
     raw = json.loads(OUT.read_text(encoding="utf-8"))
     raw["gems"] = sorted(gems.items())

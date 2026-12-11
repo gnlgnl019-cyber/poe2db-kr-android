@@ -413,8 +413,9 @@ class SkillLabTest {
         val uniques = weapons.filter { it.unique }
         println("[TEST] 흰색 무기=${white.size} 고유 무기=${uniques.size}")
         assertTrue("흰색 무기가 너무 적다: ${white.size}", white.size > 300)
-        // 카탈로그의 고유 무기 82종(무기 태그)이 하나도 빠지지 않아야 한다 — 부적(오프핸드)은 무기가 아니다
-        assertEquals(82, uniques.size)
+        // 카탈로그의 고유 무기(무기 태그)가 하나도 빠지지 않아야 한다 — 부적(오프핸드)은 무기가 아니다
+        val catalogUniqueWeapons = catalog.count { it.cat == "unique" && it.tags.contains("무기") }
+        assertEquals(catalogUniqueWeapons, uniques.size)
         // 활·철퇴 같은 공격 무기는 피해 수치가 있어야 한다
         val withDamage = white.count { it.flatDamage > 0.0 }
         println("[TEST] 피해 수치가 있는 흰색 무기=$withDamage")
@@ -435,8 +436,8 @@ class SkillLabTest {
         val supports = SkillLab.supports(catalog)
         val skills = SkillLab.skills(catalog)
         println("[TEST] 보조 젬=${supports.size} 스킬 젬=${skills.size}")
-        assertEquals(582, supports.size)
-        assertEquals(461, skills.size)
+        assertEquals(642, supports.size)
+        assertEquals(492, skills.size)
         // 피해를 건드리는 보조 젬이 충분히 읽혀야 한다
         val damaging = supports.count { it.changesDamage || it.attackSpeedPct != 0.0 || it.castSpeedPct != 0.0 }
         println("[TEST] 피해·속도에 영향을 주는 보조 젬=$damaging")
@@ -445,11 +446,11 @@ class SkillLabTest {
         supports.filter { it.stats.isNotEmpty() }.forEach { s ->
             assertEquals("${s.name} 줄이 빠졌다", s.stats.size, s.notes.size + s.ignored.size)
         }
-        // 주문 스킬은 대부분 젬 피해 수치가 있다
+        // 주문 스킬은 대부분 젬 피해 수치가 있다 (1.0에는 버프·소환처럼 피해가 없는 주문이 늘었다).
         val spells = skills.filter { it.spell }
         val withDamage = spells.count { it.damage.isNotEmpty() }
         println("[TEST] 피해 수치가 있는 주문 스킬=$withDamage/${spells.size}")
-        assertTrue("주문 스킬 피해를 못 읽었다: $withDamage", withDamage >= 55)
+        assertTrue("주문 스킬 피해를 못 읽었다: $withDamage", withDamage >= 40)
         // 공격 스킬은 무기가 있어야 계산된다
         val attacks = skills.filter { it.attack && !it.spell }
         assertTrue(attacks.isNotEmpty())

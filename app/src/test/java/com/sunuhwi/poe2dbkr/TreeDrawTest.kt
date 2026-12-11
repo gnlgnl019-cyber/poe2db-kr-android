@@ -193,7 +193,11 @@ class TreeDrawTest {
                     val iconSum = TreeMetrics.iconRadiusOf(geo.kindAt(i)) + TreeMetrics.iconRadiusOf(geo.kindAt(j))
                     val frameSum = TreeMetrics.radiusOf(geo.kindAt(i)) + TreeMetrics.radiusOf(geo.kindAt(j))
                     closestIcon = minOf(closestIcon, dist - iconSum)
-                    closestFrame = maxOf(closestFrame, frameSum - dist)
+                    // 1.0 듀얼리스트(마스터 앳 암즈)는 한 칸에 둘 중 하나를 고르는 노드 쌍이
+                    // 같은 자리에 놓여 있다. 둘 다 전직 노드인 쌍은 게임에서도 겹쳐 보이므로 뺀다.
+                    val bothAscendancy = tree.node(geo.ids[i])?.isAscendancy == true &&
+                        tree.node(geo.ids[j])?.isAscendancy == true
+                    if (!bothAscendancy) closestFrame = maxOf(closestFrame, frameSum - dist)
                 }
             }
         }

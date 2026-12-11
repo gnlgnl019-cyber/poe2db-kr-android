@@ -57,3 +57,13 @@
 - 部分地图 **失败后无法重试**。
 - 首领碎片掉落条件已变更。
 - 便利性：**死亡原因分析（Death Recap）** 界面、暂停时查看背包·角色·技能、鼠标与手柄界面实时切换、双账号本地合作。
+
+## 8. 12月10日至11日补充的更新
+
+- **新传奇：Ako's Answer。** Echo of Kalandra（原 Iter Exilium）、Silver Wolves Heirloom（原 Domhan's Despair）已改名。Redblade Banner、The Fallen Formation、Fairgraves' Curse 被重做或调整。
+- **从中毒的敌人身上抽出穿刺（Impale）时会引发爆炸**，并造成 Festering Wounds，每层使中毒效果提高 2%（最多 20 层）。
+- 追猎者的 Acidic Concoction 会把中毒转化为**坏死性中毒**；仪式师、风暴编织者、武术家的升华天赋也有调整。
+- 召唤物类型新增**亡灵**（复活僵尸、狂怒之灵、各类骷髅、幽灵、挖掘等）。
+- 新血统辅助 **Sin's Lament**、新辅助 **Sand and Death**；Rupture 改名为 **Compound Fracture**。
+- **Dance with Death** 基石天赋移至决斗者区域并重做；弩类技能的魔力消耗整体下调。
+- 施法武器：聚气器的“全部法术宝石”改为 +1 且变为前缀，法杖与魔杖新增 15 种后缀。长杖、弓、弩、长矛的固定词缀也有多项改动。

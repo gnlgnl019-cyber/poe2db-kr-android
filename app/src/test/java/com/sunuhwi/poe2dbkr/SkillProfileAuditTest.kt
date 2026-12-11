@@ -9,7 +9,7 @@ import java.io.File
 /**
  * 스킬 젬 전수 분류 검증.
  *
- * 카탈로그의 액티브 스킬 젬 461개가 모두 표에서 정확한 속성·형태·무기·소환수로
+ * 카탈로그의 액티브 스킬 젬 492개가 모두 표에서 정확한 속성·형태·무기·소환수로
  * 매핑되는지, 그리고 예전처럼 이름만 보고 번개로 떨어지거나 저주가 사술 폭발로
  * 빠지지 않는지 확인한다. 결과는 `build/reports/skill-profiles.tsv`로 남긴다.
  */
@@ -56,7 +56,7 @@ class SkillProfileAuditTest {
     @Test
     fun everySkillGemHasAnExactProfile() {
         val all = items()
-        assertEquals("카탈로그 스킬 젬 수가 달라졌다", 461, all.size)
+        assertEquals("카탈로그 스킬 젬 수가 달라졌다", 492, all.size)
 
         val rows = StringBuilder("스킬\t영문\t태그\t속성\t형태\t모션\t무기\t소환수\n")
         val byForm = LinkedHashMap<SkillForm, Int>()

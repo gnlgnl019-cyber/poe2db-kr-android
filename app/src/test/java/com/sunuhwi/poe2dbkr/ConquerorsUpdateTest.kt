@@ -87,21 +87,21 @@ class ConquerorsUpdateTest {
         // 0.5.5에서 새로 올라온 젬
         assertTrue("악마 신관이 없다", skills.contains("악마 신관"))
         assertTrue("연막이 없다", skills.contains("연막"))
-        assertTrue("재빠른 성장이 없다", supports.contains("재빠른 성장"))
-        assertFalse("옛 이름 가속된 성장이 남아 있다", supports.contains("가속된 성장"))
+        assertTrue("가속된 성장이 없다", supports.contains("가속된 성장"))
+        assertFalse("옛 이름 재빠른 성장이 남아 있다", supports.contains("재빠른 성장"))
         // 1.0 스킬·보조
-        listOf("독사 강타", "회오리바람", "칼날 소용돌이", "영체 단검", "다트 덫", "카루이 깃발", "고르의 성약").forEach {
+        listOf("맹독 타격", "회오리바람", "칼날 소용돌이", "천상의 단도", "화살침 덫", "카루이 전기", "고르의 계약").forEach {
             assertTrue("1.0 스킬 $it 이 없다", skills.contains(it))
         }
-        listOf("원소 관통", "열린 상처", "바람 칼날", "은닉").forEach {
+        listOf("원소 관통", "상처 벌리기", "바람 칼날", "은폐").forEach {
             assertTrue("1.0 보조 $it 이 없다", supports.contains(it))
         }
         // 1.0 유니크·화폐
-        listOf("카옴의 뿌리", "공성 파괴자", "무너진 대형", "바람을 찢는 자").forEach {
+        listOf("카옴의 근본", "공성분쇄기", "몰락자 진형", "윈드리퍼").forEach {
             assertTrue("1.0 유니크 $it 이 없다", uniques.contains(it))
         }
         val currency = entries.filter { it.getString("cat") == "currency" }.map { it.getString("name") }
-        assertTrue("1.0 제작 화폐가 없다", currency.contains("진홍 가죽") && currency.contains("코마키의 혈병"))
+        assertTrue("1.0 제작 화폐가 없다", currency.contains("진홍 가죽") && currency.contains("응결된 정수"))
         // 모든 항목에 원본 주소가 있다
         assertTrue("주소 없는 항목이 있다", entries.all { it.getString("url").startsWith("https://poe2db.tw/kr/") })
     }
@@ -126,7 +126,7 @@ class ConquerorsUpdateTest {
         listOf("Demon Magus", "Blade Vortex", "Cyclone", "Viper Strike", "Overchannel", "Elemental Penetration").forEach {
             assertTrue("사전에 $it 이 없다", dictionary.containsKey(it.lowercase()))
         }
-        assertEquals("재빠른 성장", dictionary["accelerated growth"])
+        assertEquals("가속된 성장", dictionary["accelerated growth"])
         assertEquals("악마 신관", dictionary["demon magus"])
     }
 
@@ -247,7 +247,7 @@ class ConquerorsUpdateTest {
             Triple("도리깨 타격", SkillMotion.FLAIL_SWING, SkillEffectType.MELEE),
             Triple("주먹질", SkillMotion.PUNCH, SkillEffectType.MELEE),
             Triple("지진 함성", SkillMotion.WAR_CRY, SkillEffectType.MELEE),
-            Triple("카루이 깃발", SkillMotion.BANNER, SkillEffectType.MELEE),
+            Triple("카루이 전기", SkillMotion.BANNER, SkillEffectType.MELEE),
             Triple("화살비", SkillMotion.ARROW_RAIN, SkillEffectType.ICE),
             Triple("독 폭발 화살", SkillMotion.POISON_SHOT, SkillEffectType.CHAOS),
             Triple("석궁 사격", SkillMotion.CROSSBOW_SHOT, SkillEffectType.MELEE),
@@ -262,15 +262,15 @@ class ConquerorsUpdateTest {
             Triple("단련", SkillMotion.AURA_PULSE, SkillEffectType.MELEE),
             Triple("화염 덫", SkillMotion.TRAP, SkillEffectType.FIRE),
             Triple("칼날 소용돌이", SkillMotion.BLADE_VORTEX, SkillEffectType.MELEE),
-            Triple("영체 단검", SkillMotion.ETHEREAL_KNIVES, SkillEffectType.MELEE),
+            Triple("천상의 단도", SkillMotion.ETHEREAL_KNIVES, SkillEffectType.MELEE),
             Triple("회오리바람", SkillMotion.CYCLONE, SkillEffectType.MELEE),
-            Triple("그림자 습격", SkillMotion.STAB, SkillEffectType.MELEE),
+            Triple("그림자 공격", SkillMotion.STAB, SkillEffectType.MELEE),
             Triple("어둠의 망토", SkillMotion.DARKNESS, SkillEffectType.CHAOS),
-            Triple("고르의 성약", SkillMotion.SUMMON, SkillEffectType.CHAOS),
-            Triple("가르는 바람", SkillMotion.WIND_BLADE, SkillEffectType.MELEE),
+            Triple("고르의 계약", SkillMotion.SUMMON, SkillEffectType.CHAOS),
+            Triple("저미는 바람", SkillMotion.WIND_BLADE, SkillEffectType.MELEE),
             Triple("부정한 의식", SkillMotion.GROUND_RUNE, SkillEffectType.CHAOS),
             Triple("연막", SkillMotion.SHADOW_DASH, SkillEffectType.CHAOS),
-            Triple("쇠의 비", SkillMotion.ARROW_RAIN, SkillEffectType.MELEE),
+            Triple("강철 비", SkillMotion.ARROW_RAIN, SkillEffectType.MELEE),
         )
         cases.forEach { (name, motion, fx) ->
             assertEquals(name, motion, SkillMotions.detect(name))

@@ -6,7 +6,7 @@
 결과: app/src/main/assets/poe2_atlas_kr.json
       app/src/main/assets/atlas_icons.webp
 
-원본: https://poe2db.tw/data/atlas-skill-tree/0.5/data_kr.json
+원본: https://poe2db.tw/data/atlas-skill-tree/1.0/data_kr.json
 캐시: .cache/atlas/
 """
 import json
@@ -24,7 +24,7 @@ CACHE = ROOT / ".cache" / "atlas"
 OUT = ROOT / "app" / "src" / "main" / "assets" / "poe2_atlas_kr.json"
 ICON_OUT = ROOT / "app" / "src" / "main" / "assets" / "atlas_icons.webp"
 ICON_CACHE = ROOT / ".cache" / "icons"
-URL = "https://poe2db.tw/data/atlas-skill-tree/0.5/data_{lang}.json"
+URL = "https://poe2db.tw/data/atlas-skill-tree/1.0/data_{lang}.json"
 UA = (
     "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
@@ -46,7 +46,7 @@ def strip_markup(text):
 
 def load(lang):
     CACHE.mkdir(parents=True, exist_ok=True)
-    path = CACHE / f"data_{lang}.json"
+    path = CACHE / f"data_1_0_{lang}.json"
     if not path.exists() or path.stat().st_size < 100000:
         req = urllib.request.Request(URL.format(lang=lang), headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=60) as resp:

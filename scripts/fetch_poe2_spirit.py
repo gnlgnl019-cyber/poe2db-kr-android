@@ -77,7 +77,7 @@ def parse(html):
 
     name = ""
     cls = ""
-    found = re.search(r"BaseType (.+?) Class (.+?) TargetTypes", flat)
+    found = re.search(r"BaseType (.{1,60}?) Class (.{1,40}?) TargetTypes", flat)
     if found:
         name = found.group(1).strip()
         cls = found.group(2).strip()
@@ -220,7 +220,11 @@ def main():
         except Exception:  # noqa: BLE001
             return None
         info = parse(html)
-        if not info["name"] or not is_reserving(info):
+        # 1.0 페이지에는 접사 미리보기 같은 긴 덩어리가 섞여 나와 이름 자리에 들어오기도 한다.
+        #    이름은 게임 표기(40자 이내)만, 데이터가 아닌 [DNT] 항목은 뺀다.
+        if not info["name"] or len(info["name"]) > 40 or "[DNT]" in info["name"]:
+            return None
+        if not is_reserving(info):
             return None
         info["slug"] = slug
         return info

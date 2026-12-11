@@ -20,7 +20,7 @@
 | 신규 리그 | **Conquerors of Wraeclast** — 용병단 지휘관이 되어 군대를 키우고 성을 공성. 지휘관에게 아틀라스 진행을 맡기는 실시간 시스템, 3개 진영, 100개 이상의 성 |
 | 신규 클래스 | **듀얼리스트**(전직: The Knight / The Master at Arms, 검 계열) · **섀도우**(전직: The Assassin / The Infiltrator, 단검·덫·그림자) |
 | 플랫폼 | macOS 지원(독립 실행·스팀), 터키어 지원 |
-| 고유 아이템 | 대대적 개편. **신규 66종 + 완전 재설계 47종 + 수치 재조정 64종** |
+| 고유 아이템 | 대대적 개편. **신규 67종 + 완전 재설계 47종 + 수치 재조정 64종** (12월 10일 Ako's Answer 추가) |
 | 패시브 트리 | **주얼 홈이 능력치 간선에서 제거**되고 노터블 뒤·연결부에 총 **63개** 재배치. 기존 캐릭터에 무료 패시브 환불 지급 |
 | 치명타 | **치명타 확률 증가 노드를 사실상 전부 삭제**(패시브 트리·주얼). 무기 로컬 치명타 확률 방식으로 전환, 100% 치명타 확률 도달을 어렵게 조정 |
 | 토템 | **토템이 사용하는 스킬의 비용을 이제 플레이어가 직접 지불**. 토템은 플레이어 스킬의 재사용 대기시간·충전·주입을 공유 |
@@ -97,9 +97,9 @@
 
 > 1.0의 핵심 목표 중 하나가 **고유 아이템을 더 좋게 만드는 것**이었습니다. 신규 고유 아이템을 대량 추가했을 뿐 아니라, 기존 고유 아이템 상당수도 완전히 다시 만들었습니다. 앞으로도 콘텐츠 업데이트마다 성능이 뒤처진 고유 아이템을 계속 재설계·재조정합니다.
 
-### 7.1 신규 고유 아이템 (66종)
+### 7.1 신규 고유 아이템 (67종)
 
-Abyssus · Aegis Aurora · Agnar · Ancestral Commander · Ashcaller · Belmund's Bandolier · Belmund's Bane · Blue Tongue · Bonemeld · Conqueror's Demand · Cradle of Blood · Daresso's Defiance · Dead Ringer · Death's Hand · Domhan's Despair · Dreadroar · Duskblight · Edge of Confluence · Elysium · Ervig's Ruin · Feast of Entropy · Fellflight · Fidelio · Gatecrasher · Greentusk · Hand of the Lords · Hand of Weeping Black · Hiltless · Hinekora's Will · Iter Exilium · Kaom's Roots · Keepers' Oblation · Makoto · Nighthowl · Nightwalker · Oro's Sacrifice · Penance · Reach of Night · Redbeak · Reins of the Lord · Requiem · Riptide · Rod of Enervation · Screamcatcher · Seven-League Step · Shattered Moon · Shiversting · Siegebreaker · Solerai's Radiance · Sorrowshroud · Spinehail · Stalwart Ode · The Celestial Brace · The Flame of Hope · The Hallowed Monarch · The Honoured Dead · The Leviathan · The River · The Sands of Time · The Thaumic Draw · The Wanderer · The Watcher in the Dark · Torchoak Step · Windripper · Winter's Bite · Zalatl's Ire
+Abyssus · Aegis Aurora · Agnar · Ako's Answer · Ancestral Commander · Ashcaller · Belmund's Bandolier · Belmund's Bane · Blue Tongue · Bonemeld · Conqueror's Demand · Cradle of Blood · Daresso's Defiance · Dead Ringer · Death's Hand · Domhan's Despair · Dreadroar · Duskblight · Edge of Confluence · Elysium · Ervig's Ruin · Feast of Entropy · Fellflight · Fidelio · Gatecrasher · Greentusk · Hand of the Lords · Hand of Weeping Black · Hiltless · Hinekora's Will · Iter Exilium · Kaom's Roots · Keepers' Oblation · Makoto · Nighthowl · Nightwalker · Oro's Sacrifice · Penance · Reach of Night · Redbeak · Reins of the Lord · Requiem · Riptide · Rod of Enervation · Screamcatcher · Seven-League Step · Shattered Moon · Shiversting · Siegebreaker · Solerai's Radiance · Sorrowshroud · Spinehail · Stalwart Ode · The Celestial Brace · The Flame of Hope · The Hallowed Monarch · The Honoured Dead · The Leviathan · The River · The Sands of Time · The Thaumic Draw · The Wanderer · The Watcher in the Dark · Torchoak Step · Windripper · Winter's Bite · Zalatl's Ire
 
 ### 7.2 완전 재설계(Reworked)된 고유 아이템 (47종)
 
@@ -1460,6 +1460,67 @@ Abundant Remnants I · Abundant Remnants II · Amplification · Ancestral Advant
 - 로컬 협동에서 한 플레이어가 죽으면 보스 음악이 멈추던 문제.
 - Apex of Filth에서 버섯 퀘스트 아이템을 주울 때 캐릭터 대사가 잘못 나오던 문제.
 - 떨어진 아이템이 멀어졌다 돌아오면 드롭 사운드를 다시 재생하던 문제.
+
+---
+
+## 22. 추가 업데이트 — 12월 10일·11일
+
+> 정식 출시 뒤 이틀에 걸쳐 공식 패치노트에 항목이 더해졌습니다(10일 22개, 11일 105개). 아래는 그중 플레이에 바로 닿는 내용만 추린 것입니다. 원문 표기 날짜는 뉴질랜드 시간 기준입니다.
+
+### 22.1 12월 10일 추가분
+
+**고유 아이템**
+- 신규: **Ako's Answer**.
+- 이름 변경: **Echo of Kalandra**(이전 Iter Exilium), **Silver Wolves Heirloom**(이전 Domhan's Despair).
+- **Redblade Banner** 재설계 — 함성이 권능 20 이상을 세면 **Redblade Ferocity**를 얻습니다. 방패 공격이 항상 치명타로 적중하고 8초간 지속되며, 지속 중에는 다시 갱신되지 않습니다. 막기 확률 10~15% → **20~30%**.
+- **The Fallen Formation** 완전 재설계 후 다시 획득 가능(기존 아이템은 영향 없음).
+- **Fairgraves' Curse** 상향 — 점화 확률 세기 30~50% → **200~300%**, 점화 강도 10~20% → **75~100%**.
+
+**플레이어·전직**
+- 중독된 대상에게서 **꿰뚫기를 뽑아내면 폭발**이 일어나, 저장된 꿰뚫기 피해의 20%를 대상과 1.5미터 안의 모든 적에게 보조 물리 피해로 줍니다. 맞은 적은 **고름 상처(Festering Wounds)**에 걸려 중독 효과가 2%씩(최대 20중첩, 4초) 강해집니다. 이 피해는 어떤 수정자로도 늘릴 수 없습니다.
+- **패스파인더 · Acidic Concoction** — 이제 중독을 소모하지 않고, 중독된 적을 맞히면 그 적의 모든 중독을 **괴사성 중독**으로 바꾸고 지속시간을 새로 고칩니다. 중독된 적을 하나라도 맞히면 가스 구름이 생기며, 뽑아낸 중독 하나당 피해 20%·범위 30%가 커집니다.
+- **리추얼리스트** — Wildwood Persistence는 **타락한 피 면역**과 "원소 피해도 출혈 세기에 기여"를 함께 줍니다. Mind Phylacteries는 참을 발동할 때 최대 마나의 **20%**(이전 25%)를 씁니다.
+- **스톰위버** — Tempest Caller가 주는 Elemental Storm의 피해가 모든 레벨에서 **20% 증폭**.
+- **마셜 아티스트** — Fists of Stone 형태의 Maligaro's Virtuosity에서 공격 치명타 확률 25~40% → **25~30%**.
+
+**스킬·보조 젬**
+- **언데드** 소환수 유형이 새로 생겼습니다: 좀비 소환, 격노의 유령, 영혼 수정, 해골 방화범·돌격병·성직자·서리 마법사·강탈자·저격수·폭풍 마법사·전사, 망령 소환, 발굴.
+- **뼈 공물** — 폭발이 꿰뚫기 3중첩을 남기고 범위 수정자를 제대로 받습니다. 보호막을 두른 소환수는 최대 생명력의 **5%**(이전 25%)를 넘는 첫 타격을 흡수하고, 보호막을 잃은 뒤 피해 감소가 3초 더 남습니다(20% 품질에서 +2초).
+- **굶주린 무리** — 무리가 40% 더 빠르게 공격하고 지속시간이 사라져, 젬 레벨 4~20에서 3~5마리를 그냥 소환합니다.
+- 신규 혈통 보조 **Sin's Lament**, 신규 보조 **Sand and Death**.
+- **Legacy of Lifesprig** 룬 — 모든 주문 스킬 레벨 +2 대신, 마나 200을 쓰면 다음 식물 스킬이 **과성장** 상태가 됩니다.
+
+### 22.2 12월 11일 추가분
+
+**고유 아이템**
+- **Original Sin** — 존재 안의 적 카오스 저항이 0이 됩니다(기존 아이템은 영향 없음).
+- **Sunsplinter** — 화염/냉기/번개 스킬에 각각 +2/+1/+1(이전 +3/+2/+1)을 무작위로 나눠 줍니다.
+
+**패시브 트리**
+- **Dance with Death** 키스톤이 듀얼리스트 쪽으로 옮겨지고 다시 만들어졌습니다 — "Parry 타격은 Dance with Death가 없으면 적을 강력 기절시킨다 / Parry로 강력 기절시키면 몬스터 위세에 따라 2초씩 Dance with Death 획득 / Parry 시작 0.5초가 지난 뒤 받는 타격은 나를 강력 기절시킨다 / Parry를 쓰면 나에게 강력 기절 축적 20%".
+- 기존에 이 키스톤을 주던 아이템은 이제 **Withering Disintegration**을 줍니다.
+
+**석궁 스킬 마나 비용 (젬 1레벨 / 20레벨)**
+- 고속 탄환 7 / 53 · 분쇄 탄환 6 / 47 · 공성 연쇄 12 / 81 · 방어구 관통 탄환 2 / 17 · 폭발 사격 9 / 64 · 소이 사격 5 / 38 · 속사 1 / 10 · 빙하 볼트 7 / 49 · 영구 동토 탄환 6 / 44 · 우박 탄환 24 / 163 · 얼음 파편 1 / 9 · 플라스마 폭발 18 / 122 · 감전 파열 탄환 6 / 44 · 폭풍 파열 볼트 7 / 53 · 갈바닉 탄환 2 / 18.
+
+**스킬·보조 젬**
+- **사술 폭발** — 저주 지속시간이 절반 지나지 않아도 대상에게 쓸 수 있게 되었고, 그 경우 피해 65%·범위 50% 감소. 20% 품질이면 저주 지속시간이 절반 넘게 남았을 때 피해 50% 증폭(이전: 남은 초당 10% 증폭).
+- **굶주린 무리** — 무리가 40% 더 빠르게 공격하고 지속시간이 사라졌으며, 공격이 중독과 함께 방어도를 3~127(젬 4~20레벨) 파괴합니다.
+- **방어구 폭발** — 젬 레벨을 따라가 1~20레벨에서 공격 피해의 40~145%(이전 기본 공격 피해의 30%)를 주고, 폭발 반경 1.4 → **1.6미터**.
+- **Rupture**가 **Compound Fracture**로 이름을 바꿨습니다.
+
+**아이템**
+- 포커스의 모든 주문 젬 레벨은 최대 +2 → **+1**이 되고, 접미에서 **접두**로 옮겨졌습니다.
+- 포커스의 "of Amanamu" 모독 접미(소환수 스킬 +1~2)가 **Amanamu's 접두**(소환수 스킬 +1)로 바뀌었습니다.
+- 마법봉·지팡이·포커스에서 주문 피해나 특정 속성 피해를 "증가"로 주던 접두가 해당 속성 피해 "증폭"으로 바뀌었습니다(마법봉 20~57%, 지팡이 32~99%, 포커스 10~21% 구간별).
+- 마법봉·지팡이에 **접미 13종**이 새로 붙을 수 있습니다: 저주 효과 13~25%, 부패 부여량 31~57%, 주문 스킬이 투사체 2개를 추가 발사할 확률 10~20%, 원소 주입 최대 +1~2, 노출 효과 25~55%, 시들음 세기 19~37%, 권능 충전 획득 시 추가 획득 확률 30~50%. 셉터에는 **Puppet Master 중첩 확률 20~50%** 접미 2종.
+- 육척봉·활·쇠뇌·창의 고정 속성이 다수 바뀌었습니다(기존 아이템 영향 없음): 초승달·달 육척봉 "동결 1회 추가 소모", 절단·면도 육척봉 "균열 1회 추가 분기", 매끈·꿈 육척봉 "깨진 자세 세기 50% 증가", 포격·절멸 활 "활 비 스킬 투사체 50% 증가", 부족 활 "중독 1개 추가 중첩", 두 다리 활 "반복 공격 20~25% 확률로 반복", 중활 "징표 한도 +1", 점성·각인 쇠뇌 "추가 볼트 장전", 합금 쇠뇌 "이동 중 스킬 사용 시 이동 속도 감소 10~15%", 검은불 쇠뇌 "점화 지속시간 20% 증폭 + 화염 피해 6~36", 트라르탄 대포 "수류탄 쿨다운 회복 25~35% 증가" 추가.
+- 기본형 조정: 부족 활 공격 속도 1.2 → 1.15, 절멸·포격 활 1.1 → 1.15, 교단 활 치명타 확률 5% → 6.5%, 찌르는 창 1.6 → 1.55, 나선 창 1.6 → 1.45, 칼날 창(이전 검 창) 1.6 → 1.5, 굽은 쇠뇌 요구 레벨 77 → 67. **Stout Crossbow는 더 이상 나오지 않습니다.**
+
+**버그 수정**
+- 무기를 바꿔 상태이상 면역을 얻었을 때 이미 걸린 상태이상이 남던 문제.
+- 룬포징한 아이템이 부여 스킬의 소켓 변경을 잃던 문제.
+- 행운·분기 치명타·치명타 불가 같은 비수치 효과를 스킬 피해 추정이 반영하지 못하던 문제.
 
 ---
 

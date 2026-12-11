@@ -57,3 +57,13 @@
 - Some maps now **fail permanently** and cannot be retried.
 - Boss fragment drop conditions have changed.
 - Quality of life: **death recap** UI, inventory, character and skill checks while paused, live switching between mouse and gamepad UI, and local co-op with two accounts.
+
+## 8. Updates added on 10–11 December
+
+- **New unique: Ako's Answer.** Echo of Kalandra (was Iter Exilium) and Silver Wolves Heirloom (was Domhan's Despair) were renamed. Redblade Banner, The Fallen Formation and Fairgraves' Curse were reworked or rebalanced.
+- **Extracting Impale from a poisoned enemy now explodes** and applies Festering Wounds, which raises poison effect by 2% per stack (up to 20).
+- Pathfinder's Acidic Concoction turns poison into **necrotic poison**; Ritualist, Stormweaver and Martial Artist ascendancy passives were adjusted.
+- **Undead** was added as a minion type (Raise Zombie, Raging Spirits, Skeletal minions, Summon Spectre, Unearth and others).
+- New Lineage Support **Sin's Lament** and new Support **Sand and Death**; Rupture was renamed **Compound Fracture**.
+- The **Dance with Death** keystone moved to the Duelist area and was rebuilt; crossbow skills had their mana costs lowered across the board.
+- Caster weapons: the Focus "all Spell Gems" modifier is now +1 and a prefix, and wands/staves gained 15 new suffixes. Many quarterstaff, bow, crossbow and spear implicits changed.

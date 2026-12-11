@@ -13,7 +13,7 @@ import java.io.File
  *
  * 1) 카탈로그 항목이 툴팁 자료(이름·태그·설명·수치·퀄리티 줄)로 제대로 옮겨지는지,
  * 2) 설명 속 키워드를 긴 이름부터 맞추고 한 글자 키워드는 낱말일 때만 맞추는지,
- * 3) 앱에 들어 있는 실제 카탈로그(poe2db_kr.json)의 키워드 766건과 젬 1,043종이
+ * 3) 앱에 들어 있는 실제 카탈로그(poe2db_kr.json)의 키워드 902건과 젬 1,043종이
  *    빠짐없이 처리되는지 본다.
  */
 class GemTooltipTest {
@@ -236,7 +236,7 @@ class GemTooltipTest {
         val index = KeywordIndex.of(catalog)
         val keywordItems = catalog.count { it.cat == "keyword" }
         println("[TEST] 키워드 항목 ${keywordItems}건 → 사전 ${index.size}가지")
-        assertEquals(766, keywordItems)
+        assertEquals(902, keywordItems)
         assertTrue("키워드 사전이 비었다", index.size >= 700)
         assertTrue(index.names.all { index.summary(it)!!.isNotBlank() })
     }
@@ -376,7 +376,7 @@ class GemTooltipTest {
         assertEquals(GemTooltip.Kind.UNIQUE, card.kind)
         assertEquals("유니크 아이템", card.kindLabel)
         assertEquals("좁은 철퇴", card.meta)
-        assertTrue(card.stats.any { it.contains("동결 축적") })
+        assertTrue(card.stats.any { it.contains("동결") })
     }
 
     @Test

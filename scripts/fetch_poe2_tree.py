@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """poe2db 패시브 트리 데이터를 앱용으로 줄여 저장한다.
 
-    python3 scripts/fetch_poe2_tree.py
+    python3 scripts/fetch_poe2_tree.py              # 1.0 자료
+    python3 scripts/fetch_poe2_tree.py 0.5          # 판을 지정
 
 결과: app/src/main/assets/poe2_tree_kr.json
       (직업·전직 이름 영문/한글, 모든 패시브 노드의 한글 이름·설명·좌표, 연결선,
@@ -13,7 +14,9 @@
   - 앱 안의 트리 화면에 노드·연결선을 직접 그리고(찍은 노드는 황금색),
   - 패시브 탭에 한글 노드 목록을 보여 준다.
 
-원본: https://poe2db.tw/data/passive-skill-tree/0.5/data_kr.json (영문판은 data_us.json)
+원본: https://poe2db.tw/data/passive-skill-tree/<판>/data_kr.json (영문판은 data_us.json)
+      2026-12-12부터 1.0 판이 올라와 있다(0.5는 얼리액세스 마지막 판).
+      1.0 자료에는 최상위 edges가 없고 노드마다 connections/out에 이웃이 적혀 있다.
 캐시: .cache/tree/
 """
 import json
@@ -30,7 +33,8 @@ CACHE = ROOT / ".cache" / "tree"
 OUT = ROOT / "app" / "src" / "main" / "assets" / "poe2_tree_kr.json"
 ICON_OUT = ROOT / "app" / "src" / "main" / "assets" / "tree_icons.webp"
 ICON_CACHE = ROOT / ".cache" / "icons"
-URL = "https://poe2db.tw/data/passive-skill-tree/0.5/data_{lang}.json?17"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.0"
+URL = "https://poe2db.tw/data/passive-skill-tree/" + VERSION + "/data_{lang}.json?17"
 UA = (
     "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
@@ -52,10 +56,10 @@ def strip_markup(text):
 
 def load(lang):
     CACHE.mkdir(parents=True, exist_ok=True)
-    path = CACHE / f"data_{lang}.json"
+    path = CACHE / f"data_{VERSION}_{lang}.json"
     if not path.exists() or path.stat().st_size < 100000:
         req = urllib.request.Request(URL.format(lang=lang), headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=120) as resp:
             path.write_bytes(resp.read())
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -74,6 +78,45 @@ def kind_of(node):
     if "classStartIndex" in node:
         return "c"
     return "s"
+
+
+ICON_RADIUS = {"s": 34.0, "n": 49.0, "k": 69.0, "j": 49.0, "a": 34.0, "c": 56.0, "m": 49.0}
+
+
+def separate_overlaps(nodes, margin=4.0):
+    """거의 같은 자리에 놓인 노드들을 조금씩 밀어 아이콘이 겹치지 않게 한다.
+
+    1.0 트리에는 전직 노드 몇 쌍이 좌표가 1단위도 차이 나지 않게 겹쳐 있다(듀얼리스트
+    전직의 '고통 속에서 벼려지다'·'무수한 질풍' 등). 사이트도 그 자리에 같이 그리지만,
+    앱은 노드마다 아이콘을 넣으므로 겹치면 이웃이 가려진다. 마스터리는 일부러 노터블
+    자리에 놓이는 것이라 건드리지 않는다.
+    """
+    for _ in range(12):
+        moved = False
+        for i in range(len(nodes)):
+            if nodes[i][4] == "m":
+                continue
+            for j in range(i + 1, len(nodes)):
+                if nodes[j][4] == "m":
+                    continue
+                dx = nodes[j][6] - nodes[i][6]
+                dy = nodes[j][7] - nodes[i][7]
+                gap = ICON_RADIUS.get(nodes[i][4], 34.0) + ICON_RADIUS.get(nodes[j][4], 34.0) + margin
+                dist = (dx * dx + dy * dy) ** 0.5
+                if dist > gap:
+                    continue
+                if dist < 0.5:
+                    dx, dy, dist = 1.0, 0.0, 1.0
+                push = (gap - dist) / 2.0
+                ux, uy = dx / dist, dy / dist
+                nodes[i][6] = round(nodes[i][6] - ux * push, 1)
+                nodes[i][7] = round(nodes[i][7] - uy * push, 1)
+                nodes[j][6] = round(nodes[j][6] + ux * push, 1)
+                nodes[j][7] = round(nodes[j][7] + uy * push, 1)
+                moved = True
+        if not moved:
+            break
+    return nodes
 
 
 def main():
@@ -136,7 +179,7 @@ def main():
             node.get("name") or en_node.get("name") or "",
             stats,
             kind,
-            node.get("ascendancyId") or "",
+            node.get("ascendancyName") or "",
             round(node.get("x") or 0, 1),
             round(node.get("y") or 0, 1),
             granted_name,
@@ -154,21 +197,47 @@ def main():
             if rows:
                 masteries[str(key)] = rows
         # 직업 시작 노드와 전직 시작 노드는 화면에서 트리 중심을 잡는 데 쓴다.
-        for index in node.get("classStartIndex") or []:
-            class_starts.append([index, int(key)])
+        starts = node.get("classStartIndex")
+        if isinstance(starts, list):
+            for index in starts:
+                class_starts.append([index, int(key)])
+        elif isinstance(starts, int):
+            class_starts.append([starts, int(key)])
         if kind == "a":
-            pair = asc_index.get(node.get("ascendancyId") or "")
+            pair = asc_index.get(node.get("ascendancyName") or "")
             if pair:
                 asc_starts.append([pair[0], pair[1], int(key)])
 
-    # 연결선: 양 끝이 모두 트리에 있는 노드일 때만 (root는 중심점이라 뺀다).
+    # 연결선: 1.0 자료는 노드마다 out(이웃 번호)을 들고 있다. 0.5처럼 최상위 edges가
+    # 있으면 그것을 먼저 쓰고, 없으면 out에서 만든다. 마스터리 노드는 사이트도 선을 긋지 않는다.
     edges = []
-    for edge in ko.get("edges") or []:
-        a, b = str(edge.get("from")), str(edge.get("to"))
+    seen_edges = set()
+
+    def add_edge(a, b):
         if a == b or a == "root" or b == "root":
-            continue
-        if a in ko_nodes and b in ko_nodes:
-            edges.append([int(a), int(b)])
+            return
+        a, b = int(a), int(b)
+        node_a, node_b = ko_nodes.get(str(a)), ko_nodes.get(str(b))
+        if not node_a or not node_b:
+            return
+        if node_a.get("isMastery") or node_b.get("isMastery"):
+            return
+        pair = (a, b) if a < b else (b, a)
+        if pair in seen_edges:
+            return
+        seen_edges.add(pair)
+        edges.append([pair[0], pair[1]])
+
+    for edge in ko.get("edges") or []:
+        add_edge(str(edge.get("from")), str(edge.get("to")))
+    if not edges:
+        for key, node in ko_nodes.items():
+            if key == "root":
+                continue
+            for target in node.get("out") or []:
+                add_edge(key, target)
+
+    nodes = separate_overlaps(nodes)
 
     # 범위는 실제 노드 좌표로 다시 잡는다. 원본 min/max에는 최근 추가된 전직 노드가 빠져 있다.
     xs = [n[6] for n in nodes]
@@ -177,6 +246,7 @@ def main():
 
     payload = {
         "source": "https://poe2db.tw/kr/passive-skill-tree/",
+        "version": VERSION,
         "fetchedAt": date.today().isoformat(),
         "bounds": bounds,
         "classes": classes,
@@ -188,8 +258,9 @@ def main():
         "icons": "tree_icons.webp",
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"노드 종류 {counts}")
+    print(f"{VERSION}판 · 노드 종류 {counts}")
     print(f"연결선 {len(edges)} · 직업 시작 {len(class_starts)} · 전직 시작 {len(asc_starts)}")
+    print(f"직업 {len(classes)} · 전직 {sum(len(c[2]) for c in classes)}")
     print(f"저장: {OUT} ({OUT.stat().st_size // 1024}KB) · 노드 {len(nodes)} · 마스터리 {len(masteries)}")
 
 
