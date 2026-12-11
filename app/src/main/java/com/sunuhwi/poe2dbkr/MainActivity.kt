@@ -98,6 +98,8 @@ class MainActivity : AppCompatActivity() {
     private var catalogByUrl: Map<String, CatalogItem> = emptyMap()
     /** 젬 툴팁의 점선 밑줄에 쓰는 키워드 사전 (카탈로그의 키워드 766건) */
     private var gemKeywords: KeywordIndex = KeywordIndex.EMPTY
+    /** 직업 → 전직 → 전직 패시브를 이어 주는 색인 (직업·전직 설명창을 채우는 데 쓴다) */
+    private var ascendancyIndex: AscendancyIndex = AscendancyIndex.EMPTY
     /** 시세·장비 화면의 한글 사전 (assets/poe2_kr_i18n.json) */
     private var krDict: KrDict = KrDict.EMPTY
 
@@ -192,6 +194,7 @@ class MainActivity : AppCompatActivity() {
                 .associateBy { it.nameEn.lowercase().trim() }
             catalogByUrl = loadedItems.associateBy { it.url }
             gemKeywords = KeywordIndex.of(loadedItems)
+            ascendancyIndex = AscendancyIndex.of(loadedItems)
             loaded = true
             applyFilter()
             refreshPobCalc()
@@ -489,28 +492,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** 목록에서 항목을 누르면 웹페이지 대신 인게임 설명창을 띄운다. */
     private fun openItem(item: CatalogItem) {
-        // 스킬 젬·보조 젬은 웹페이지 대신 인게임 툴팁 창으로 보여 준다
-        if (GemTooltip.isGem(item)) {
-            showGemTooltip(item)
-            return
-        }
-        currentItem = item
-        detailPane.tvDetailTitle.text = item.name
-        detailPane.btnDetailStar.isVisible = true
-        renderDetailStar()
-        showDetailPane()
-        detailPane.webView.loadUrl(item.url)
-        hideKeyboard()
+        showItemTooltip(item)
     }
 
-    /** 인게임 툴팁 창 — 설명 속 키워드를 눌러 뜻을 볼 수 있다. */
-    private fun showGemTooltip(item: CatalogItem) {
+    /** 인게임 설명창 — 설명 속 키워드를 눌러 뜻을 볼 수 있다. */
+    private fun showItemTooltip(item: CatalogItem) {
         hideKeyboard()
         GemTooltipView.show(
             activity = this,
             item = item,
             keywords = gemKeywords,
+            ascendancies = ascendancyIndex,
             starred = bookmarks.contains(item.url),
         ) {
             toggleBookmark(item)
@@ -518,9 +512,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 스킬 창에 낀 젬을 주소로 찾아 툴팁을 연다. */
-    private fun showGemTooltipByUrl(url: String) {
-        catalogByUrl[url]?.let { showGemTooltip(it) }
+    /** 스킬 창에 낀 젬을 주소로 찾아 설명창을 연다. */
+    private fun showItemTooltipByUrl(url: String) {
+        catalogByUrl[url]?.let { showItemTooltip(it) }
     }
 
     private fun openSite(url: String) {
@@ -3249,7 +3243,7 @@ class MainActivity : AppCompatActivity() {
                 setColorFilter(ContextCompat.getColor(context, R.color.gold_soft))
                 setPadding(dp(5), dp(5), dp(5), dp(5))
                 contentDescription = getString(R.string.lab_slot_info)
-                setOnClickListener { showGemTooltipByUrl(slot.skill.id) }
+                setOnClickListener { showItemTooltipByUrl(slot.skill.id) }
             })
             header.addView(TextView(this).apply {
                 text = getString(R.string.lab_dps) + " " + SkillLab.shortDps(result.dps)
@@ -3289,7 +3283,7 @@ class MainActivity : AppCompatActivity() {
             icon = slot?.skill?.icon,
             sizeDp = 76,
             spacing = dp(10),
-            onLongClick = slot?.let { { -> showGemTooltipByUrl(it.skill.id) } },
+            onLongClick = slot?.let { { -> showItemTooltipByUrl(it.skill.id) } },
         ) { showLabSkillPicker(index) })
         for (socket in 0 until SkillLab.SUPPORT_SLOTS) {
             val support = slot?.supports?.getOrNull(socket)
@@ -3297,7 +3291,7 @@ class MainActivity : AppCompatActivity() {
                 icon = support?.icon,
                 sizeDp = 46,
                 spacing = dp(6),
-                onLongClick = support?.let { { -> showGemTooltipByUrl(it.id) } },
+                onLongClick = support?.let { { -> showItemTooltipByUrl(it.id) } },
             ) {
                 if (slot == null) showLabSkillPicker(index) else showLabSupportPicker(index, socket)
             })
@@ -3577,7 +3571,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 null
             },
-            onInfo = { row -> (row.payload as? SkillLab.Skill)?.let { showGemTooltipByUrl(it.id) } },
+            onInfo = { row -> (row.payload as? SkillLab.Skill)?.let { showItemTooltipByUrl(it.id) } },
         ) { row ->
             val skill = row.payload as? SkillLab.Skill ?: return@showLabPicker
             // 같은 칸의 보조 젬은 그대로 두고 스킬만 바꾼다 (안 맞는 보조 젬은 경고로 표시된다)
@@ -3644,7 +3638,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 null
             },
-            onInfo = { row -> (row.payload as? SkillLab.Support)?.let { showGemTooltipByUrl(it.id) } },
+            onInfo = { row -> (row.payload as? SkillLab.Support)?.let { showItemTooltipByUrl(it.id) } },
         ) { row ->
             val support = row.payload as? SkillLab.Support ?: return@showLabPicker
             val next = slot.supports.toMutableList()

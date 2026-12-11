@@ -307,4 +307,189 @@ class GemTooltipTest {
             }
         }
     }
+
+    // ------------------------------------------------------------------ 모든 항목
+
+    private val ascendancyIndex: AscendancyIndex by lazy { AscendancyIndex.of(catalog) }
+
+    private fun db(name: String): CatalogItem =
+        catalog.first { it.url.substringAfterLast('/') == name }
+
+    @Test
+    fun everyCategoryGetsItsOwnKind() {
+        val kinds = catalog.map { GemTooltip.kindOf(it) }.toSet()
+        assertEquals(
+            setOf(
+                GemTooltip.Kind.SKILL, GemTooltip.Kind.SUPPORT, GemTooltip.Kind.WEAPON,
+                GemTooltip.Kind.ARMOUR, GemTooltip.Kind.JEWELLERY, GemTooltip.Kind.RUNE,
+                GemTooltip.Kind.CURRENCY, GemTooltip.Kind.UNIQUE, GemTooltip.Kind.CLASS,
+                GemTooltip.Kind.ASCENDANCY, GemTooltip.Kind.PASSIVE, GemTooltip.Kind.KEYWORD,
+            ),
+            kinds,
+        )
+        assertEquals(GemTooltip.Kind.CLASS, GemTooltip.kindOf(db("Ranger")))
+        assertEquals(GemTooltip.Kind.ASCENDANCY, GemTooltip.kindOf(db("Deadeye")))
+        assertEquals(GemTooltip.Kind.PASSIVE, GemTooltip.kindOf(db("Earthbreaker")))
+    }
+
+    @Test
+    fun everyCatalogItemMakesATooltip() {
+        val broken = ArrayList<String>()
+        catalog.forEach { item ->
+            val card = GemTooltip.card(item, ascendancyIndex)
+            if (card.name.isBlank()) broken += item.url
+            if (card.summary.isBlank() && card.stats.isEmpty() && card.sections.isEmpty()) broken += item.url
+            val texts = listOf(card.summary, card.meta) + card.stats + card.quality + card.tags +
+                card.sections.flatMap { section ->
+                    listOf(section.title) + section.rows.flatMap { listOf(it.title, it.text) }
+                }
+            if (texts.any { it.contains('[') || it.contains(']') }) broken += item.url
+        }
+        println("[TEST] 설명창이 빈 항목: ${broken.size}건 $broken")
+        assertTrue("설명창으로 만들지 못한 항목: $broken", broken.isEmpty())
+    }
+
+    @Test
+    fun gearCardKeepsTheNumbers() {
+        val bow = db("Crude_Bow")
+        val card = GemTooltip.card(bow, ascendancyIndex)
+        assertEquals(GemTooltip.Kind.WEAPON, card.kind)
+        assertEquals("무기", card.kindLabel)
+        assertEquals("활", card.tags.single())
+        assertTrue(card.summary.startsWith("물리 피해"))
+        assertEquals(listOf("치명타 명중 확률: 5%", "초당 공격 횟수: 1.2"), card.stats)
+        assertFalse(card.support)
+        assertTrue(card.sections.isEmpty())
+    }
+
+    @Test
+    fun baseItemWithoutNumbersSaysSo() {
+        val card = GemTooltip.card(db("Ring"), ascendancyIndex)
+        assertEquals(GemTooltip.Kind.JEWELLERY, card.kind)
+        assertEquals("장신구", card.kindLabel)
+        assertTrue(card.summary.contains("상세 정보가 없습니다"))
+    }
+
+    @Test
+    fun uniqueCardKeepsItsBaseType() {
+        val card = GemTooltip.card(db("Frostbreath"), ascendancyIndex)
+        assertEquals(GemTooltip.Kind.UNIQUE, card.kind)
+        assertEquals("유니크 아이템", card.kindLabel)
+        assertEquals("좁은 철퇴", card.meta)
+        assertTrue(card.stats.any { it.contains("동결 축적") })
+    }
+
+    @Test
+    fun keywordCardIsItsOwnDefinition() {
+        val keyword = catalog.first { it.cat == "keyword" && it.name == "물리 피해" }
+        val card = GemTooltip.card(keyword, ascendancyIndex)
+        assertEquals(GemTooltip.Kind.KEYWORD, card.kind)
+        assertEquals("키워드", card.kindLabel)
+        assertTrue(card.summary.startsWith("물리 피해는"))
+        assertTrue(card.stats.isEmpty())
+    }
+
+    // ------------------------------------------------------------------ 직업·전직
+
+    @Test
+    fun ascendancyIndexJoinsClassesAndPassives() {
+        assertEquals("워리어", ascendancyIndex.classOf("타이탄"))
+        assertEquals("위치", ascendancyIndex.classOf("심연의 리치"))
+        assertEquals(8, ascendancyIndex.passives("타이탄").size)
+        assertEquals(18, ascendancyIndex.passives("스미스 오브 키타바").size)
+        assertEquals(
+            listOf("데드아이", "패스파인더"),
+            ascendancyIndex.ascendancies("레인저").map { it.name },
+        )
+        assertEquals(
+            listOf("인퍼널리스트", "블러드 메이지", "리치", "심연의 리치"),
+            ascendancyIndex.ascendancies("위치").map { it.name },
+        )
+        assertTrue(ascendancyIndex.ascendancies("머라우더").isEmpty())
+    }
+
+    @Test
+    fun ascendancyCardListsNameAndEffectOfEveryPassive() {
+        val card = GemTooltip.card(db("Titan"), ascendancyIndex)
+        assertEquals(GemTooltip.Kind.ASCENDANCY, card.kind)
+        assertEquals("전직", card.kindLabel)
+        assertEquals("워리어", card.meta)
+        assertTrue(card.summary.isBlank())
+        val section = card.sections.single()
+        assertEquals("전직 패시브 8개", section.title)
+        assertEquals("대지 분쇄자", section.rows.first().title)
+        assertTrue(section.rows.first().text.contains("여진"))
+        assertTrue(section.rows.all { it.text.isNotBlank() })
+        assertTrue(section.rows.none { it.text.startsWith("캐릭터:") })
+    }
+
+    @Test
+    fun ascendancyWithoutPassivesSaysSo() {
+        val card = GemTooltip.card(db("Abyssal_Lich"), ascendancyIndex)
+        assertEquals(GemTooltip.Kind.ASCENDANCY, card.kind)
+        assertEquals("위치", card.meta)
+        assertTrue(card.sections.isEmpty())
+        assertTrue(card.summary.contains("전직 패시브가 없습니다"))
+    }
+
+    @Test
+    fun classCardListsItsAscendancies() {
+        val card = GemTooltip.card(db("Ranger"), ascendancyIndex)
+        assertEquals(GemTooltip.Kind.CLASS, card.kind)
+        assertEquals("직업", card.kindLabel)
+        assertEquals("전직 2종", card.meta)
+        val section = card.sections.single()
+        assertEquals("전직", section.title)
+        assertEquals(listOf("데드아이", "패스파인더"), section.rows.map { it.title })
+        assertTrue(section.rows.first().text.startsWith("패시브 8개"))
+    }
+
+    @Test
+    fun classWithoutAscendanciesSaysSo() {
+        val card = GemTooltip.card(db("Marauder"), ascendancyIndex)
+        assertEquals(GemTooltip.Kind.CLASS, card.kind)
+        assertEquals("", card.meta)
+        assertTrue(card.sections.isEmpty())
+        assertTrue(card.summary.contains("전직 정보가 없습니다"))
+    }
+
+    @Test
+    fun passiveCardShowsItsAscendancyAndNeighbours() {
+        val card = GemTooltip.card(db("Earthbreaker"), ascendancyIndex)
+        assertEquals(GemTooltip.Kind.PASSIVE, card.kind)
+        assertEquals("전직 패시브", card.kindLabel)
+        assertEquals("타이탄 · 워리어", card.meta)
+        assertTrue(card.stats.none { it.startsWith("캐릭터:") })
+        assertTrue(card.stats.any { it.contains("여진") })
+        val section = card.sections.single()
+        assertEquals("타이탄의 다른 패시브 7개", section.title)
+        assertTrue(section.rows.none { it.title == "대지 분쇄자" })
+        assertTrue(section.rows.all { it.text.isBlank() })
+    }
+
+    @Test
+    fun tooltipDoesNotNeedTheIndex() {
+        // 색인이 없어도 직업·전직 카드는 이름만으로 만들어져야 한다
+        val card = GemTooltip.card(db("Deadeye"))
+        assertEquals(GemTooltip.Kind.ASCENDANCY, card.kind)
+        assertEquals("", card.meta)
+        assertTrue(card.summary.contains("전직 패시브가 없습니다"))
+    }
+
+    @Test
+    fun ascendancyTextsAreMatchedSafely() {
+        val index = KeywordIndex.of(catalog)
+        catalog.filter { it.cat == "ascendancy" }.forEach { item ->
+            val card = GemTooltip.card(item, ascendancyIndex)
+            val texts = listOf(card.summary) + card.stats +
+                card.sections.flatMap { section -> listOf(section.title) + section.rows.map { it.text } }
+            texts.forEach { text ->
+                var cursor = 0
+                index.find(text).forEach { hit ->
+                    assertTrue("${item.name}: 겹친 키워드 $hit", hit.start >= cursor)
+                    cursor = hit.end
+                }
+            }
+        }
+    }
 }

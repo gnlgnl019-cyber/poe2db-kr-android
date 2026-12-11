@@ -340,4 +340,10 @@
     <string name="gem_tooltip_quality">퀄리티로 인한 추가 효과:</string>
     <string name="gem_tooltip_footer_skill">스킬은 스킬 창에서 관리할 수 있습니다.</string>
     <string name="gem_tooltip_footer_support">보조 젬은 스킬 창에서 스킬에 연결할 수 있습니다.</string>
+    <string name="tooltip_footer_gear">장비는 PoB 탭에서 빌드에 넣어 성능을 확인할 수 있습니다.</string>
+    <string name="tooltip_footer_unique">유니크는 PoB 탭에서 장비 칸에 넣어 효과를 볼 수 있습니다.</string>
+    <string name="tooltip_footer_rune">룬은 장비와 무기의 홈에 끼워 효과를 받습니다.</string>
+    <string name="tooltip_footer_currency">화폐는 아이템 제작과 거래에 쓰입니다.</string>
+    <string name="tooltip_footer_ascendancy">전직 노드는 패시브 탭의 전직 트리에서 찍을 수 있습니다.</string>
+    <string name="tooltip_footer_keyword">점선이 그어진 말을 누르면 그 용어의 설명이 열립니다.</string>
 </resources>

@@ -26,14 +26,15 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import coil.load
 
 /**
- * 인게임 스킬 툴팁 창.
+ * 인게임식 설명창.
  *
- * 게임에서 젬 위에 마우스를 올린 것처럼 어두운 판에 젬 아이콘·이름·태그·설명·수치를 찍고,
+ * 게임에서 아이템이나 젬 위에 마우스를 올린 것처럼 어두운 판에 아이콘·이름·태그·설명·수치를 찍고,
  * 설명 속 키워드에는 점선 밑줄을 그어 누르면 그 키워드 설명이 검은 카드로 겹쳐 뜬다.
  * 자료는 [GemTooltip]이 만들고, 이 파일은 그리기만 한다.
  */
@@ -41,16 +42,29 @@ object GemTooltipView {
 
     private const val NAME_SKILL = "#45D8C6"
     private const val NAME_SUPPORT = "#A6B6FF"
+    private const val NAME_UNIQUE = "#D47738"
+    private const val NAME_CURRENCY = "#DFCF99"
+    private const val NAME_ASCENDANCY = "#E0B866"
+    private const val NAME_PASSIVE = "#E8CE94"
+    private const val NAME_GEAR = "#E4DECC"
+    private const val NAME_KEYWORD = "#E9DDB6"
     private const val TAG_TEXT = "#5FD3BE"
     private const val META_TEXT = "#9099A6"
     private const val BODY_TEXT = "#DAD4C6"
-    private const val STAT_TEXT = "#B2A9F0"
+    private const val STAT_GEM = "#B2A9F0"
+    private const val STAT_ASCENDANCY = "#D8C9A6"
+    private const val STAT_GEAR = "#A9BEE8"
     private const val QUALITY_TEXT = "#D3CCF6"
     private const val FOOTER_TEXT = "#8A8F99"
     private const val EN_TEXT = "#7C828C"
     private const val KEYWORD_ON_BODY = "#F2EBD8"
-    private const val KEYWORD_ON_STAT = "#D5CDFD"
+    private const val KEYWORD_ON_GEM_STAT = "#D5CDFD"
+    private const val KEYWORD_ON_ASCENDANCY_STAT = "#F3E4BE"
+    private const val KEYWORD_ON_GEAR_STAT = "#D7E4FA"
     private const val KEYWORD_ON_TAG = "#7BE6D2"
+    private const val SECTION_TITLE = "#C7A96B"
+    private const val SECTION_NAME = "#E3D5B4"
+    private const val KEYWORD_ON_SECTION = "#F6E7C4"
     private const val POPUP_TITLE = "#E9DDB6"
     private const val POPUP_BODY = "#E4DECC"
     private const val PANEL_TOP = "#12161C"
@@ -59,20 +73,22 @@ object GemTooltipView {
     private const val DIVIDER = "#2B3139"
 
     /**
-     * 젬 툴팁을 띄운다.
+     * 설명창을 띄운다.
      *
      * @param keywords 설명 속 키워드 사전
-     * @param starred 즐겨찾기에 담긴 젬인지
+     * @param ascendancies 직업·전직·전직 패시브를 이어 주는 색인
+     * @param starred 즐겨찾기에 담긴 항목인지
      * @param onStar 별을 눌렀을 때 (담았으면 true) — null이면 별을 두지 않는다
      */
     fun show(
         activity: Activity,
         item: CatalogItem,
         keywords: KeywordIndex,
+        ascendancies: AscendancyIndex = AscendancyIndex.EMPTY,
         starred: Boolean,
         onStar: (() -> Boolean)? = null,
     ): Dialog {
-        val card = GemTooltip.card(item)
+        val card = GemTooltip.card(item, ascendancies)
         val density = activity.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
         val dash = DashPathEffect(floatArrayOf(0.9f * density, 1.7f * density), 0f)
@@ -200,7 +216,7 @@ object GemTooltipView {
         }
         titles.addView(TextView(activity).apply {
             text = card.name
-            setTextColor(Color.parseColor(if (card.support) NAME_SUPPORT else NAME_SKILL))
+            setTextColor(Color.parseColor(nameColor(card.kind)))
             textSize = 17f
             setTypeface(typeface, Typeface.BOLD)
             maxLines = 2
@@ -254,6 +270,8 @@ object GemTooltipView {
         }
         panel.addView(header)
 
+        val statColor = statColor(card.kind)
+        val statKeyword = statKeywordColor(card.kind)
         val body = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(2), dp(14), dp(12))
@@ -280,8 +298,8 @@ object GemTooltipView {
                 body.addView(keywordText(
                     activity = activity,
                     text = line,
-                    baseColor = STAT_TEXT,
-                    keywordColor = KEYWORD_ON_STAT,
+                    baseColor = statColor,
+                    keywordColor = statKeyword,
                     keywords = keywords,
                     dash = dash,
                     textSize = 13f,
@@ -307,8 +325,8 @@ object GemTooltipView {
                 body.addView(keywordText(
                     activity = activity,
                     text = line,
-                    baseColor = STAT_TEXT,
-                    keywordColor = KEYWORD_ON_STAT,
+                    baseColor = statColor,
+                    keywordColor = statKeyword,
                     keywords = keywords,
                     dash = dash,
                     textSize = 13f,
@@ -320,16 +338,58 @@ object GemTooltipView {
                 ))
             }
         }
-        body.addView(TextView(activity).apply {
-            text = activity.getString(
-                if (card.support) R.string.gem_tooltip_footer_support else R.string.gem_tooltip_footer_skill
-            )
-            setTextColor(Color.parseColor(FOOTER_TEXT))
-            textSize = 11.5f
-            gravity = Gravity.CENTER_HORIZONTAL
-            setTypeface(typeface, Typeface.ITALIC)
-            setPadding(0, dp(12), 0, dp(2))
-        })
+        // 전직 패시브 목록처럼 이름과 설명을 줄줄이 놓는 묶음
+        card.sections.forEach { section ->
+            body.addView(divider(activity, ::dp))
+            body.addView(TextView(activity).apply {
+                text = section.title
+                setTextColor(Color.parseColor(SECTION_TITLE))
+                textSize = 12f
+                setTypeface(typeface, Typeface.BOLD)
+                setPadding(0, dp(10), 0, dp(3))
+            })
+            section.rows.forEachIndexed { index, row ->
+                val rowBox = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(0, if (index == 0) dp(1) else dp(7), 0, 0)
+                }
+                rowBox.addView(keywordText(
+                    activity = activity,
+                    text = row.title,
+                    baseColor = SECTION_NAME,
+                    keywordColor = KEYWORD_ON_SECTION,
+                    keywords = keywords,
+                    dash = dash,
+                    textSize = 13f,
+                    onTap = { openKeyword(it) },
+                ))
+                if (row.text.isNotBlank()) {
+                    rowBox.addView(keywordText(
+                        activity = activity,
+                        text = row.text,
+                        baseColor = BODY_TEXT,
+                        keywordColor = KEYWORD_ON_BODY,
+                        keywords = keywords,
+                        dash = dash,
+                        textSize = 12.5f,
+                        lineSpacing = dp(3),
+                        topPadding = dp(1),
+                        onTap = { openKeyword(it) },
+                    ))
+                }
+                body.addView(rowBox)
+            }
+        }
+        footerRes(card.kind)?.let { footer ->
+            body.addView(TextView(activity).apply {
+                text = activity.getString(footer)
+                setTextColor(Color.parseColor(FOOTER_TEXT))
+                textSize = 11.5f
+                gravity = Gravity.CENTER_HORIZONTAL
+                setTypeface(typeface, Typeface.ITALIC)
+                setPadding(0, dp(12), 0, dp(2))
+            })
+        }
         if (card.nameEn.isNotBlank()) {
             body.addView(TextView(activity).apply {
                 text = card.nameEn.uppercase()
@@ -376,6 +436,49 @@ object GemTooltipView {
     }
 
     // ------------------------------------------------------------------ 그리기 도우미
+
+    /** 항목 종류별 이름 색 — 게임 아이템 창의 희귀도 색을 따른다. */
+    private fun nameColor(kind: GemTooltip.Kind): String = when (kind) {
+        GemTooltip.Kind.SKILL -> NAME_SKILL
+        GemTooltip.Kind.SUPPORT -> NAME_SUPPORT
+        GemTooltip.Kind.UNIQUE -> NAME_UNIQUE
+        GemTooltip.Kind.RUNE, GemTooltip.Kind.CURRENCY -> NAME_CURRENCY
+        GemTooltip.Kind.CLASS, GemTooltip.Kind.ASCENDANCY -> NAME_ASCENDANCY
+        GemTooltip.Kind.PASSIVE -> NAME_PASSIVE
+        GemTooltip.Kind.KEYWORD -> NAME_KEYWORD
+        else -> NAME_GEAR
+    }
+
+    private fun statColor(kind: GemTooltip.Kind): String = when (kind) {
+        GemTooltip.Kind.SKILL, GemTooltip.Kind.SUPPORT -> STAT_GEM
+        GemTooltip.Kind.CLASS, GemTooltip.Kind.ASCENDANCY, GemTooltip.Kind.PASSIVE -> STAT_ASCENDANCY
+        GemTooltip.Kind.KEYWORD -> BODY_TEXT
+        else -> STAT_GEAR
+    }
+
+    private fun statKeywordColor(kind: GemTooltip.Kind): String = when (kind) {
+        GemTooltip.Kind.SKILL, GemTooltip.Kind.SUPPORT -> KEYWORD_ON_GEM_STAT
+        GemTooltip.Kind.CLASS, GemTooltip.Kind.ASCENDANCY, GemTooltip.Kind.PASSIVE ->
+            KEYWORD_ON_ASCENDANCY_STAT
+        GemTooltip.Kind.KEYWORD -> KEYWORD_ON_BODY
+        else -> KEYWORD_ON_GEAR_STAT
+    }
+
+    /** 판 아래 작은 안내 — 이 항목을 어디서 쓰는지 */
+    @StringRes
+    private fun footerRes(kind: GemTooltip.Kind): Int? = when (kind) {
+        GemTooltip.Kind.SKILL -> R.string.gem_tooltip_footer_skill
+        GemTooltip.Kind.SUPPORT -> R.string.gem_tooltip_footer_support
+        GemTooltip.Kind.UNIQUE -> R.string.tooltip_footer_unique
+        GemTooltip.Kind.WEAPON, GemTooltip.Kind.ARMOUR, GemTooltip.Kind.JEWELLERY ->
+            R.string.tooltip_footer_gear
+        GemTooltip.Kind.RUNE -> R.string.tooltip_footer_rune
+        GemTooltip.Kind.CURRENCY -> R.string.tooltip_footer_currency
+        GemTooltip.Kind.CLASS, GemTooltip.Kind.ASCENDANCY, GemTooltip.Kind.PASSIVE ->
+            R.string.tooltip_footer_ascendancy
+        GemTooltip.Kind.KEYWORD -> R.string.tooltip_footer_keyword
+        else -> null
+    }
 
     private fun panelBackground(radius: Int): GradientDrawable = GradientDrawable(
         GradientDrawable.Orientation.TOP_BOTTOM,
