@@ -291,7 +291,8 @@ object GemTooltipView {
                 lineSpacing = dp(5),
                 topPadding = dp(4),
                 bottomPadding = dp(10),
-                center = true,
+                // 키워드 사전은 글이 길어 왼쪽부터 읽는 편이 낫다
+                center = card.kind != GemTooltip.Kind.KEYWORD,
                 onTap = { openKeyword(it) },
             ))
         }

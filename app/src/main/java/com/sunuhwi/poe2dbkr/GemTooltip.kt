@@ -116,6 +116,8 @@ object GemTooltip {
             else -> emptyList()
         }
         val body = when {
+            // 전직 패시브의 설명 줄은 소속뿐이라 이름 아래 줄로 이미 적었다
+            kind == Kind.PASSIVE -> ""
             kind == Kind.ASCENDANCY && summary.isBlank() && ascendancies.passives(item.name).isEmpty() ->
                 NO_ASCENDANCY_PASSIVE
             kind == Kind.CLASS && ascendancies.ascendancies(item.name).isEmpty() ->
