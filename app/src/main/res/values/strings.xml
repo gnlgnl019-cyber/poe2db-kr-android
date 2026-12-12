@@ -388,20 +388,8 @@
     <string name="patch_close">닫기</string>
     <string name="patch_site">poe2db.tw에서 원문 보기</string>
     <string name="patch_summary_note">정식 출시 1.0.0 기준 · 정확한 수치는 전문에서 확인하세요</string>
-    <string name="patch_language_note">요약과 이 전문은 선택한 언어로 번역한 정리본입니다. 고유 아이템 이름은 영문 그대로 두었습니다.</string>
 
-    <!-- 언어 선택 -->
-    <string name="language_title">언어</string>
-    <string name="language_sub">앱 화면과 poe2db.tw 링크에 함께 적용됩니다</string>
-    <string name="language_ko">한국어</string>
-    <string name="language_en">English</string>
-    <string name="language_ja">日本語</string>
-    <string name="language_zh">简体中文</string>
-    <string name="language_site_note">언어를 바꾸면 poe2db.tw 페이지도 그 언어로 열립니다.</string>
-    <string name="language_item_note">아이템·스킬의 상세 설명은 아직 한국어 원문으로 나옵니다. 이름은 영문 DB 이름을 함께 보여 줍니다.</string>
-    <string name="language_close">닫기</string>
     <string name="info_open_site">poe2db.tw 열기</string>
-    <string name="info_open_language">언어 바꾸기</string>
 
     <!-- 홈 패치 카드 (카드마다 여는 절 머리말을 | 로 이어 둔다) -->
     <string name="patch_card1_title">캠페인 · 액트 5·6 완성</string>
@@ -427,7 +415,4 @@
     <string name="market_listings">매물 %1$s건</string>
     <string name="market_volume">거래량 %1$s %2$s</string>
     <string name="market_listings_none">매물 집계 없음</string>
-    <string name="cur_divine">디바인</string>
-    <string name="cur_exalted">엑잘</string>
-    <string name="cur_chaos">카오스</string>
 </resources>

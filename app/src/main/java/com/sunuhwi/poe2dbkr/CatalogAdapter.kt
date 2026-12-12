@@ -12,8 +12,6 @@ import com.sunuhwi.poe2dbkr.databinding.ItemCatalogBinding
 class CatalogAdapter(
     private val onOpen: (CatalogItem) -> Unit,
     private val onStar: (CatalogItem) -> Unit,
-    /** 영문 이름을 앞세우는 언어(English)일 때 true — 이름칸에 영문명을, 작은 줄에 한글명을 쓴다 */
-    private val englishNames: Boolean = false,
 ) : ListAdapter<CatalogItem, CatalogAdapter.ItemHolder>(Diff) {
 
     private val starred = HashSet<String>()
@@ -55,11 +53,9 @@ class CatalogAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: CatalogItem, saved: Boolean) {
-            val latin = englishNames && item.nameEn.isNotBlank()
-            binding.tvName.text = if (latin) item.nameEn else item.name
-            val second = if (latin) item.name else item.nameEn
-            binding.tvNameEn.text = second
-            binding.tvNameEn.isVisible = second.isNotBlank() && second != binding.tvName.text
+            binding.tvName.text = item.name
+            binding.tvNameEn.text = item.nameEn
+            binding.tvNameEn.isVisible = item.nameEn.isNotBlank()
             binding.tvTags.text = item.tags.joinToString(" · ")
             binding.tvTags.isVisible = item.tags.isNotEmpty()
             binding.tvSummary.text = item.summary

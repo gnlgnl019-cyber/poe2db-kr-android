@@ -63,11 +63,6 @@ import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
-    /** 고른 언어의 자원으로 화면을 만든다 (언어를 바꾸면 recreate()로 다시 들어온다) */
-    override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLocale.wrap(newBase))
-    }
-
     private lateinit var binding: ActivityMainBinding
     private lateinit var listPane: PaneListBinding
     private lateinit var detailPane: PaneDetailBinding
@@ -106,9 +101,6 @@ class MainActivity : AppCompatActivity() {
     private var marketLoadedLeague: String? = null
     /** 리그 목록을 한 번이라도 받아 왔는지 (못 받았을 때 안내를 바꾼다) */
     private var serverChecked = false
-    /** 고른 언어 — 앱 자원·poe2db 주소·패치노트에 함께 쓴다 */
-    private lateinit var languageStore: LanguageStore
-    private var language: AppLanguage = AppLanguage.KO
     /** 지금 고른 상단 메뉴 칸의 자리, 홈(패치) 화면인지 */
     private var menuIndex = 0
     private var homeMode = true
@@ -185,8 +177,6 @@ class MainActivity : AppCompatActivity() {
         comboStore = ComboStore(this)
         serverStore = ServerStore(this)
         server = serverStore.load()
-        languageStore = LanguageStore(this)
-        language = languageStore.load()
         // 지난번에 짜 둔 콤보를 그대로 불러온다 (빌드에 없는 스킬은 갱신하면서 걸러진다).
         comboPicks = comboStore.load(emptyList())
 
@@ -256,7 +246,6 @@ class MainActivity : AppCompatActivity() {
         adapter = CatalogAdapter(
             onOpen = { item -> openItem(item) },
             onStar = { item -> toggleBookmark(item) },
-            englishNames = language.prefersLatinNames,
         )
         listPane.rvList.layoutManager = LinearLayoutManager(this)
         listPane.rvList.adapter = adapter
@@ -264,7 +253,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupHeader() {
-        binding.btnSite.setOnClickListener { showLanguageDialog() }
+        binding.btnSite.setOnClickListener { openSite(HOME_URL) }
         binding.btnInfo.setOnClickListener { showInfo() }
 
         binding.etSearch.addTextChangedListener(object : TextWatcher {
@@ -405,7 +394,7 @@ class MainActivity : AppCompatActivity() {
                         marginEnd = px(3)
                     }
                     setOnClickListener { selectMenu(DbMenus.items.indexOf(menu), apply = true) }
-                    // 영어·일어 이름이 길어도 네 칸 안에 들어가게 조금씩 줄인다 (12sp → 8sp)
+                    // 이름이 길어도 네 칸 안에 들어가게 조금씩 줄인다 (12sp → 8sp)
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
                         this, 8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP,
                     )
@@ -646,7 +635,7 @@ class MainActivity : AppCompatActivity() {
         detailPane.tvDetailTitle.text = getString(R.string.site_title)
         detailPane.btnDetailStar.isVisible = false
         showDetailPane()
-        detailPane.webView.loadUrl(AppLocale.siteUrl(url, language))
+        detailPane.webView.loadUrl(url)
         hideKeyboard()
     }
 
@@ -711,8 +700,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.info_title)
             .setMessage(message)
             .setPositiveButton(R.string.info_close, null)
-            .setNeutralButton(R.string.info_open_site) { _, _ -> openSite(homeUrl()) }
-            .setNegativeButton(R.string.info_open_language) { _, _ -> showLanguageDialog() }
+            .setNeutralButton(R.string.info_open_site) { _, _ -> openSite(HOME_URL) }
             .show()
     }
 
@@ -723,17 +711,12 @@ class MainActivity : AppCompatActivity() {
         listPane.homePane.btnFullPatchNotes.setOnClickListener { openFullPatchNotes() }
     }
 
-    /** assets의 패치노트를 읽어 홈 카드를 채운다. 고른 언어 파일이 없으면 한국어 원문을 쓴다. */
+    /** assets의 패치노트를 읽어 홈 카드를 채운다. */
     private fun loadPatchNotes() {
-        val tag = language.tag
         network.execute {
             val raw = runCatching {
-                assets.open(PatchNotes.assetFor(tag)).bufferedReader().use { it.readText() }
-            }.getOrElse {
-                runCatching {
-                    assets.open(PatchNotes.ASSET).bufferedReader().use { it.readText() }
-                }.getOrNull()
-            }
+                assets.open(PatchNotes.ASSET).bufferedReader().use { it.readText() }
+            }.getOrNull()
             val doc = raw?.let { runCatching { PatchNotes.parse(it) }.getOrNull() }
             handler.post {
                 patchDoc = doc
@@ -763,7 +746,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 카드가 여는 절들 — 절 머리말은 그 언어의 문자열에 있다 */
+    /** 카드가 여는 절들 — 절 머리말은 문자열 자원에 있다 */
     private fun cardSections(card: PatchCard): List<PatchSection> {
         val doc = patchDoc ?: return emptyList()
         return PatchNotes.sectionsFor(doc, PatchNotes.prefixes(getString(card.sectionRes)))
@@ -771,10 +754,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun openFullPatchNotes() {
         val doc = patchDoc ?: return
-        val note = when {
-            language == AppLanguage.KO -> getString(R.string.patch_summary_note)
-            else -> getString(R.string.patch_language_note)
-        }
+        val note = getString(R.string.patch_summary_note)
         PatchNotesView.showFull(this, doc, 0, note) {
             openSite(PATCH_NOTES_URL)
         }
@@ -909,32 +889,6 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun homeUrl(): String = AppLocale.siteHome(language)
-
-    // ------------------------------------------------------------- 언어
-
-    private fun showLanguageDialog() {
-        val languages = AppLanguage.entries
-        val labels = languages.map { getString(it.label) }.toTypedArray()
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.language_title)
-            .setMessage(
-                getString(R.string.language_sub) + "\n\n" +
-                    getString(R.string.language_site_note) + "\n" +
-                    getString(R.string.language_item_note),
-            )
-            .setSingleChoiceItems(labels, languages.indexOf(language)) { dialog, which ->
-                dialog.dismiss()
-                val picked = languages[which]
-                if (picked != language) {
-                    languageStore.save(picked)
-                    recreate()
-                }
-            }
-            .setNegativeButton(R.string.language_close, null)
-            .show()
-    }
-
     private fun hideKeyboard() {
         val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         manager.hideSoftInputFromWindow(binding.etSearch.windowToken, 0)
@@ -954,7 +908,6 @@ class MainActivity : AppCompatActivity() {
     private fun setupMarket() {
         marketAdapter = MarketAdapter(
             onClick = { rate -> showMarketDetail(rate) },
-            englishNames = language.prefersLatinNames,
         )
         marketPane.rvMarket.layoutManager = LinearLayoutManager(this)
         marketPane.rvMarket.adapter = marketAdapter
@@ -1014,12 +967,12 @@ class MainActivity : AppCompatActivity() {
         listPane.btnAtlasTree.setOnClickListener { openNativeAtlas() }
         listPane.btnWebSearchHome.setOnClickListener {
             val query = currentQuery()
-            if (query.isEmpty()) openSite(homeUrl()) else {
+            if (query.isEmpty()) openSite(HOME_URL) else {
                 pendingSearch = query
-                openSite(homeUrl())
+                openSite(HOME_URL)
             }
         }
-        listPane.btnHomeSite.setOnClickListener { openSite(homeUrl()) }
+        listPane.btnHomeSite.setOnClickListener { openSite(HOME_URL) }
     }
 
     private fun ensureMarket() {
@@ -1274,7 +1227,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnOpenPage.setOnClickListener {
             dialog.dismiss()
             if (sourceUrl.isNotBlank()) {
-                openExternal(Uri.parse(AppLocale.siteUrl(sourceUrl, language)))
+                openExternal(Uri.parse(sourceUrl))
             }
         }
         binding.btnCloseDetail.setOnClickListener { dialog.dismiss() }
@@ -4654,8 +4607,10 @@ class MainActivity : AppCompatActivity() {
         const val LOG_TAG = "PoE2DBKR"
         /** 스킬 탭(무기·스킬 칸) 저장 열쇠 */
         const val LAB_STATE = "state"
-        /** 1.0.0 패치노트 원문 — 언어를 고르면 그 언어 판 주소로 바뀐다 */
+        /** 1.0.0 패치노트 원문 */
         const val PATCH_NOTES_URL = "https://poe2db.tw/kr/Version_1.0.0"
+        /** 상단 지구본 단추가 여는 poe2db 한국어 홈 */
+        const val HOME_URL = "https://poe2db.tw/kr/"
         const val NINJA_BUILDS_URL = "https://poe.ninja/poe2/builds"
         const val PANE_LIST = 0
         const val PANE_MARKET = 1

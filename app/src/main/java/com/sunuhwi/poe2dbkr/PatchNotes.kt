@@ -40,7 +40,7 @@ sealed class PatchLine {
  * 홈 화면에 놓는 핵심 변경사항 카드.
  *
  * 글이 화면에 나가는 문자열 자원([titleRes]·[lineRes])과, 카드가 여는 패치노트 절의
- * 머리말([sectionRes], `|`로 구분)을 담는다. 절 머리말도 언어마다 달라서 자원에 둔다.
+ * 머리말([sectionRes], `|`로 구분)을 담는다.
  */
 data class PatchCard(
     @StringRes val titleRes: Int,
@@ -89,7 +89,7 @@ object PatchNotes {
 
     fun cards(): List<PatchCard> = CARDS
 
-    /** 카드가 여는 절들. [prefixes]는 그 언어의 절 머리말 목록 */
+    /** 카드가 여는 절들. [prefixes]는 절 머리말 목록 */
     fun sectionsFor(doc: PatchDoc, prefixes: List<String>): List<PatchSection> =
         prefixes.mapNotNull { prefix ->
             doc.sections.firstOrNull { it.title.startsWith(prefix) }
@@ -98,9 +98,6 @@ object PatchNotes {
     /** `|`로 이어 둔 절 머리말을 목록으로 가른다 */
     fun prefixes(raw: String): List<String> =
         raw.split('|').map { it.trim() }.filter { it.isNotEmpty() }
-
-    /** 그 언어의 패치노트 파일 이름 */
-    fun assetFor(tag: String): String = if (tag == "ko") ASSET else "patch_notes_1_0_0.$tag.md"
 
     fun parse(raw: String): PatchDoc {
         var title = ""

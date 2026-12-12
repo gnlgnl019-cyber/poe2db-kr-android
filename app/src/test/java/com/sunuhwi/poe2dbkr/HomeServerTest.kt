@@ -9,12 +9,13 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 홈·패치 화면, 4×3 상단 메뉴, 서버(리그) 선택, 언어 자원을 확인한다.
+ * 홈·패치 화면, 4×3 상단 메뉴, 서버(리그) 선택, 한국어 전용 자원을 확인한다.
  *
  * 화면 코드가 직접 들고 있는 표(메뉴 12칸·서버 매핑·패치 카드)와, 실제로 앱에 들어가는
- * 파일(패치노트·언어별 strings.xml·레이아웃)을 함께 읽어 서로 어긋나지 않는지 본다.
+ * 파일(패치노트·strings.xml·레이아웃)을 함께 읽어 서로 어긋나지 않는지 본다.
+ * 앱은 한국어 전용이라 영어·일본어·중국어 자원과 언어 전환 코드가 남아 있지 않은지도 본다.
  */
-class HomeServerLanguageTest {
+class HomeServerTest {
 
     private val baseStrings: Map<String, String> by lazy { readStrings("values") }
 
@@ -38,6 +39,20 @@ class HomeServerLanguageTest {
         val file = File("src/main/assets/$asset")
         assertTrue("패치노트 파일이 없다: ${file.path}", file.isFile)
         return PatchNotes.parse(file.readText())
+    }
+
+    private fun source(file: String): String {
+        val target = File("src/main/java/com/sunuhwi/poe2dbkr/$file")
+        assertTrue("소스 파일이 없다: ${target.path}", target.isFile)
+        return target.readText()
+    }
+
+    /** build.gradle.kts 에 남긴 resourceConfigurations 값 */
+    private fun resourceConfigurations(): List<String> {
+        val gradle = File("build.gradle.kts").readText()
+        val line = gradle.lineSequence().firstOrNull { it.contains("resourceConfigurations") }
+            ?: error("resourceConfigurations 줄이 없다")
+        return Regex("\"([a-z]{2})\"").findAll(line).map { it.groupValues[1] }.toList()
     }
 
     // ------------------------------------------------------------------ 상단 메뉴
@@ -116,7 +131,6 @@ class HomeServerLanguageTest {
     @Test
     fun standardAndHardcoreAvoidSsfVariants() {
         val leagues = listOf(
-            league("SSF Standard"),
             league("Standard"),
             league("Hardcore"),
             league("SSF Hardcore"),
@@ -197,31 +211,17 @@ class HomeServerLanguageTest {
     }
 
     @Test
-    fun everyCardOpensARealSectionInEveryLanguage() {
+    fun everyCardOpensARealSection() {
+        val doc = patchDoc(PatchNotes.ASSET)
         PatchNotes.CARDS.forEach { card ->
-            val koDoc = patchDoc(PatchNotes.assetFor("ko"))
-            val ko = PatchNotes.sectionsFor(koDoc, PatchNotes.prefixes(stringOf("values", card.sectionRes)))
-            assertTrue("한국어 카드가 절을 못 찾음: ${card.titleRes}", ko.isNotEmpty())
-            listOf("en", "ja", "zh").forEach { tag ->
-                val doc = patchDoc(PatchNotes.assetFor(tag))
-                val sections = PatchNotes.sectionsFor(
-                    doc,
-                    PatchNotes.prefixes(stringOf("values-$tag", card.sectionRes)),
-                )
-                assertTrue("$tag 카드가 절을 못 찾음: ${card.titleRes}", sections.isNotEmpty())
-                sections.forEach { section ->
-                    assertTrue("$tag 절 본문이 비었다: ${section.title}", PatchNotes.textOf(section).isNotBlank())
-                }
+            val sections = PatchNotes.sectionsFor(
+                doc,
+                PatchNotes.prefixes(stringOf("values", card.sectionRes)),
+            )
+            assertTrue("카드가 절을 못 찾음: ${card.titleRes}", sections.isNotEmpty())
+            sections.forEach { section ->
+                assertTrue("절 본문이 비었다: ${section.title}", PatchNotes.textOf(section).isNotBlank())
             }
-        }
-    }
-
-    @Test
-    fun translatedNotesAreShortSetsButCoverTheCards() {
-        listOf("en", "ja", "zh").forEach { tag ->
-            val doc = patchDoc(PatchNotes.assetFor(tag))
-            assertEquals("$tag 요약본은 일곱 절", 7, doc.sections.size)
-            println("[PATCH-$tag] " + doc.sections.joinToString(" / ") { it.title })
         }
     }
 
@@ -257,57 +257,58 @@ class HomeServerLanguageTest {
         assertEquals("굵은 문단", PatchNotes.plain("**굵은** 문단"))
     }
 
+    // ------------------------------------------------------------------ 한국어 전용
+
     @Test
-    fun patchNoteAssetFollowsLanguage() {
-        assertEquals("patch_notes_1_0_0.md", PatchNotes.assetFor("ko"))
-        assertEquals("patch_notes_1_0_0.en.md", PatchNotes.assetFor("en"))
-        assertEquals("patch_notes_1_0_0.ja.md", PatchNotes.assetFor("ja"))
-        assertEquals("patch_notes_1_0_0.zh.md", PatchNotes.assetFor("zh"))
+    fun onlyKoreanStringsAreBundled() {
+        val res = File("src/main/res")
+        val locales = res.listFiles().orEmpty()
+            .map { it.name }
+            .filter { it.startsWith("values-") }
+            .filter { it !in setOf("values-night", "values-v26", "values-v31") }
+        assertEquals("한국어 외 언어 자원이 남아 있다: $locales", emptyList<String>(), locales)
+        assertTrue("한국어 자원은 있어야 한다", File("src/main/res/values/strings.xml").isFile)
+        assertEquals("패치노트도 한국어 한 벌만 둔다", 1, File("src/main/assets").listFiles()
+            .orEmpty().count { it.name.startsWith("patch_notes_1_0_0") })
+        val strayLanguageKeys = baseStrings.keys.filter { it.startsWith("language_") }
+        assertTrue("쓰지 않는 언어 문자열이 남았다: $strayLanguageKeys", strayLanguageKeys.isEmpty())
+        assertFalse("언어 바꾸기 문자열이 남았다", baseStrings.containsKey("info_open_language"))
+        assertFalse("번역 요약 안내가 남았다", baseStrings.containsKey("patch_language_note"))
+        assertEquals("언어 목록 자원은 ko 하나", listOf("ko"), resourceConfigurations())
     }
 
-    // ------------------------------------------------------------------ 언어
-
     @Test
-    fun everyLanguageHasEveryStringWithTheSameFormat() {
-        val spec = Regex("%(?:\\d+\\$)?[@a-zA-Z]")
-        val folders = listOf("values-en", "values-ja", "values-zh")
-        folders.forEach { folder ->
-            val strings = readStrings(folder)
-            val missing = baseStrings.keys - strings.keys
-            val extra = strings.keys - baseStrings.keys
-            assertTrue("$folder 에 빠진 문자열: $missing", missing.isEmpty())
-            assertTrue("$folder 에 남는 문자열: $extra", extra.isEmpty())
-            baseStrings.forEach { (key, korean) ->
-                val want = spec.findAll(korean.replace("%%", "")).map { it.value }.sorted().toList()
-                val got = spec.findAll(strings.getValue(key).replace("%%", "")).map { it.value }.sorted().toList()
-                assertEquals("$folder:$key 서식", want, got)
-                assertTrue("$folder:$key 가 비었다", strings.getValue(key).isNotBlank())
-            }
-            println("[LANG] $folder ${strings.size}개")
+    fun languageSwitcherCodeIsGone() {
+        assertFalse("AppLanguage.kt 가 남았다", File("src/main/java/com/sunuhwi/poe2dbkr/AppLanguage.kt").exists())
+        listOf("en", "ja", "zh").forEach { tag ->
+            assertFalse("패치노트 $tag 판이 남았다", File("src/main/assets/patch_notes_1_0_0.$tag.md").exists())
+            assertFalse("번역 사전 $tag 가 남았다", File("scripts/i18n_$tag.json").exists())
         }
+        assertFalse("번역 생성 스크립트가 남았다", File("scripts/make_i18n.py").exists())
+
+        val activity = source("MainActivity.kt")
+        listOf("AppLanguage", "AppLocale", "LanguageStore", "showLanguageDialog", "attachBaseContext")
+            .forEach { token -> assertFalse("$token 이 남았다", activity.contains(token)) }
+        assertFalse("목록 어댑터에 영문 이름 모드가 남았다", source("CatalogAdapter.kt").contains("englishNames"))
+        assertFalse("시세 어댑터에 영문 이름 모드가 남았다", source("Market.kt").contains("englishNames"))
+        assertFalse("패치노트 언어별 파일 규칙이 남았다", source("PatchNotes.kt").contains("assetFor"))
     }
 
     @Test
-    fun languageChoicesCoverFourLanguages() {
-        assertEquals(4, AppLanguage.entries.size)
-        assertEquals(listOf("ko", "en", "ja", "zh"), AppLanguage.entries.map { it.tag })
-        assertEquals(listOf("kr", "us", "jp", "cn"), AppLanguage.entries.map { it.sitePath })
-        assertEquals(AppLanguage.KO, AppLanguage.of(null))
-        assertEquals(AppLanguage.JA, AppLanguage.of("ja"))
-    }
-
-    @Test
-    fun siteLinksOpenTheChosenLanguage() {
-        val url = "https://poe2db.tw/kr/Contagion"
-        assertEquals("https://poe2db.tw/us/Contagion", AppLocale.siteUrl(url, AppLanguage.EN))
-        assertEquals("https://poe2db.tw/jp/Contagion", AppLocale.siteUrl(url, AppLanguage.JA))
-        assertEquals("https://poe2db.tw/cn/Contagion", AppLocale.siteUrl(url, AppLanguage.ZH))
-        assertEquals(url, AppLocale.siteUrl(url, AppLanguage.KO))
-        assertEquals(
-            "https://poe2db.tw/us/",
-            AppLocale.siteUrl("https://poe2db.tw/kr/", AppLanguage.EN),
+    fun globeButtonOpensTheKoreanSite() {
+        val header = File("src/main/res/layout/activity_main.xml").readText()
+        assertTrue(
+            "상단 지구본 단추는 poe2db 사이트 안내를 그대로 쓴다",
+            header.contains("android:contentDescription=\"@string/site_description\""),
         )
-        assertEquals("https://example.com/kr/x", AppLocale.siteUrl("https://example.com/kr/x", AppLanguage.EN))
+        assertFalse("언어 고르기 안내가 남았다", header.contains("@string/language_title"))
+        val activity = source("MainActivity.kt")
+        assertTrue(
+            "지구본 단추가 poe2db 한국어 홈을 연다",
+            activity.contains("binding.btnSite.setOnClickListener { openSite(HOME_URL) }"),
+        )
+        assertTrue("한국어 홈 주소가 있다", activity.contains("const val HOME_URL = \"https://poe2db.tw/kr/\""))
+        assertFalse("언어별 주소 변환이 남았다", activity.contains("AppLocale.siteUrl"))
     }
 
     @Test

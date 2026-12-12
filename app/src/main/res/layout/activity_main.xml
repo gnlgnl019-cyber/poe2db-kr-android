@@ -55,7 +55,7 @@
                 android:layout_width="42dp"
                 android:layout_height="42dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/language_title"
+                android:contentDescription="@string/site_description"
                 android:padding="10dp"
                 android:src="@drawable/ic_public" />
 
