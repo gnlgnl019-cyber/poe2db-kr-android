@@ -168,6 +168,10 @@ def main():
     merge_catalog(gems)
 
     raw = json.loads(OUT.read_text(encoding="utf-8"))
+    # 지난 사전에 있던 예전 등급 이름(I·II·III)은 새 이름에 없을 때만 남긴다.
+    for pair_row in raw.get("gems") or []:
+        if isinstance(pair_row, list) and len(pair_row) == 2 and pair_row[0] and pair_row[1]:
+            gems.setdefault(pair_row[0], pair_row[1])
     raw["gems"] = sorted(gems.items())
     OUT.write_text(json.dumps(raw, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"현재 목록: 스킬 {len(pages.get('kr_skill', {}))} · 보조 {len(pages.get('kr_support', {}))} · "

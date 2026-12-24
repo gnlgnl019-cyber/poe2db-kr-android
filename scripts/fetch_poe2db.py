@@ -251,15 +251,7 @@ def hover_url(hover):
     return BASE + hover
 
 
-def enrich_gem(item):
-    hover = hover_url(item.pop("hover", ""))
-    if not hover:
-        return item
-    try:
-        doc = parse(fetch(hover))
-    except RuntimeError:
-        return item
-
+def fill_gem_fields(item, doc):
     descr = doc.xpath('.//div[contains(@class,"secDescrText")]')
     mods = [clean(m.text_content()) for m in doc.xpath('.//div[contains(@class,"explicitMod")]')]
     props = [clean(p.text_content()) for p in doc.xpath('.//div[@class="property"]')]
@@ -275,6 +267,24 @@ def enrich_gem(item):
     item["meta"] = " · ".join(detail[:2])
     if not item["tags"]:
         item["tags"] = [clean(t) for t in doc.xpath('.//a[contains(@class,"GemTags")]/text()')][:5]
+    return bool(descr or mods or en_name)
+
+
+def enrich_gem(item):
+    hover = hover_url(item.pop("hover", ""))
+    filled = False
+    if hover:
+        try:
+            filled = fill_gem_fields(item, parse(fetch(hover)))
+        except RuntimeError:
+            filled = False
+    # ?s= 툴팁 주소가 빈 화면을 돌려주면 젬 페이지를 직접 읽는다 (2026-12부터 목록 링크 구조 변경).
+    page = item.get("url") or ""
+    if not filled and page:
+        try:
+            fill_gem_fields(item, parse(fetch(page)))
+        except RuntimeError:
+            pass
     return item
 
 

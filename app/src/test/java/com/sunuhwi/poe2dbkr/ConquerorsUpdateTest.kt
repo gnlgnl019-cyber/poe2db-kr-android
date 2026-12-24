@@ -101,7 +101,7 @@ class ConquerorsUpdateTest {
             assertTrue("1.0 유니크 $it 이 없다", uniques.contains(it))
         }
         val currency = entries.filter { it.getString("cat") == "currency" }.map { it.getString("name") }
-        assertTrue("1.0 제작 화폐가 없다", currency.contains("진홍 가죽") && currency.contains("응결된 정수"))
+        assertTrue("1.0 제작 화폐가 없다", currency.contains("혈귀 수지") && currency.contains("응결된 정수"))
         // 모든 항목에 원본 주소가 있다
         assertTrue("주소 없는 항목이 있다", entries.all { it.getString("url").startsWith("https://poe2db.tw/kr/") })
     }

@@ -24,6 +24,9 @@ val hasReleaseKey = keystoreFile?.isFile == true
 fun signingValue(env: String, prop: String): String? =
     System.getenv(env)?.takeIf { it.isNotBlank() } ?: localProps.getProperty(prop)
 
+// -PnoAds=true 로 빌드하면 광고 SDK와 전면 광고 코드를 아예 뺀 개인 전달용 APK가 된다.
+val noAdsBuild = (project.findProperty("noAds") as String?)?.equals("true", ignoreCase = true) == true
+
 android {
     namespace = "com.sunuhwi.poe2dbkr"
     compileSdk = 36
@@ -32,11 +35,11 @@ android {
         applicationId = "com.sunuhwi.poe2dbkr"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.0.3"
+        versionCode = 15
+        versionName = "1.0.4"
 
-        // 광고 스위치. 테스트 기간에는 꺼 두고, 정식 출시 때 true로 바꾸면 다시 켜진다.
-        buildConfigField("boolean", "ENABLE_ADS", "true")
+        // 광고 스위치. 기본(배포판)은 켜짐이고, -PnoAds=true 빌드에서만 꺼진다.
+        buildConfigField("boolean", "ENABLE_ADS", (!noAdsBuild).toString())
 
         resourceConfigurations += listOf("ko")
         vectorDrawables.useSupportLibrary = true
@@ -96,6 +99,15 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+
+    sourceSets {
+        getByName("main") {
+            if (noAdsBuild) {
+                // 광고를 뺀 빌드에서는 AdMob 자동 초기화(provider)와 광고 ID·액티비티 선언을 매니페스트에서 걷어 낸다.
+                manifest.srcFile("src/noAds/AndroidManifest.xml")
+            }
+        }
     }
 
     lint {

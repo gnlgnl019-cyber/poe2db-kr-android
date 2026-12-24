@@ -39,7 +39,7 @@ CATALOG = ASSETS / "poe2db_kr.json"
 OUT = ASSETS / "poe2_kr_i18n.json"
 BASE = "https://poe2db.tw/kr/"
 API = "https://poe.ninja/poe2/api/economy"
-LEAGUE = "Runes of Aldur"
+LEAGUE = "Conquerors of Wraeclast"
 UA = (
     "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
@@ -851,6 +851,20 @@ def main():
         if best:
             class_icons[label] = best["icon"]
 
+    # 지난 사전에 있던 이름·아이콘·문장 틀은 비어 있을 때만 채운다.
+    # 이번 시세 집계에서 빠진 예전 고유 아이템(춤추는 수도승 등)도 계속 한글로 보이게 한다.
+    prev_gems = []
+    if OUT.is_file():
+        try:
+            prev = json.loads(OUT.read_text(encoding="utf-8"))
+            for key, dest in (("names", names), ("icons", icons), ("mods", normalized_mods)):
+                for row in prev.get(key) or []:
+                    if isinstance(row, list) and len(row) == 2 and row[0] and row[1]:
+                        dest.setdefault(row[0], row[1])
+            prev_gems = prev.get("gems") or []
+        except (ValueError, OSError):
+            pass
+
     payload = {
         "source": "https://poe2db.tw/kr/ · poe.ninja PoE2 economy API",
         "fetchedAt": date.today().isoformat(),
@@ -866,6 +880,7 @@ def main():
         "classes": sorted(CLASS_KO.items()),
         "categories": sorted({**CLASS_KO, **CATEGORY_KO}.items()),
         "classIcons": sorted(class_icons.items()),
+        "gems": prev_gems,
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

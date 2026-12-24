@@ -3,7 +3,7 @@ package com.sunuhwi.poe2dbkr
 import androidx.annotation.StringRes
 
 /**
- * 1.0.0 정식 출시 패치노트(assets/patch_notes_1_0_0.md)를 읽는 쪽.
+ * 1.0.1 패치노트(assets/patch_notes_1_0_1.md, Hotfix 3 포함)를 읽는 쪽.
  *
  * 문서는 `##` 절과 `###` 절, `-` 목록, `|` 표로만 되어 있는 단순한 마크다운이라
  * 라이브러리 없이 필요한 만큼만 해석한다. 해석 결과는 화면이 그대로 그린다.
@@ -52,7 +52,7 @@ data class PatchCard(
 object PatchNotes {
 
     /** assets 안의 패치노트 파일 이름 */
-    const val ASSET = "patch_notes_1_0_0.md"
+    const val ASSET = "patch_notes_1_0_1.md"
 
     /** 카드 왼쪽에 세우는 색 띠 */
     const val ACCENT_CAMPAIGN = "#C8A64B"
@@ -167,7 +167,7 @@ object PatchNotes {
             }
         }
         closeSection()
-        return PatchDoc(title = title.ifBlank { "1.0.0 패치노트" }, preamble = preamble, sections = sections)
+        return PatchDoc(title = title.ifBlank { "1.0.1 패치노트" }, preamble = preamble, sections = sections)
     }
 
     private fun add(

@@ -121,6 +121,15 @@ object MeleeMotion {
         if (text.isBlank()) return false
         return FLICKER_WORDS.any { text.contains(it) }
     }
+
+    private val EVISCERATE_WORDS = listOf("eviscerate", "내장 적출", "내장적출")
+
+    /** 내장 적출처럼 공격할 때마다 적을 찾아 순간이동해 베는 스킬 */
+    fun isEviscerate(vararg names: String): Boolean {
+        val text = names.joinToString(" ").lowercase()
+        if (text.isBlank()) return false
+        return EVISCERATE_WORDS.any { text.contains(it) }
+    }
 }
 
 /** PoB에서 뽑아 전투에 넣는 플레이어 수치 */
@@ -149,6 +158,8 @@ data class BattlePlayerStats(
     val triggers: List<TriggerSpec> = emptyList(),
     /** 점멸 타격처럼 적 옆으로 순간이동해 베는 근접 스킬 */
     val flicker: Boolean = MeleeMotion.isFlicker(skillName),
+    /** 내장 적출 — 공격마다 근처 적 옆으로 순간이동해 빠르게 베는 근접 스킬 */
+    val eviscerate: Boolean = MeleeMotion.isEviscerate(skillName),
     /** PoB에 DPS 값이 없어 평균 타격·공속으로 추정했는지 */
     val dpsEstimated: Boolean = false,
     /** PoB가 DPS를 무한(inf)으로 내보냈는지 */
@@ -1160,6 +1171,10 @@ class BattleWorld(
         const val ACTIVE_CAP = 120
         /** 한 프레임에 처리할 수 있는 최대 공격 횟수 (초고속 공속 대응) */
         private const val MAX_STRIKES_PER_STEP = 6
+        /** 내장 적출이 낮은 공속에서도 날렵하게 이어지도록 보장하는 초당 최소 타격 수 */
+        private const val EVISCERATE_MIN_APS = 6.0
+        /** 내장 적출이 먼저 노리는 근처 적의 거리(px) */
+        private const val EVISCERATE_SEEK_RANGE = 320f
         /** 메타 에너지 100%(발동 1회)에 해당하는 피해량 */
         const val REFERENCE_HIT = 60_000.0
 
@@ -1194,6 +1209,15 @@ class BattleWorld(
     val particles = ArrayList<Particle>()
     val popups = ArrayList<Popup>()
     val player = PlayerState(stats)
+
+    // ---------------------------------------------------------- 내장 적출
+    /** 직전에 순간이동해 벤 적 — 다음 타격에서는 피한다 */
+    private var lastEviscerateTarget: Enemy? = null
+    /** 단일 대상 주변을 도는 각도 순번 */
+    private var eviscerateStep = 0
+    /** 내장 적출로 순간이동해 친 횟수 (화면·테스트 확인용) */
+    var eviscerateStrikes = 0
+        private set
 
     // ---------------------------------------------------------- 소환수·반려수
     /** 지금 전장에 있는 소환수 (죽은 것 포함, 흐려지면 지운다) */
@@ -1999,7 +2023,7 @@ class BattleWorld(
             val rate = 0.22 * (1.0 + stats.esRechargeRatePct.coerceIn(-50.0, 200.0) / 100.0)
             player.es = min(player.baseEs, player.es + player.baseEs * rate * dt)
         }
-        player.attackAnim = max(0f, player.attackAnim - dt / 0.26f)
+        player.attackAnim = max(0f, player.attackAnim - dt / attackAnimTime())
         player.channel = max(0f, player.channel - dt)
         player.shiftFlash = max(0f, player.shiftFlash - dt)
         if (stats.beast.isBeast && player.shiftAnim < 1f) {
@@ -2058,8 +2082,8 @@ class BattleWorld(
                 AttackForm.CAST -> 148f
                 AttackForm.UNARMED -> 52f
             }
-            // 점멸 타격은 걸어가지 않는다. 다음 공격 때 적 옆으로 순간이동해 벤다.
-            if (stats.flicker && (stats.form == AttackForm.MELEE || stats.form == AttackForm.UNARMED)) {
+            // 점멸 타격·내장 적출은 걸어가지 않는다. 다음 공격 때 적 옆으로 순간이동해 벤다.
+            if ((stats.flicker || stats.eviscerate) && (stats.form == AttackForm.MELEE || stats.form == AttackForm.UNARMED)) {
                 moving = false
             } else {
                 var vx = 0f
@@ -2102,7 +2126,7 @@ class BattleWorld(
         // 공격 — 공속이 아주 빠르면 한 프레임에 여러 번 친다. 남은 시간을 이어서 누적한다.
         player.blinkGlow = max(0f, player.blinkGlow - dt)
         player.attackTimer -= dt
-        val interval = (1.0 / effectiveAps()).toFloat()
+        val interval = (1.0 / eviscerateCadence()).toFloat()
         var strikes = 0
         while (player.attackTimer <= 0f && strikes < MAX_STRIKES_PER_STEP) {
             val target = nearest
@@ -2590,6 +2614,28 @@ class BattleWorld(
         return base * (1.0 + speed / 100.0)
     }
 
+    /**
+     * 내장 적출의 타격 간격(초당 횟수).
+     *
+     * PoB 공속이 낮은 빌드에서도 초당 6회 이상으로 이어져 순간이동 연타가 답답하지 않게 하고,
+     * 공속이 그보다 높으면(예: 6.5회/초) 그 수치를 그대로 따라 더 빨라진다.
+     * 한 방 피해는 [eviscerateStrike]에서 이 배율의 역수만큼 줄여 전체 DPS는 PoB 값과 같게 둔다.
+     */
+    private fun eviscerateCadence(): Double =
+        if (stats.eviscerate && (stats.form == AttackForm.MELEE || stats.form == AttackForm.UNARMED)) {
+            max(effectiveAps(), EVISCERATE_MIN_APS).coerceAtMost(30.0)
+        } else {
+            effectiveAps()
+        }
+
+    /** 공격 자세가 끝나는 시간 — 내장 적출은 타격 간격에 맞춰 짧게 돌린다 */
+    private fun attackAnimTime(): Float =
+        if (stats.eviscerate && (stats.form == AttackForm.MELEE || stats.form == AttackForm.UNARMED)) {
+            (1.0 / eviscerateCadence()).toFloat().coerceIn(0.05f, 0.22f)
+        } else {
+            0.26f
+        }
+
     private fun rollDamage(): Pair<Double, Boolean> {
         // 충전 조절이 유지 중이면 권능 충전이 있는 동안 치명타 확률이 오른다.
         val extraCrit = if (chargeRules.regulation && powerCharges > 0) chargeRules.regulationCritPct else 0.0
@@ -2605,6 +2651,10 @@ class BattleWorld(
         val (damage, crit) = rollDamage()
         spiritOnStrike(damage)
         val angle = atan2(target.y - player.y, target.x - player.x)
+        if (stats.eviscerate && (stats.form == AttackForm.MELEE || stats.form == AttackForm.UNARMED)) {
+            eviscerateStrike(target, damage, crit)
+            return
+        }
         val blink = stats.flicker &&
             (stats.form == AttackForm.MELEE || stats.form == AttackForm.UNARMED)
         if (blink) {
@@ -5212,6 +5262,93 @@ class BattleWorld(
             }
             i++
         }
+    }
+
+    /**
+     * 내장 적출: 공격할 때마다 근처의 살아 있는 적 옆으로 순간이동해 베어 낸다.
+     *
+     * 여러 적이 있으면 직전에 벤 적을 피해 현재 대상과 가까운 적을 찾아가고(맵핑),
+     * 하나뿐이면 우측·좌측·뒤를 번갈아 돌며 연타한다(보스). 타격 간격은
+     * [eviscerateCadence]가 정해 낮은 공속에서도 6회/초 이상으로 이어지며,
+     * 한 방 피해는 실제 공속과 연출 공속의 비율만큼 줄여 전체 DPS는 그대로 둔다.
+     */
+    private fun eviscerateStrike(target: Enemy, damage: Double, crit: Boolean) {
+        val alive = enemies.filter { it.alive && it.hp > 0.0 }
+        if (alive.isEmpty()) return
+        val cadence = eviscerateCadence()
+        val perHit = damage * (effectiveAps() / cadence).coerceIn(0.01, 1.0)
+
+        // 근처의 살아 있는 적을 먼저 보고, 없으면 남은 적 전체에서 고른다.
+        val nearby = alive.filter { hypot(it.x - player.x, it.y - player.y) <= EVISCERATE_SEEK_RANGE }
+        val pool = nearby.ifEmpty { alive }
+        val current = pool.minByOrNull { hypot(it.x - player.x, it.y - player.y) } ?: target
+        val previous = lastEviscerateTarget
+        val rest = pool.filter { it !== previous }
+        val candidates = rest.ifEmpty { pool }
+        val lone = candidates.size == 1
+        val next = if (lone) {
+            candidates[0]
+        } else {
+            candidates.minByOrNull { hypot(it.x - current.x, it.y - current.y) } ?: current
+        }
+        if (!next.alive || next.hp <= 0.0) return
+
+        val fromX = player.x
+        val fromY = player.y
+        val ring = 36f + (rand.nextFloat() - 0.5f) * 6f
+        val landing = if (lone) {
+            // 단일 보스 — 보스가 나를 보는 방향 기준으로 오른쪽·왼쪽·뒤를 번갈아 돈다.
+            val back = atan2(fromY - next.y, fromX - next.x)
+            eviscerateStep = (eviscerateStep + 1) % 3
+            back + when (eviscerateStep) {
+                0 -> 0.95f
+                1 -> -0.95f
+                else -> 3.1416f
+            }
+        } else {
+            val toTarget = atan2(next.y - fromY, next.x - fromX)
+            val side = if (eviscerateStep % 2 == 0) 1f else -1f
+            eviscerateStep++
+            toTarget + side * (0.55f + rand.nextFloat() * 0.45f)
+        }
+        val landX = (next.x - cos(landing) * ring).coerceIn(44f, W - 44f)
+        val landY = (next.y - sin(landing) * ring).coerceIn(84f, H - 34f)
+        // 좌표가 무한·NaN으로 흘러 화면 밖으로 나가지 않게 막는다.
+        if (!landX.isFinite() || !landY.isFinite()) return
+        player.x = landX
+        player.y = landY
+        player.facing = atan2(next.y - player.y, next.x - player.x).takeIf { it.isFinite() } ?: 0f
+        player.blinkGlow = 0.22f
+        lastEviscerateTarget = next
+        eviscerateStrikes++
+
+        // 출발점 → 도착점 혈빛 잔상과 궤적
+        val ghostColor = if (eviscerateStrikes % 2 == 0) 0xFFFFD9D2.toInt() else 0xFFB3242E.toInt()
+        for (i in 1..2) {
+            val f = i / 3f
+            addFx(
+                FxKind.AFTERIMAGE,
+                fromX + (landX - fromX) * f, fromY + (landY - fromY) * f,
+                angle = player.facing, life = 0.12f + f * 0.07f, color = ghostColor, width = f,
+            )
+        }
+        addFx(
+            FxKind.STREAK, fromX, fromY - 24f, x2 = landX, y2 = landY - 24f,
+            life = 0.10f, color = 0xFFFF5A5F.toInt(), width = 1.35f,
+        )
+        // 도착 즉시 베어 내는 적출 검기 — 교차하는 두 호와 찌르기 궤적
+        val reach = aoe(92f)
+        addFx(FxKind.RING, landX, landY - 16f, radius = 24f, life = 0.14f, color = 0xFFFFD9D2.toInt())
+        addFx(FxKind.SLASH, landX, landY - 20f, angle = player.facing, radius = reach, life = 0.15f, color = 0xFFF6E9E4.toInt(), width = 1.25f)
+        addFx(FxKind.SLASH, landX, landY - 16f, angle = player.facing + 0.55f, radius = reach * 0.82f, life = 0.17f, color = 0xFFE04A4A.toInt(), width = 1.0f)
+        addFx(FxKind.THRUST, landX, landY - 22f, x2 = next.x, y2 = next.y - 20f, angle = player.facing, radius = 46f, life = 0.11f, color = 0xFFFF8A8A.toInt(), width = 0.85f)
+        // 피격 혈점 — 타격이 잦으므로 몇 점만 짧게 튄다.
+        addBurstPattern(next.x, next.y - 18f * next.scale, 4, 0xFFD63C3C.toInt(), 190f, 0.26f, gravity = 140f, seed = eviscerateStrikes)
+
+        hitEnemy(next, perHit, crit, player.facing, 1f)
+        strikeBells(player.x, player.y, reach, perHit)
+        spawnPhantoms(next)
+        if (crit) shake = max(shake, 4.2f)
     }
 
     /**

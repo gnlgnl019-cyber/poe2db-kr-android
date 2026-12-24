@@ -258,6 +258,33 @@ object SkillWeaponNeeds {
         need(WeaponRule(WeaponVisualType.CROSSBOW)) to listOf(
             "Galvanic Rounds", "Shockburst Shards"
         ),
+        // 1.0.0b~1.0.1에 추가된 스킬 — 주문·버프·징표·소환·발동은 무기를 가리지 않는다
+        UNRESTRICTED to listOf(
+            "Arctic Tomb", "Bastion of Light", "Beetle Swarm", "Blazing Glare", "Blessing of Lunaris", "Feasting Blade", "Blood Sacrifice", "Frostflame", "Bonespear Field", "Bunkerbuster", "Storm Caster", "Candlemaker's Incinerate", "Chayula's Grasp", "Curtain Call", "Dancing Mirages", "Empower Medallion", "Enduring Legacy", "Eternal Screams", "Flamewalker", "Fungal Terrain", "Geyser", "Holyflame Link", "Idle Hands", "Lightless Stalker", "Self Sacrifice", "Mountain's Wake", "Oaksworn Flame", "Power Leylines", "Radiance", "Raise Husk", "Serpent Bearer", "Shadow Illusion", "Shadowstep", "Siren's Scales", "Stone Ward", "Stormhunt", "Spirit of Ngamahu", "Suspend in Time", "Thunderous Impact", "Bloodmoon Crystals", "Warmth", "Werewolf Pack"
+        ),
+        // 1.0.1 활·석궁·창 스킬
+        need(WeaponRule(WeaponVisualType.BOW)) to listOf(
+            "Blazing Vortex", "Perfect Squall"
+        ),
+        need(WeaponRule(WeaponVisualType.CROSSBOW)) to listOf(
+            "Kinetic Overload"
+        ),
+        need(WeaponRule(WeaponVisualType.SPEAR)) to listOf(
+            "Tasalio's Charge"
+        ),
+        // 1.0.1 검 스킬 (한손·양손 검 / 양손 검)
+        need(WeaponRule(WeaponVisualType.SWORD)) to listOf(
+            "Perfect Draw", "Reflection", "Siege of Sands", "Tear Through Reality"
+        ),
+        need(WeaponRule(WeaponVisualType.SWORD, Handedness.TWO)) to listOf(
+            "Arctic Cyclone", "Fangs of Agnar", "Infernal Step"
+        ),
+        need(WeaponRule(WeaponVisualType.DAGGER)) to listOf(
+            "Batwing Brume"
+        ),
+        need(WeaponRule(WeaponVisualType.MACE)) to listOf(
+            "Anchor Drop"
+        ),
     )
     // END NEEDS
 

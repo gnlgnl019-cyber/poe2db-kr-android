@@ -104,7 +104,7 @@ class MainActivity : AppCompatActivity() {
     /** 지금 고른 상단 메뉴 칸의 자리, 홈(패치) 화면인지 */
     private var menuIndex = 0
     private var homeMode = true
-    /** 1.0.0 패치노트 (assets에서 한 번만 읽는다) */
+    /** 1.0.1 패치노트 (assets에서 한 번만 읽는다) */
     private var patchDoc: PatchDoc? = null
     private var patchFailed = false
     private var activeType = "Currency"
@@ -4627,8 +4627,8 @@ class MainActivity : AppCompatActivity() {
         const val LOG_TAG = "PoE2DBKR"
         /** 스킬 탭(무기·스킬 칸) 저장 열쇠 */
         const val LAB_STATE = "state"
-        /** 1.0.0 패치노트 원문 */
-        const val PATCH_NOTES_URL = "https://poe2db.tw/kr/Version_1.0.0"
+        /** 1.0.1 패치노트 원문 */
+        const val PATCH_NOTES_URL = "https://poe2db.tw/kr/Version_1.0.1"
         /** 상단 지구본 단추가 여는 poe2db 한국어 홈 */
         const val HOME_URL = "https://poe2db.tw/kr/"
         const val NINJA_BUILDS_URL = "https://poe.ninja/poe2/builds"

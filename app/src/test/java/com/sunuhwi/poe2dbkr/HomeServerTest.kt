@@ -269,7 +269,7 @@ class HomeServerTest {
         assertEquals("한국어 외 언어 자원이 남아 있다: $locales", emptyList<String>(), locales)
         assertTrue("한국어 자원은 있어야 한다", File("src/main/res/values/strings.xml").isFile)
         assertEquals("패치노트도 한국어 한 벌만 둔다", 1, File("src/main/assets").listFiles()
-            .orEmpty().count { it.name.startsWith("patch_notes_1_0_0") })
+            .orEmpty().count { it.name.startsWith("patch_notes_1_0_1") })
         val strayLanguageKeys = baseStrings.keys.filter { it.startsWith("language_") }
         assertTrue("쓰지 않는 언어 문자열이 남았다: $strayLanguageKeys", strayLanguageKeys.isEmpty())
         assertFalse("언어 바꾸기 문자열이 남았다", baseStrings.containsKey("info_open_language"))
@@ -281,7 +281,7 @@ class HomeServerTest {
     fun languageSwitcherCodeIsGone() {
         assertFalse("AppLanguage.kt 가 남았다", File("src/main/java/com/sunuhwi/poe2dbkr/AppLanguage.kt").exists())
         listOf("en", "ja", "zh").forEach { tag ->
-            assertFalse("패치노트 $tag 판이 남았다", File("src/main/assets/patch_notes_1_0_0.$tag.md").exists())
+            assertFalse("패치노트 $tag 판이 남았다", File("src/main/assets/patch_notes_1_0_1.$tag.md").exists())
             assertFalse("번역 사전 $tag 가 남았다", File("scripts/i18n_$tag.json").exists())
         }
         assertFalse("번역 생성 스크립트가 남았다", File("scripts/make_i18n.py").exists())

@@ -436,8 +436,8 @@ class SkillLabTest {
         val supports = SkillLab.supports(catalog)
         val skills = SkillLab.skills(catalog)
         println("[TEST] 보조 젬=${supports.size} 스킬 젬=${skills.size}")
-        assertEquals(642, supports.size)
-        assertEquals(492, skills.size)
+        assertEquals(643, supports.size)
+        assertEquals(547, skills.size)
         // 피해를 건드리는 보조 젬이 충분히 읽혀야 한다
         val damaging = supports.count { it.changesDamage || it.attackSpeedPct != 0.0 || it.castSpeedPct != 0.0 }
         println("[TEST] 피해·속도에 영향을 주는 보조 젬=$damaging")
